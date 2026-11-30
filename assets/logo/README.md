@@ -18,8 +18,16 @@ colour ramp.
 - **Who uses it:** `src/video_logo.cpp` reads the two paths at start and builds
   its distance field from them; CMake bakes the file into the binary.
 
-The logo is the game's own and belongs to the game's rights holders. It is here
-to title the game's menu in this prototype.
+## Licence
+
+The LBA 2 logo belongs to 2.21. It is used here, with the cc under its 2, as
+the title of the game's menu, with 2.21's permission (Ben, November 2026). It
+is not covered by the GPL that covers the rest of this repository: a fork may
+not reuse it under the GPL, and a use other than the menu's title needs 2.21's
+own permission.
+
+`cc.svg` and `make_cc.py` are this project's own and are under the GPL like the
+rest of the repository.
 
 # The cc
 

@@ -22,8 +22,12 @@ here writes `lba2.cfg` or a save.
   `assets/fonts/OFL.txt`), baked into the binary by `cmake/embed_binary.cmake`
   for the Font row; `third_party/stb_truetype.h` (public domain) draws it.
   All three come from lba2cc's parked HD UI branch, `feat/hd-ui-scale`.
+- `assets/logo/` holds the LBA 2 logo, traced from the 1997 intro, and the cc
+  drawn under its 2.
 
-GPL-2.0, as lba2cc.
+GPL-2.0, as lba2cc, except the LBA 2 logo (`assets/logo/lba2-logo.svg`), which
+belongs to 2.21 and is used as the menu's title with their permission; it is
+not covered by the GPL. See `assets/logo/README.md`.
 
 ## Where the menu's code is
 
