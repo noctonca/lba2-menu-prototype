@@ -381,10 +381,17 @@ UTF-8; the build turns each file into an enum of ids and a table
 shaped as lba2cc's `MENU_LABELS.H`, and refuses a short row, an id twice, an
 empty text or a language whose printf markers differ from the English. The
 tables are drawn in the game font's code page (CP850), converted with lba2cc's
-own `CopyUtf8ToCp850`. The menu still looks a text up by its English:
-"Label: Value" rows a side at a time, and `legend|Back` keeps the legend's
-Back apart from the walking-backwards action. Key names, numbers and More
-options' tuning rows stay as they are. The translations are stand-ins, made to
+own `CopyUtf8ToCp850`. Rows, pages, settings, questions and the legend name
+their texts by id (`src/menu_text.h`: `LABEL(MENU_LABEL_...)`,
+`HELP(MENU_HELP_...)`), and a text built of parts ("Label: Value",
+"Modern (current)") is built from the parts in the one language. Each text is
+asked for in a language: English is what `state`, the trace and the scripts
+name it by, whatever language is drawn. A setting names its short help line
+and the second window long help adds. Keys and buttons, More options and
+What's new still hand their English to the old lookup until they name ids.
+The legend's own words keep `legend|` before their English, so its Back stays
+apart from the walking-backwards action. Key names, numbers and More options'
+tuning rows stay as they are. The translations are stand-ins, made to
 measure lengths, not reviewed by native speakers. The self test runs
 every walk in every language, checks every voice text in both fonts against
 its window, and reports any drawn text that `lang/menu.tsv` lacks and any

@@ -19,75 +19,92 @@
 
 // Example values only: the prototype's settings live in memory.
 static const Setting kSettings[S_COUNT] = {
-    {"text_lang", "Text", K_CHOICE, 5, {"English", "Fran\x87""ais", "Deutsch", "Espa\xa4""ol", "Italiano", "Portugu\x88""s"}, 0, 0, false,
-     "The language the game writes in."},
-    {"voice_lang", "Voices", K_CHOICE, 2, {"English", "Fran\x87""ais", "Deutsch"}, 0, 0, false,
-     "The language the characters speak."},
-    {"subtitles", "Subtitles", K_TOGGLE, 1, {"Off", "On"}, 1, 1, false,
-     "Shows what is said while the voices play."},
+    {"text_lang", LABEL(MENU_LABEL_TEXT), K_CHOICE, 5,
+     {LABEL(MENU_LABEL_ENGLISH), LABEL(MENU_LABEL_FRANCAIS), LABEL(MENU_LABEL_DEUTSCH), LABEL(MENU_LABEL_ESPANOL),
+      LABEL(MENU_LABEL_ITALIANO), LABEL(MENU_LABEL_PORTUGUES)}, 0, 0, false,
+     HELP(MENU_HELP_TEXT_LANG), HELP(MENU_HELP_TEXT_LANG_MORE)},
+    {"voice_lang", LABEL(MENU_LABEL_VOICES), K_CHOICE, 2,
+     {LABEL(MENU_LABEL_ENGLISH), LABEL(MENU_LABEL_FRANCAIS), LABEL(MENU_LABEL_DEUTSCH)}, 0, 0, false,
+     HELP(MENU_HELP_VOICE_LANG), HELP(MENU_HELP_VOICE_LANG_MORE)},
+    {"subtitles", LABEL(MENU_LABEL_SUBTITLES), K_TOGGLE, 1, {LABEL(MENU_LABEL_OFF), LABEL(MENU_LABEL_ON)}, 1, 1, false,
+     HELP(MENU_HELP_SUBTITLES), HELP(MENU_HELP_SUBTITLES_MORE)},
     // What the menu is drawn over (asked for 2026-11-11). Blue is menu palette 181, the
     // picture's second most common colour (picked over 196); rows and the band darken it
     // as they darken the picture. Twinsun is the holomap's planet turning once in three minutes on
     // stars (src/twinsun.cpp; asked for 2026-11-11). Off is black.
-    {"background", "Background", K_CHOICE, 3, {"Picture", "Blue", "Twinsun", "Off"}, 0, 0, false,
-     "The picture behind the menu."},
+    {"background", LABEL(MENU_LABEL_BACKGROUND), K_CHOICE, 3,
+     {LABEL(MENU_LABEL_PICTURE), LABEL(MENU_LABEL_BLUE), LABEL(MENU_LABEL_TWINSUN), LABEL(MENU_LABEL_OFF)}, 0, 0, false,
+     HELP(MENU_HELP_BACKGROUND), HELP(MENU_HELP_BACKGROUND_MORE)},
     // The menu's letters (asked for 2026-11-11): the game font, or Zilla Slab Bold drawn at
     // the screen's resolution (src/screen_font.cpp), the face lba2cc's parked HD UI overlay chose.
     // Bold over Medium and the size, decided after play (2026-11-11).
-    {"font", "Font", K_CHOICE, 1, {"Game", "Zilla Slab"}, 0, 0, false,
-     "The game's letters, or sharp Zilla Slab."},
+    {"font", LABEL(MENU_LABEL_FONT), K_CHOICE, 1, {LABEL(MENU_LABEL_GAME), LABEL(MENU_LABEL_ZILLA_SLAB)}, 0, 0, false,
+     HELP(MENU_HELP_FONT), HELP(MENU_HELP_FONT_MORE)},
     // Not a stored value: the row shows the screen in use and steps it through
     // Host_SizeAt's list, as F2 does. g_val keeps its fresh value; the screen is the
     // engine's, which presets (prototype only, kLook), Reset settings and their undo set.
-    {"resolution", "Resolution", K_CHOICE, 9,
-     {"640 x 480", "768 x 480", "1024 x 480", "1280 x 720", "1280 x 800", "1920 x 1080", "2400 x 1080", "2560 x 1440", "3440 x 1440", "3840 x 2160"},
-     5, 5, false,
-     "The size of the picture the game draws."},
+    {"resolution", LABEL(MENU_LABEL_RESOLUTION), K_CHOICE, 9,
+     {RAW("640 x 480"), RAW("768 x 480"), RAW("1024 x 480"), RAW("1280 x 720"), RAW("1280 x 800"),
+      RAW("1920 x 1080"), RAW("2400 x 1080"), RAW("2560 x 1440"), RAW("3440 x 1440"), RAW("3840 x 2160")},
+     5, 5, false, HELP(MENU_HELP_RESOLUTION), NO_TEXT},
     // Not a stored value either: the row shows the window as it is and turns it.
-    {"fullscreen", "Fullscreen", K_TOGGLE, 1, {"Off", "On"}, 1, 1, false,
-     "Fills the screen, or plays in a window."},
-    {"vsync", "Vsync", K_TOGGLE, 1, {"Off", "On"}, 1, 1, false,
-     "Stops the picture tearing. Off can raise the frame rate on a slow display."},
+    {"fullscreen", LABEL(MENU_LABEL_FULLSCREEN), K_TOGGLE, 1,
+     {LABEL(MENU_LABEL_OFF), LABEL(MENU_LABEL_ON)}, 1, 1, false,
+     HELP(MENU_HELP_FULLSCREEN), NO_TEXT},
+    {"vsync", LABEL(MENU_LABEL_VSYNC), K_TOGGLE, 1, {LABEL(MENU_LABEL_OFF), LABEL(MENU_LABEL_ON)}, 1, 1, false,
+     HELP(MENU_HELP_VSYNC), HELP(MENU_HELP_VSYNC_MORE)},
     // Not kept in lba2.cfg: off at every start, as the console's fps and the SPEED code have it.
-    {"fps", "Frame rate", K_TOGGLE, 1, {"Off", "On"}, 0, 0, false,
-     "Shows the frame rate while you play."},
+    {"fps", LABEL(MENU_LABEL_FRAME_RATE), K_TOGGLE, 1, {LABEL(MENU_LABEL_OFF), LABEL(MENU_LABEL_ON)}, 0, 0, false,
+     HELP(MENU_HELP_FPS), HELP(MENU_HELP_FPS_MORE)},
     // Detail level and Videos (the films' size) were here: settings for 1997's machines, they
     // are on More options now, in its From 1997 group (decided 2026-11-11).
-    {"image", "Image", K_CHOICE, 1, {"Classic", "Smooth"}, 0, 0, false,
-     "Sharp pixels as in 1997, or smoothed when scaled."},
-    {"master", "Master volume", K_SLIDER, 127, {0}, 100, 100, false, "Everything at once."},
-    {"sfx", "Sound effects", K_SLIDER, 127, {0}, 100, 100, false, "Footsteps, doors, magic."},
-    {"voices", "Voices volume", K_SLIDER, 127, {0}, 110, 110, false, "The characters' voices."},
-    {"music", "Music", K_SLIDER, 127, {0}, 90, 90, false, "The score."},
+    {"image", LABEL(MENU_LABEL_IMAGE), K_CHOICE, 1, {LABEL(MENU_LABEL_CLASSIC), LABEL(MENU_LABEL_SMOOTH)}, 0, 0, false,
+     HELP(MENU_HELP_IMAGE), HELP(MENU_HELP_IMAGE_MORE)},
+    {"master", LABEL(MENU_LABEL_MASTER_VOLUME), K_SLIDER, 127,
+     {0}, 100, 100, false, HELP(MENU_HELP_MASTER), HELP(MENU_HELP_MASTER_MORE)},
+    {"sfx", LABEL(MENU_LABEL_SOUND_EFFECTS), K_SLIDER, 127,
+     {0}, 100, 100, false, HELP(MENU_HELP_SFX), HELP(MENU_HELP_SFX_MORE)},
+    {"voices", LABEL(MENU_LABEL_VOICES_VOLUME), K_SLIDER, 127,
+     {0}, 110, 110, false, HELP(MENU_HELP_VOICES), HELP(MENU_HELP_VOICES_MORE)},
+    {"music", LABEL(MENU_LABEL_MUSIC), K_SLIDER, 127,
+     {0}, 90, 90, false, HELP(MENU_HELP_MUSIC), HELP(MENU_HELP_MUSIC_MORE)},
     // ReverseStereo, back from More options' From 1997 group (EPmager, 2026-11-11): speakers
     // or headphones the wrong way round are not a 1997 machine's limit. The 1997 game's label.
-    {"reverse_stereo", "Reverse stereo", K_TOGGLE, 1, {"Off", "On"}, 0, 0, false, "Swaps the left and right speakers."},
+    {"reverse_stereo", LABEL(MENU_LABEL_REVERSE_STEREO), K_TOGGLE, 1,
+     {LABEL(MENU_LABEL_OFF), LABEL(MENU_LABEL_ON)}, 0, 0, false, HELP(MENU_HELP_REVERSE_STEREO),
+     HELP(MENU_HELP_REVERSE_STEREO_MORE)},
     // The names the prompts give the pad's buttons (EPmager, 2026-11-11: a Switch pad in a
     // browser showed Xbox names). Auto takes the connected pad's family, Xbox when none or
     // unknown; the others hold one. Was the prototype's F11 switch, which now steps it.
-    {"button_names", "Button names", K_CHOICE, 3, {"Auto", "Xbox", "PlayStation", "Nintendo"}, 0, 0, false,
-     "The pad's button names in the prompts. Auto reads the pad."},
-    {"cam_out", "Outdoors camera", K_CHOICE, 1, {"Classic", "Auto"}, 0, 0, true,
-     "Classic holds still and cuts; Auto turns to follow you."},
-    {"cam_in", "Indoors camera", K_CHOICE, 1, {"Classic", "Follow"}, 0, 0, true,
-     "Follow keeps Twinsen in view inside houses."},
+    {"button_names", LABEL(MENU_LABEL_BUTTON_NAMES), K_CHOICE, 3,
+     {LABEL(MENU_LABEL_AUTO), LABEL(MENU_LABEL_XBOX), LABEL(MENU_LABEL_PLAYSTATION), LABEL(MENU_LABEL_NINTENDO)}, 0, 0,
+     false,
+     HELP(MENU_HELP_BUTTON_NAMES), HELP(MENU_HELP_BUTTON_NAMES_MORE)},
+    {"cam_out", LABEL(MENU_LABEL_OUTDOORS_CAMERA), K_CHOICE, 1,
+     {LABEL(MENU_LABEL_CLASSIC), LABEL(MENU_LABEL_AUTO)}, 0, 0, true,
+     HELP(MENU_HELP_CAM_OUT), HELP(MENU_HELP_CAM_OUT_MORE)},
+    {"cam_in", LABEL(MENU_LABEL_INDOORS_CAMERA), K_CHOICE, 1,
+     {LABEL(MENU_LABEL_CLASSIC), LABEL(MENU_LABEL_FOLLOW)}, 0, 0, true,
+     HELP(MENU_HELP_CAM_IN), NO_TEXT},
     // AllCameras, the 1997 "scenario cameras" (lba2cc's Movie camera, on Advanced options there):
     // off skips the outdoor shots that cut once as the hero walks in; held shots and interiors
     // stay. Camera behavior, not a machine's limit, so it sits with the cameras (2026-11-11).
-    {"movie_cam", "Movie camera", K_TOGGLE, 1, {"Off", "On"}, 1, 1, false,
-     "Cuts to the designers' shots outdoors."},
-    {"invert", "Invert camera", K_TOGGLE, 1, {"Off", "On"}, 0, 0, false,
-     "Turns the camera the other way. Only with the Auto camera."},
-    {"sensitivity", "Camera speed", K_SLIDER, 10, {0}, 5, 5, false,
-     "How fast the camera turns. Only with the Auto camera."},
-    {"fix_bugs", "Fix retail bugs", K_TOGGLE, 1, {"Off", "On"}, 1, 0, true,
-     "Fixes the 1997 release's known bugs. Off plays them as they were."},
+    {"movie_cam", LABEL(MENU_LABEL_MOVIE_CAMERA), K_TOGGLE, 1,
+     {LABEL(MENU_LABEL_OFF), LABEL(MENU_LABEL_ON)}, 1, 1, false,
+     HELP(MENU_HELP_MOVIE_CAM), HELP(MENU_HELP_MOVIE_CAM_MORE)},
+    {"invert", LABEL(MENU_LABEL_INVERT_CAMERA), K_TOGGLE, 1, {LABEL(MENU_LABEL_OFF), LABEL(MENU_LABEL_ON)}, 0, 0, false,
+     HELP(MENU_HELP_INVERT), NO_TEXT},
+    {"sensitivity", LABEL(MENU_LABEL_CAMERA_SPEED), K_SLIDER, 10, {0}, 5, 5, false,
+     HELP(MENU_HELP_SENSITIVITY), NO_TEXT},
+    {"fix_bugs", LABEL(MENU_LABEL_FIX_RETAIL_BUGS), K_TOGGLE, 1,
+     {LABEL(MENU_LABEL_OFF), LABEL(MENU_LABEL_ON)}, 1, 0, true,
+     HELP(MENU_HELP_FIX_BUGS), HELP(MENU_HELP_FIX_BUGS_MORE)},
 };
 
 static int g_val[S_COUNT];
 static int g_preset;  // 0 Modern, 1 Classic
 
-static const char *kPresetNames[2] = {"Modern", "Classic"};
+static const MenuText kPresetNames[2] = {LABEL(MENU_LABEL_MODERN), LABEL(MENU_LABEL_CLASSIC)};
 
 // The languages: Reset settings leaves them as they are (the menu plan), so a player who
 // reads French still reads French after a reset.
@@ -204,7 +221,7 @@ static void TakeBackup(Backup &b, bool reset) {
     b.screen = ScreenNow();
 }
 
-static const char *const kPresetBackupNames[2] = {"Modern preset", "Classic preset"};
+static const MenuText kPresetBackupNames[2] = {LABEL(MENU_LABEL_MODERN_PRESET), LABEL(MENU_LABEL_CLASSIC_PRESET)};
 
 // What the undo would change, in the order its help names it: the preset, the settings
 // (Resolution for the screen), the bindings, the More options rows. Settings in the Text
@@ -214,18 +231,18 @@ static int BackupDiffers(const Backup &b, const char **names) {
         return 0;
     int n = 0;
     if (b.preset != g_preset)
-        names[n++] = Ui_Tr(kPresetBackupNames[b.preset]);
+        names[n++] = MenuText_In(kPresetBackupNames[b.preset], Ui_Lang());
     for (int s = 0; s < S_COUNT; s++) {
         const bool differs = s == S_RESOLUTION ? !SameScreen(b.screen, ScreenNow())
                                                : CoversSetting(b, s) && b.val[s] != g_val[s];
         if (differs)
-            names[n++] = Ui_Tr(kSettings[s].label);
+            names[n++] = MenuText_In(kSettings[s].label, Ui_Lang());
     }
     if (b.reset) {
         int now[BINDINGS_MAX];
         Bindings_Get(now);
         if (memcmp(b.binds, now, sizeof(int) * Bindings_Count()) != 0)
-            names[n++] = Ui_Tr("Keys and buttons");
+            names[n++] = MenuText_In(LABEL(MENU_LABEL_KEYS_BUTTONS), Ui_Lang());
     }
     int now[MORE_OPTIONS_MAX];
     MoreOptions_Get(now);
@@ -266,7 +283,7 @@ static void ApplyPreset(int p) {
             g_val[s] = PresetValue(p, s);
     MoreOptions_PresetDefaults();  // the tuning values; the player's rows on More options stay
     SetScreenTo(PresetScreen(p));
-    Trace("apply preset=%s", kPresetNames[p]);
+    Trace("apply preset=%s", MenuText_En(kPresetNames[p]));
 }
 
 // Every setting but the languages back as a fresh install has it, every More options row,
@@ -289,17 +306,19 @@ static void ResetSettings() {
     Trace("reset settings");
 }
 
-static const char *ValueText(int s, char *buf, size_t n) {
+static const char *ValueText(int s, char *buf, size_t n, int lang) {
     const Setting &st = kSettings[s];
-    if (s == S_RESOLUTION)
-        snprintf(buf, n, "%u x %u%s", (unsigned)Host_PhysW(), (unsigned)Host_PhysH(),
-                 SameScreen(ScreenNow(), NativeScreen()) ? " (native)" : "");
-    else if (s == S_FULLSCREEN)
-        snprintf(buf, n, "%s", st.names[Host_Fullscreen() ? 1 : 0]);
-    else if (st.kind == K_SLIDER)
+    if (s == S_RESOLUTION) {
+        const bool native = SameScreen(ScreenNow(), NativeScreen());
+        snprintf(buf, n, "%u x %u%s%s", (unsigned)Host_PhysW(), (unsigned)Host_PhysH(), native ? " " : "",
+                 native ? MenuText_In(LABEL(MENU_LABEL_MARK_NATIVE), lang) : "");
+    } else if (s == S_FULLSCREEN) {
+        snprintf(buf, n, "%s", MenuText_In(st.names[Host_Fullscreen() ? 1 : 0], lang));
+    } else if (st.kind == K_SLIDER) {
         snprintf(buf, n, "%d", g_val[s]);
-    else
-        snprintf(buf, n, "%s", st.names[g_val[s]]);
+    } else {
+        snprintf(buf, n, "%s", MenuText_In(st.names[g_val[s]], lang));
+    }
     return buf;
 }
 
@@ -343,7 +362,7 @@ static void ChangeSetting(int s, int dir) {
     if (v != g_val[s]) {
         g_val[s] = v;
         char buf[32];
-        Trace("set %s=%s", st.id, ValueText(s, buf, sizeof buf));
+        Trace("set %s=%s", st.id, ValueText(s, buf, sizeof buf, 0));
     }
 }
 
@@ -358,7 +377,7 @@ bool Settings_Put(int s, int value) {
     return true;
 }
 void Settings_Step(int s, int dir) { ChangeSetting(s, dir); }
-const char *Settings_ValueText(int s, char *buf, size_t n) { return ValueText(s, buf, n); }
+const char *Settings_ValueText(int s, char *buf, size_t n, int lang) { return ValueText(s, buf, n, lang); }
 bool Settings_Changed(int s) { return ValueChanged(s); }
 void Settings_Fresh() {
     for (int s = 0; s < S_COUNT; s++)
@@ -368,7 +387,7 @@ void Settings_Fresh() {
 int *Settings_Slot(int s) { return &g_val[s]; }
 
 int Presets_Chosen() { return g_preset; }
-const char *Presets_Name(int preset) { return kPresetNames[preset]; }
+MenuText Presets_Name(int preset) { return kPresetNames[preset]; }
 bool Presets_Changed() { return PresetChanged(); }
 void Presets_Apply(int preset) { ApplyPreset(preset); }
 void Settings_ResetAll() { ResetSettings(); }

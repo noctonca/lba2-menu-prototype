@@ -305,20 +305,23 @@ static struct {
 static void Swap();
 static void SwapSay(char *buf, size_t n);
 static void SwapAnswer(int i, char *out, size_t n, bool shown);
-static const Question kAskSwapKey = {"swap key", "Confirm key swap", NULL, {NULL, NULL}, Swap, SwapSay, SwapAnswer};
-static const Question kAskSwapButton = {"swap button", "Confirm button swap", NULL, {NULL, NULL}, Swap, SwapSay,
-                                        SwapAnswer};
+static const Question kAskSwapKey = {"swap key", EN_LABEL("Confirm key swap"), NO_TEXT, {NO_TEXT, NO_TEXT},
+                                     Swap, SwapSay, SwapAnswer};
+static const Question kAskSwapButton = {"swap button", EN_LABEL("Confirm button swap"), NO_TEXT, {NO_TEXT, NO_TEXT},
+                                        Swap, SwapSay, SwapAnswer};
 
 // Del on the groups page puts the device in view back as the game ships it, after a
 // question as Options' Reset settings asks (EPmager, 2026-11-11: no way back to the
 // defaults but Reset settings, which resets everything). No first; No or Esc keeps them.
 static void ResetDeviceInView();
-static const Question kAskResetKeys = {"reset keys", "Confirm keyboard reset",
-                                       "Put every key back as the game ships them?",
-                                       {"No, keep my keys", "Yes, reset keys"}, ResetDeviceInView, NULL, NULL};
-static const Question kAskResetButtons = {"reset buttons", "Confirm gamepad reset",
-                                          "Put every button back as the game ships them?",
-                                          {"No, keep my buttons", "Yes, reset buttons"}, ResetDeviceInView, NULL, NULL};
+static const Question kAskResetKeys = {"reset keys", EN_LABEL("Confirm keyboard reset"),
+                                       EN_HELP("Put every key back as the game ships them?"),
+                                       {EN_LABEL("No, keep my keys"), EN_LABEL("Yes, reset keys")}, ResetDeviceInView,
+                                       NULL, NULL};
+static const Question kAskResetButtons = {"reset buttons", EN_LABEL("Confirm gamepad reset"),
+                                          EN_HELP("Put every button back as the game ships them?"),
+                                          {EN_LABEL("No, keep my buttons"), EN_LABEL("Yes, reset buttons")},
+                                          ResetDeviceInView, NULL, NULL};
 
 static bool g_bindingsReady;
 
@@ -384,7 +387,7 @@ static Row s_actionRows[ACTION_COUNT];
 static void BindingKeys(const Row &);
 static void BindingEnter(const Row &) { Bindings_Enter(); }
 static void BindingDel(const Row &) { Bindings_Clear(); }
-static const RowKind kBindingKind = {BindingEnter, BindingKeys, BindingDel, NULL, NULL, NULL, NULL, NULL};
+static const RowKind kBindingKind = {BindingEnter, BindingKeys, BindingDel, NULL, NULL, NULL, NULL, NULL, NULL};
 static void PageKeys() {
     if (Host_Pressed(KEY_TAB))
         Bindings_SwitchDevice();
@@ -406,16 +409,19 @@ static const PageHooks kGroupHooks = BINDINGS_HOOKS(Bindings_GroupOpened, NULL);
 
 void Bindings_Pages(Page *pages) {
     Menu_SetRowKind(R_BINDING, &kBindingKind);
-    s_groupRows[0] = {R_RETURN, "Return to previous menu", 0, "", NULL, NULL, NULL};
+    // Its texts are still named by their English (menu_text.h TEXT_EN_*), until it names ids.
+    s_groupRows[0] = {R_RETURN, LABEL(MENU_LABEL_RETURN_PREVIOUS_MENU), 0, NO_TEXT, NULL, NULL, NO_TEXT};
     for (int g = 0; g < GROUP_COUNT; g++)
-        s_groupRows[1 + g] = {R_CATEGORY, kGroups[g].name, P_KEY_GROUP + g, kGroups[g].help, NULL, NULL, NULL};
-    pages[P_KEYS] = {"Keys and buttons", s_groupRows, 1 + GROUP_COUNT, &kGroupsHooks, false};
+        s_groupRows[1 + g] = {R_CATEGORY, EN_LABEL(kGroups[g].name), P_KEY_GROUP + g, EN_HELP(kGroups[g].help), NULL,
+                              NULL, NO_TEXT};
+    pages[P_KEYS] = {LABEL(MENU_LABEL_KEYS_BUTTONS), s_groupRows, 1 + GROUP_COUNT, &kGroupsHooks, false};
     for (int a = 0; a < ACTION_COUNT; a++) {
         assert((a == 0 || kActions[a].group >= kActions[a - 1].group) && "a group's actions are together");
-        s_actionRows[a] = {R_BINDING, kActions[a].name, a, kActions[a].help, NULL, NULL, NULL};
+        s_actionRows[a] = {R_BINDING, EN_LABEL(kActions[a].name), a, EN_HELP(kActions[a].help), NULL, NULL, NO_TEXT};
     }
     for (int g = 0; g < GROUP_COUNT; g++)
-        pages[P_KEY_GROUP + g] = {kGroups[g].name, &s_actionRows[GroupFirst(g)], GroupCount(g), &kGroupHooks, false};
+        pages[P_KEY_GROUP + g] = {EN_LABEL(kGroups[g].name), &s_actionRows[GroupFirst(g)], GroupCount(g), &kGroupHooks,
+                                  false};
 }
 
 static int CursorColumn() {
@@ -895,7 +901,7 @@ static void DrawHeadsInRow(S32 rowY0, S32 rowX1, const int *cols, int ncols) {
         DrawHead(cx[i], y, cols[i] == 2 ? DeviceName(1) : ColumnHead(cols[i]), 1);
 }
 
-static void Legend(const char **keys, const char **words, int *n) {
+static void Legend(const char **keys, MenuText *words, int *n) {
     static char other[16];
     *n = 0;
     if (g_waiting) {
@@ -904,7 +910,7 @@ static void Legend(const char **keys, const char **words, int *n) {
             snprintf(start, sizeof start, "Esc");
         else
             PadName(PAD_START, start, sizeof start);
-        keys[*n] = start, words[(*n)++] = "Cancel";
+        keys[*n] = start, words[(*n)++] = EN_LABEL("Cancel");
         return;
     }
     if (Menu_Asking()) {  // as Options' questions
@@ -912,21 +918,21 @@ static void Legend(const char **keys, const char **words, int *n) {
         return;
     }
     if (!OnGroups() && !FixedChip(CursorAction(), CursorColumn())) {
-        keys[*n] = "Enter", words[(*n)++] = "Change";
-        keys[*n] = "Del", words[(*n)++] = "Clear";
+        keys[*n] = "Enter", words[(*n)++] = EN_LABEL("Change");
+        keys[*n] = "Del", words[(*n)++] = EN_LABEL("Clear");
     } else if (OnGroups()) {
         if (CurrentGroup() >= 0)
-            keys[*n] = "Enter", words[(*n)++] = "Open";
-        keys[*n] = "Del", words[(*n)++] = "Defaults";
+            keys[*n] = "Enter", words[(*n)++] = EN_LABEL("Open");
+        keys[*n] = "Del", words[(*n)++] = EN_LABEL("Defaults");
     }
     if (Host_KeyboardSeen()) {
         snprintf(other, sizeof other, "%s", DeviceName(!g_device));
-        keys[*n] = "Tab", words[(*n)++] = other;
+        keys[*n] = "Tab", words[(*n)++] = EN_LABEL(other);
     }
     // The actions page too where the band's two columns have room: Esc goes back to the
     // groups. In the one column a fourth key would shrink the legend's line to 1x.
     if (OnGroups() || Wide())
-        keys[*n] = "Esc", words[(*n)++] = "Back";
+        keys[*n] = "Esc", words[(*n)++] = EN_LABEL("Back");
 }
 
 // The column heads from y top, then rows for the actions of the group 22 below, scrolled
@@ -978,7 +984,7 @@ static void DrawWideControls() {
     const S32 top = f.y0 + WIDE_INSET_Y;
     const S32 x0 = f.x0 + (f.w - DRILL_W) / 2, x1 = x0 + DRILL_W - 1;
     if (OnGroups() && Menu_Asking()) {
-        Menu_DrawAnswers("bindings-left", x0, x1, Ui_Title(x0, x1, top, Menu_Asking()->title), false);
+        Menu_DrawAnswers("bindings-left", x0, x1, Ui_Title(x0, x1, top, MenuText_En(Menu_Asking()->title)), false);
     } else if (OnGroups()) {
         // Under the page's title, as every wide page is, so the corner Back has the title's
         // line and does not sit on the first group. Six of the seven fit; the rest scroll.
@@ -1026,12 +1032,13 @@ static void DrawWideControls() {
         S32 block = 56 + shown * ROW_PITCH - ROW_GAP;
         S32 y = top + (limit - top - block > 0 ? (limit - top - block) / 2 : 0);
         // A key in use asks, titled as the other questions are; the answers stand in for the rows.
-        const char *title = Menu_Asking() ? Menu_Asking()->title : kGroups[CurrentGroup()].name;
+        const char *title = Menu_Asking() ? MenuText_En(Menu_Asking()->title) : kGroups[CurrentGroup()].name;
         S32 atop = Ui_Title(x0, x1, y, title);
         DrawActions(x0, x1, atop, limit, "bindings-right");
     }
 
-    const char *keys[4], *words[4];
+    const char *keys[4];
+    MenuText words[4];
     int nk;
     Legend(keys, words, &nk);
     Menu_DrawFoot(keys, words, nk);
@@ -1044,7 +1051,8 @@ static void DrawColumnControls() {
         // The question: two answers, centred, as wide as the groups' rows so a translated
         // answer fits ("Nein, meine Tasten behalten").
         Menu_DrawAnswers("confirm", x0, x1, 120, true);
-        const char *keys[4], *words[4];
+        const char *keys[4];
+    MenuText words[4];
         int nk;
         Legend(keys, words, &nk);
         Menu_DrawDialogue(keys, words, nk);
@@ -1091,7 +1099,8 @@ static void DrawColumnControls() {
         }
         if (visible < n)
             Menu_DrawScrollBar(x1 + SCROLL_BAR_GAP, y0, y0 + stackH - 1, scroll, visible, n);
-        const char *keys[4], *words[4];
+        const char *keys[4];
+    MenuText words[4];
         int nk;
         Legend(keys, words, &nk);
         Menu_DrawDialogue(keys, words, nk);
@@ -1106,11 +1115,12 @@ static void DrawColumnControls() {
     S32 shown = n < fit ? n : fit;
     S32 block = ROW_PITCH + 22 + shown * ROW_PITCH - ROW_GAP;
     const S32 y = top + (limit - top - block > 0 ? (limit - top - block) / 2 : 0);
-    const char *title = Menu_Asking() ? Menu_Asking()->title : kGroups[CurrentGroup()].name;
+    const char *title = Menu_Asking() ? MenuText_En(Menu_Asking()->title) : kGroups[CurrentGroup()].name;
     Ui_Title(x0, x1, y, title);
     Menu_Record("title", title, "", FILL_SHADE, x0, y, x1, y + TEXT_LINE_H).textLeft = (x0 + x1 + 1) / 2 - Ui_TextWidth(title) / 2;
     DrawActions(x0, x1, y + ROW_PITCH, limit, "column");
-    const char *keys[4], *words[4];
+    const char *keys[4];
+    MenuText words[4];
     int nk;
     Legend(keys, words, &nk);
     Menu_DrawDialogue(keys, words, nk);

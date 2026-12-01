@@ -1,0 +1,31 @@
+// The bench's answer to the text door (menu_text.h): the generated tables, in CP850 (lang.cpp).
+// In lba2cc the same call is answered by its MENU_LABELS and MENU_HELP tables.
+#include "menu_text.h"
+
+#include "lang.h"
+#include "ui.h"
+
+#include <assert.h>
+
+const char *MenuText_In(MenuText t, int lang) {
+    assert(lang >= 0 && lang < LANG_COUNT && "a Text language");
+    switch (t.from) {
+    case TEXT_LABEL:
+        assert(t.id < MENU_LABEL_COUNT && "a MENU_LABEL_* id");
+        return Lang_LabelText(t.id, lang);
+    case TEXT_HELP:
+        assert(t.id < MENU_HELP_COUNT && "a MENU_HELP_* id");
+        return Lang_Text(t.id, lang);
+    case TEXT_RAW:
+        return t.s ? t.s : "";
+    case TEXT_EN_LABEL:
+        if (!t.s || lang == 0)
+            return t.s ? t.s : "";
+        assert(lang == Ui_Lang() && "English looked up as before: only in the language drawn");
+        return Ui_Tr(t.s);
+    case TEXT_EN_HELP:
+        return t.s ? Lang_Tr(t.s, lang) : "";
+    default:
+        return "";
+    }
+}

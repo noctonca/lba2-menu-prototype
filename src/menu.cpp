@@ -27,14 +27,14 @@ void Menu_SetRowKind(RowType type, const RowKind *kind) {
 }
 static void SetOwnKinds();
 
-const char *RowLabel(const Row &r) {
+const char *RowLabel(const Row &r, int lang) {
     const RowKind &k = KindOf(r);
-    return k.label ? k.label(r) : r.label;
+    return k.label ? k.label(r, lang) : MenuText_In(r.label, lang);
 }
 bool RowActive(const Row &r) { return !r.active || r.active(); }
 
-const char *PresetRowLabel(char *buf, size_t n) {
-    return FormatPresetRow(buf, n, Presets_Name(Presets_Chosen()), Presets_Changed());
+const char *PresetRowLabel(char *buf, size_t n, int lang) {
+    return FormatPresetRow(buf, n, Presets_Chosen(), Presets_Changed(), lang);
 }
 
 // ───────────────────────────── Navigation state ─────────────────────────────
@@ -68,24 +68,25 @@ static void YesReset();
 static void YesNewGame();
 static void YesSaveOver();
 static void YesDelete();
-static const Question kAskClassic = {"classic", "Confirm Classic preset",
-                                     "Play as in 1997? Sound and keys stay as they are.",
-                                     {"No, keep Modern", "Yes, play Classic"}, YesClassic, NULL, NULL};
-static const Question kAskReset = {"reset", "Confirm settings reset",
-                                   "Put every setting back as a fresh install has it?",
-                                   {"No, keep my settings", "Yes, reset settings"}, YesReset, NULL, NULL};
-static const Question kAskNewGame = {"new game", "Confirm new game",
-                                     "Start a new game? The game in progress ends; your saves stay.",
-                                     {"No, keep my game", "Yes, start again"}, YesNewGame, NULL, NULL};
-static const Question kAskSaveOver = {"save over", "Confirm save",
-                                      "Save over this save? It becomes the game as it is now.",
-                                      {"No, keep it", "Yes, save over it"}, YesSaveOver, NULL, NULL};
-static const Question kAskDelete = {"delete", "Confirm delete", "Delete this save? It cannot be brought back.",
-                                    {"No, keep it", "Yes, delete it"}, YesDelete, NULL, NULL};
+static const Question kAskClassic = {"classic", LABEL(MENU_LABEL_CONFIRM_CLASSIC_PRESET), HELP(MENU_HELP_ASK_CLASSIC),
+                                     {LABEL(MENU_LABEL_NO_KEEP_MODERN), LABEL(MENU_LABEL_YES_PLAY_CLASSIC)},
+                                     YesClassic, NULL, NULL};
+static const Question kAskReset = {"reset", LABEL(MENU_LABEL_CONFIRM_SETTINGS_RESET), HELP(MENU_HELP_ASK_RESET_SETTINGS),
+                                   {LABEL(MENU_LABEL_NO_KEEP_MY_SETTINGS), LABEL(MENU_LABEL_YES_RESET_SETTINGS)},
+                                   YesReset, NULL, NULL};
+static const Question kAskNewGame = {"new game", LABEL(MENU_LABEL_CONFIRM_NEW_GAME), HELP(MENU_HELP_ASK_NEW_GAME),
+                                     {LABEL(MENU_LABEL_NO_KEEP_MY_GAME), LABEL(MENU_LABEL_YES_START_AGAIN)},
+                                     YesNewGame, NULL, NULL};
+static const Question kAskSaveOver = {"save over", LABEL(MENU_LABEL_CONFIRM_SAVE), HELP(MENU_HELP_ASK_SAVE_OVER),
+                                      {LABEL(MENU_LABEL_NO_KEEP_IT), LABEL(MENU_LABEL_YES_SAVE_OVER)},
+                                      YesSaveOver, NULL, NULL};
+static const Question kAskDelete = {"delete", LABEL(MENU_LABEL_CONFIRM_DELETE), HELP(MENU_HELP_ASK_DELETE),
+                                    {LABEL(MENU_LABEL_NO_KEEP_IT), LABEL(MENU_LABEL_YES_DELETE)}, YesDelete, NULL,
+                                    NULL};
 bool g_quit;        // Esc on the Quit screen: the prototype ends (a fullscreen window has no close box)
 // What the voice says on the game menu until the cursor moves: "Game saved." (1997 showed a
 // brief overlay after a save, ShowGameSaveResult).
-static const char *g_menuNote = "";
+static MenuText g_menuNote = NO_TEXT;
 // The console (#679), opened from its row: by the device used last, the full console
 // (keyboard, touch) or read-only (pad: the messages, and any button closes it).
 int g_console;
@@ -201,11 +202,11 @@ int &Menu_Scroll() { return g_scroll; }
 static bool EscGoesBack();
 
 // The legend: only the keys the selected row takes.
-void LegendFor(const Row *r, const char **keys, const char **words, int *n) {
+void LegendFor(const Row *r, const char **keys, MenuText *words, int *n) {
     *n = 0;
     if (g_console) {
         keys[*n] = g_console == CON_READONLY ? "Any" : "Esc";
-        words[(*n)++] = "Close";
+        words[(*n)++] = LABEL(MENU_LABEL_CLOSE);
         return;
     }
     if (g_asking) {
@@ -216,7 +217,7 @@ void LegendFor(const Row *r, const char **keys, const char **words, int *n) {
         if (KindOf(*r).legend) {
             KindOf(*r).legend(*r, keys, words, n);
         } else {
-            keys[*n] = "Enter"; words[(*n)++] = "Choose";
+            keys[*n] = "Enter"; words[(*n)++] = LABEL(MENU_LABEL_CHOOSE);
         }
     }
     if (!EscGoesBack())
@@ -224,62 +225,38 @@ void LegendFor(const Row *r, const char **keys, const char **words, int *n) {
     keys[*n] = "Esc";
     // In play the game menu's Esc goes back to the game: the legend says so, as its first row
     // does (no corner Back there either).
-    words[(*n)++] = g_depth == 1 && TopPage() == P_MAIN ? "Resume" : "Back";
+    words[(*n)++] = g_depth == 1 && TopPage() == P_MAIN ? LABEL(MENU_LABEL_LEGEND_RESUME) : LABEL(MENU_LABEL_LEGEND_BACK);
 }
 
 static char g_helpBuf[256];  // a kind's built help (the undo rows'), already in the Text language
 
-static const char *HelpFor(const Row *r) {
+static MenuText HelpFor(const Row *r) {
     if (!r)
-        return "";
+        return NO_TEXT;
     // One message at a time: a dimmed row says why it is dimmed, not what it does.
     if (!RowActive(*r))
         return r->needs;
     const RowKind &k = KindOf(*r);
-    const char *help = k.help ? k.help(*r) : NULL;
-    if (!help)
-        help = r->help;
-    return help ? help : "";
+    const MenuText help = k.help ? k.help(*r) : NO_TEXT;
+    return help.from != TEXT_NONE ? help : r->help;
 }
 
-// The short lines (decided 2026-11-03): each row's first window, the line read while
-// scrolling. The longer drafts they replace said more; long help's second windows
-// (kMoreHelp) say it now.
+// The second window of long help: the kind's, for the row under the cursor while it is active.
+static MenuText MoreFor(const Row *r) {
+    if (!r || !RowActive(*r) || !KindOf(*r).more)
+        return NO_TEXT;
+    return KindOf(*r).more(*r);
+}
+
+// Keys and buttons still names its help by its English (MenuText TEXT_EN_*): its short lines
+// (decided 2026-11-03) for the longer drafts it holds, and long help's second windows
+// (sw_longhelp), keyed by the short line. The pages that name ids carry both in their rows.
 static const char *const kShortHelp[][2] = {
-    {"Stops the picture tearing. Off can raise the frame rate on a slow display.", "Stops the picture tearing."},
-    {"Rain, shadows and the far islands. Lower it on a slow machine.", "Rain, shadows and the far islands."},
-    {"Sharp pixels as in 1997, or smoothed when scaled.", "Sharp pixels, or smoothed when scaled."},
-    {"Fixes the 1997 release's known bugs. Off plays them as they were.", "Off plays the 1997 bugs as they were."},
-    {"Settings still being tried. They may change or go.", "Settings still being tried."},
-    {"Classic holds still and cuts; Auto turns to follow you.", "Classic cuts; Auto follows you."},
-    {"Turns the camera the other way. Only with the Auto camera.", "Turns the camera the other way."},
-    {"How fast the camera turns. Only with the Auto camera.", "How fast the camera turns."},
-    {"Puts back the settings you had before you chose a preset.", "Puts back what you had before."},
     {"Talking, fighting, and the screens you open in play.", "Talking, fighting and the game's screens."},
     {"The game menu, pause, help, saving and loading.", "Game menu, pause, help, save and load."},
     {"Does what the behavior does: jump, hit or hide.", "Jumps, hits or hides, by behavior."},
 };
-
-// Long help's second window: what a row's short line leaves out, when or why to change it
-// (sw_longhelp). Keyed by the short line as the voice says it, after kShortHelp.
 static const char *const kMoreHelp[][2] = {
-    {"The language the game writes in.", "The voices keep their own language, on the row below."},
-    {"The language the characters speak.", "The voices exist in English, French and German only."},
-    {"Shows what is said while the voices play.", "Keep it on if you don't understand the voices' language."},
-    {"The picture behind the menu.", "Picture: the 1997 menu's. Twinsun: the planet turning. Off: black."},
-    {"The game's letters, or sharp Zilla Slab.", "Zilla Slab is drawn at your screen's size and stays sharp."},
-    {"Stops the picture tearing.", "Off can raise the frame rate on a slow display."},
-    {"Shows the frame rate while you play.", "It is off again each time the game starts."},
-    {"Sharp pixels, or smoothed when scaled.", "Smooth softens the pixels' edges when the picture is scaled up."},
-    {"Everything at once.", "Turns all the sound up or down. The rows below set each part."},
-    {"Footsteps, doors, magic.", "Lower it if the fights cover what the characters say."},
-    {"The characters' voices.", "Raise it if the music or the sounds cover what is said."},
-    {"The score.", "At 0 the music stops; the voices and sounds go on."},
-    {"Swaps the left and right speakers.", "For speakers or headphones the wrong way round."},
-    {"The pad's button names in the prompts. Auto reads the pad.", "Choose one if Auto names the wrong buttons."},
-    {"Classic cuts; Auto follows you.", "Classic cuts between fixed views, as in 1997. Auto turns with Twinsen."},
-    {"Cuts to the designers' shots outdoors.", "Off skips the shots that cut in once as you arrive."},
-    {"Off plays the 1997 bugs as they were.", "On fixes the known bugs of the 1997 release."},
     {"Hold it to choose a behavior.", "Hold it, press left or right to choose, then let go."},
     {"Jumps, hits or hides, by behavior.", "Athletic jumps, Aggressive hits, Discreet hides."},
     {"Steps Twinsen back.", "He keeps facing the way he faced."},
@@ -339,6 +316,21 @@ static void Say(const char *text, bool translate) {
 void Menu_Say(const char *text) { Say(text, true); }
 void Menu_SayAsIs(const char *text) { Say(text, false); }
 
+void Menu_SayText(MenuText text, MenuText more) {
+    if (text.from == TEXT_EN_HELP || text.from == TEXT_EN_LABEL) {
+        Say(text.s ? text.s : "", true);  // looked up by its English, as before
+        return;
+    }
+    const int lang = Settings_Value(S_TEXT_LANG);  // the voice speaks the Text language
+    const char *said = MenuText_In(text, lang);
+    if (sw_longhelp && !MenuText_Empty(more)) {  // the short line, then the second window (@P ends a window, as in TEXT.HQR)
+        static char both[512];
+        snprintf(both, sizeof both, "%s @P %s", said, MenuText_In(more, lang));
+        said = both;
+    }
+    Say(said, false);
+}
+
 // The hooks of the page on top of the stack; NULL for a list of rows.
 const PageHooks *TopHooks() { return g_depth ? g_pages[TopPage()].hooks : NULL; }
 
@@ -354,7 +346,7 @@ void UpdateVoice() {
             g_asking->say(built, sizeof built);
             Menu_SayAsIs(built);  // built from formats already in the Text language
         } else {
-            Menu_Say(g_asking->voice);
+            Menu_SayText(g_asking->voice);
         }
         return;
     }
@@ -367,11 +359,7 @@ void UpdateVoice() {
         return;
     }
     const Row *r = CursorRow();
-    const char *text = HelpFor(r);
-    if (text == g_helpBuf)
-        Menu_SayAsIs(text);
-    else
-        Menu_Say(text);
+    Menu_SayText(HelpFor(r), MoreFor(r));
 }
 
 // The row a page opens on: its first shown, past What's new's row, which is there for the eye
@@ -392,7 +380,7 @@ void Push(int page) {
     g_scroll = 0;
     if (const PageHooks *h = g_pages[page].hooks; h && h->opened)
         h->opened();
-    Trace("open page=%s", g_pages[page].name);
+    Trace("open page=%s", MenuText_En(g_pages[page].name));
 }
 
 // The layout the view was last made in. The place is the same in every layout; only the
@@ -409,7 +397,8 @@ void Menu_SyncView() {
         return;
     g_scroll = 0;
     const Place &t = Top();
-    Trace("layout %s page=%s cursor=%d", wide ? "wide" : "column", g_pages[t.page].name, Position(t.page, t.row));
+    Trace("layout %s page=%s cursor=%d", wide ? "wide" : "column", MenuText_En(g_pages[t.page].name),
+          Position(t.page, t.row));
 }
 
 bool MenuClosed() { return Game_Playing() || Game_QuitShown(); }
@@ -418,7 +407,7 @@ bool MenuClosed() { return Game_Playing() || Game_QuitShown(); }
 static void Play() {
     Game_Play();
     g_asking = NULL;
-    g_menuNote = "";
+    g_menuNote = NO_TEXT;
     Trace(TopPage() == P_HUB && g_depth == 1 ? "close options" : "close menu");
 }
 
@@ -464,7 +453,7 @@ void OpenGameMenu() {
     g_stack[0].page = P_MAIN;
     g_stack[0].row = ResolveRow(P_MAIN, 0);
     g_scroll = 0;
-    Trace("open page=%s", g_pages[P_MAIN].name);
+    Trace("open page=%s", MenuText_En(g_pages[P_MAIN].name));
 }
 
 // The Options, Save and Load keys in play: their page alone, over the game as it is, and Esc
@@ -472,7 +461,7 @@ void OpenGameMenu() {
 static void OpenFromPlay(int page) {
     Game_PageKey();
     g_asking = NULL;
-    g_menuNote = "";
+    g_menuNote = NO_TEXT;
     g_depth = 0;
     if (page == P_HUB) {
         Push(P_HUB);
@@ -495,7 +484,7 @@ static bool EscGoesBack() { return !(g_depth == 1 && TopPage() == P_MAIN && !Gam
 
 static void Pop() {
     if (g_depth > 1) {
-        Trace("close page=%s", g_pages[TopPage()].name);
+        Trace("close page=%s", MenuText_En(g_pages[TopPage()].name));
         g_depth--;
         g_scroll = 0;
     } else if (TopPage() == P_MAIN && !Game_InProgress()) {
@@ -518,7 +507,7 @@ void Menu_Init() {
     g_pages[P_LOAD] = kGamePages[1];
     g_pages[P_SAVE] = kGamePages[2];
     Game_Start();
-    g_menuNote = "";
+    g_menuNote = NO_TEXT;
     // Every start opens on the game menu, a fresh install's too, on Modern: nothing is asked and
     // nothing plays before the player could open Options (decided 2026-11-16).
     g_depth = 1;
@@ -537,7 +526,7 @@ static void YesNewGame() { NewGame(); }
 static void YesSaveOver() {
     Game_Save(g_questionSave);
     Pop();
-    g_menuNote = "Game saved.";
+    g_menuNote = HELP(MENU_HELP_GAME_SAVED);
     NoteSavedFromPlay();
 }
 static void YesDelete() {
@@ -558,12 +547,13 @@ static void PageRowKeys(const Row &r) {
     if (Wide() && Host_Pressed(KEY_RIGHT))
         Push(r.arg);  // wide, Right opens what Enter opens
 }
-static void LegendOpen(const Row &, const char **keys, const char **words, int *n) {
-    keys[*n] = "Enter"; words[(*n)++] = "Open";
+static void LegendOpen(const Row &, const char **keys, MenuText *words, int *n) {
+    keys[*n] = "Enter"; words[(*n)++] = LABEL(MENU_LABEL_OPEN);
 }
 
-static const char *SettingLabel(const Row &r) { return Settings_Def(r.arg).label; }
-static const char *SettingHelp(const Row &r) { return Settings_Def(r.arg).help; }
+static const char *SettingLabel(const Row &r, int lang) { return MenuText_In(Settings_Def(r.arg).label, lang); }
+static MenuText SettingHelp(const Row &r) { return Settings_Def(r.arg).help; }
+static MenuText SettingMore(const Row &r) { return Settings_Def(r.arg).more; }
 static bool SettingSteps(const Row &r) {
     return Settings_Def(r.arg).kind == K_CHOICE || Settings_Def(r.arg).kind == K_TOGGLE;
 }
@@ -581,31 +571,32 @@ static bool SettingValue(const Row &r, bool *enterSteps) {
     *enterSteps = SettingSteps(r);
     return true;
 }
-static void SettingLegend(const Row &r, const char **keys, const char **words, int *n) {
+static void SettingLegend(const Row &r, const char **keys, MenuText *words, int *n) {
     if (!RowActive(r))
         return;  // a dimmed row takes no key
     // A choice or a switch also steps on Enter, so the legend names both (EPmager,
     // 2026-11-11); a slider or steps take Left and Right only.
     const bool steps = SettingSteps(r);
     keys[*n] = steps ? "\x11\x10" CHIP_AND "Enter" : "\x11\x10";
-    words[(*n)++] = steps ? "Change" : "Adjust";
+    words[(*n)++] = steps ? LABEL(MENU_LABEL_CHANGE) : LABEL(MENU_LABEL_ADJUST);
 }
 
-static const char *PresetChoiceLabel(const Row &r) {
+static const char *PresetChoiceLabel(const Row &r, int lang) {
+    const char *name = MenuText_In(r.label, lang);
     if (r.arg != Presets_Chosen())
-        return r.label;
-    static char marked[2][64];  // two rows can be drawn before the first is used
+        return name;
+    static char marked[4][64];  // a row as drawn and as recorded, each of two rows, before the first is used
     static int next;
-    char *out = marked[next++ & 1];
+    char *out = marked[next++ & 3];
     // Changed since it was chosen, it is no longer what it says: wide, the row's value
     // says Changed; in the one column, where a choice shows no value, the mark does.
     if (Presets_Changed()) {
         if (Menu_Wide())
-            return r.label;
-        snprintf(out, sizeof marked[0], "%s (changed)", r.label);
+            return name;
+        snprintf(out, sizeof marked[0], "%s %s", name, MenuText_In(LABEL(MENU_LABEL_MARK_CHANGED), lang));
         return out;
     }
-    snprintf(out, sizeof marked[0], "%s (current)", r.label);  // Ui_Tr takes the parts apart
+    snprintf(out, sizeof marked[0], "%s %s", name, MenuText_In(LABEL(MENU_LABEL_MARK_CURRENT), lang));
     return out;
 }
 static void EnterPresetChoice(const Row &r) {
@@ -615,14 +606,14 @@ static void EnterPresetChoice(const Row &r) {
         Presets_Apply(r.arg);
 }
 // The preset in use, changed since: Enter puts its settings back, and says so.
-static const char *PresetChoiceHelp(const Row &r) {
-    return r.arg == Presets_Chosen() && Presets_Changed() ? "You changed some of its settings. Restore puts them back." : NULL;
+static MenuText PresetChoiceHelp(const Row &r) {
+    return r.arg == Presets_Chosen() && Presets_Changed() ? HELP(MENU_HELP_PRESET_CHANGED) : NO_TEXT;
 }
-static void PresetChoiceLegend(const Row &r, const char **keys, const char **words, int *n) {
+static void PresetChoiceLegend(const Row &r, const char **keys, MenuText *words, int *n) {
     if (r.arg != Presets_Chosen()) {
-        keys[*n] = "Enter"; words[(*n)++] = "Choose";
+        keys[*n] = "Enter"; words[(*n)++] = LABEL(MENU_LABEL_CHOOSE);
     } else if (Presets_Changed()) {  // the preset in use: Enter does nothing until it is changed
-        keys[*n] = "Enter"; words[(*n)++] = "Restore";
+        keys[*n] = "Enter"; words[(*n)++] = LABEL(MENU_LABEL_RESTORE);
     }
 }
 
@@ -632,28 +623,30 @@ static void EnterUndo(const Row &r) {
 }
 // What the undo puts back (Presets_UndoNames, as Presets_Undo does it); as many named as the
 // voice holds, the rest counted, so the help never pages.
-static const char *UndoHelp(const Row &r) {
+static MenuText UndoHelp(const Row &r) {
     char *buf = g_helpBuf;
     const size_t bufSize = sizeof g_helpBuf;
+    const int lang = Settings_Value(S_TEXT_LANG);
     const char *names[BACKUP_DIFF_MAX];
     const int n = Presets_UndoNames(r.arg, names);
     for (int shown = n; shown > 0; shown--) {
         char list[200] = "";
         for (int i = 0; i < shown; i++) {
             if (i)
-                strncat(list, i + 1 == n ? Menu_Tr(" and ") : ", ", sizeof list - strlen(list) - 1);
+                strncat(list, i + 1 == n ? MenuText_In(HELP(MENU_HELP_LIST_AND), lang) : ", ",
+                        sizeof list - strlen(list) - 1);
             strncat(list, names[i], sizeof list - strlen(list) - 1);
         }
         if (shown < n) {
             char more[24];
-            snprintf(more, sizeof more, Menu_Tr(" and %d more"), n - shown);
+            snprintf(more, sizeof more, MenuText_In(HELP(MENU_HELP_LIST_AND_MORE), lang), n - shown);
             strncat(list, more, sizeof list - strlen(list) - 1);
         }
-        snprintf(buf, bufSize, Menu_Tr("Puts back what you had: %s."), list);
+        snprintf(buf, bufSize, MenuText_In(HELP(MENU_HELP_UNDO_PUTS_BACK), lang), list);
         if (VoiceFits(buf, &r))
-            return buf;
+            return RAW(buf);  // built in the Text language
     }
-    return NULL;
+    return NO_TEXT;
 }
 
 // What Enter does on an action row or a game menu row, and whether it opens something (the
@@ -701,18 +694,18 @@ static const RowDo kGameDo[] = {{GameResume, false}, {GameNew, false}, {GameLoad
 static_assert(sizeof kGameDo / sizeof kGameDo[0] == M_COUNT, "what Enter does for every M_ game row");
 
 static void EnterAction(const Row &r) { kActionDo[r.arg].run(); }
-static void ActionLegend(const Row &r, const char **keys, const char **words, int *n) {
-    keys[*n] = "Enter"; words[(*n)++] = kActionDo[r.arg].opens ? "Open" : "Choose";
+static void ActionLegend(const Row &r, const char **keys, MenuText *words, int *n) {
+    keys[*n] = "Enter"; words[(*n)++] = kActionDo[r.arg].opens ? LABEL(MENU_LABEL_OPEN) : LABEL(MENU_LABEL_CHOOSE);
 }
 static void EnterGame(const Row &r) {
-    g_menuNote = "";
+    g_menuNote = NO_TEXT;
     kGameDo[r.arg].run();
 }
-static void GameLegend(const Row &r, const char **keys, const char **words, int *n) {
-    keys[*n] = "Enter"; words[(*n)++] = kGameDo[r.arg].opens ? "Open" : "Choose";
+static void GameLegend(const Row &r, const char **keys, MenuText *words, int *n) {
+    keys[*n] = "Enter"; words[(*n)++] = kGameDo[r.arg].opens ? LABEL(MENU_LABEL_OPEN) : LABEL(MENU_LABEL_CHOOSE);
 }
-static const char *GameHelp(const Row &) {
-    if (g_menuNote[0])
+static MenuText GameHelp(const Row &) {
+    if (g_menuNote.from != TEXT_NONE)
         return g_menuNote;
     // After an update, until What's new is opened (whats_new.h), on the first menu of the run,
     // before a game: in play the legend's Esc Resume leaves the strip 204 to 248 px at 640x480,
@@ -720,13 +713,14 @@ static const char *GameHelp(const Row &) {
     // name, short enough for the strip at 640x480 in every language (the sentence with a count
     // was not: 2026-11-18, measured).
     if (WhatsNew_LineShown() && !Game_InProgress())
-        return "What's new: Options.";
-    return NULL;
+        return HELP(MENU_HELP_WHATS_NEW_LINE);
+    return NO_TEXT;
 }
 
 // A save, or the autosave: Save game asks before it writes over one, Load game loads.
-static const char *SaveLabel(const Row &r) { return Game_SaveName(r.arg); }
-static const char *AutosaveLabel(const Row &) { return Game_AutosaveName(); }
+// A save's name is the player's, the same in every language.
+static const char *SaveLabel(const Row &r, int) { return Game_SaveName(r.arg); }
+static const char *AutosaveLabel(const Row &, int) { return Game_AutosaveName(); }
 static bool SaveShown(const Row &r) { return r.arg < Game_SaveCount(); }
 static void EnterSave(const Row &r) {
     g_questionSave = r.type == R_AUTOSAVE ? -1 : r.arg;
@@ -740,28 +734,28 @@ static void SaveDel(const Row &r) {
     g_questionSave = r.arg;
     Menu_Ask(&kAskDelete);
 }
-static void SaveLegend(const Row &, const char **keys, const char **words, int *n) {
-    keys[*n] = "Enter"; words[(*n)++] = TopPage() == P_SAVE ? "Save" : "Load";
-    keys[*n] = "Del"; words[(*n)++] = "Delete";
+static void SaveLegend(const Row &, const char **keys, MenuText *words, int *n) {
+    keys[*n] = "Enter"; words[(*n)++] = TopPage() == P_SAVE ? LABEL(MENU_LABEL_SAVE) : LABEL(MENU_LABEL_LOAD);
+    keys[*n] = "Del"; words[(*n)++] = LABEL(MENU_LABEL_DELETE);
 }
-static void AutosaveLegend(const Row &, const char **keys, const char **words, int *n) {
-    keys[*n] = "Enter"; words[(*n)++] = "Load";  // the autosave cannot be deleted
+static void AutosaveLegend(const Row &, const char **keys, MenuText *words, int *n) {
+    keys[*n] = "Enter"; words[(*n)++] = LABEL(MENU_LABEL_LOAD);  // the autosave cannot be deleted
 }
 static void EnterNewSave(const Row &) {
     Game_Save(-1);
     Pop();  // back on the game menu's Save game row, as 1997 after a save
-    g_menuNote = "Game saved.";
+    g_menuNote = HELP(MENU_HELP_GAME_SAVED);
     NoteSavedFromPlay();
 }
-static void NewSaveLegend(const Row &, const char **keys, const char **words, int *n) {
-    keys[*n] = "Enter"; words[(*n)++] = "Save";
+static void NewSaveLegend(const Row &, const char **keys, MenuText *words, int *n) {
+    keys[*n] = "Enter"; words[(*n)++] = LABEL(MENU_LABEL_SAVE);
 }
 
-// enter, keys, del, value, legend, label, help, shown
+// enter, keys, del, value, legend, label, help, shown, more
 static const RowKind kReturnKind = {EnterReturn, NULL, NULL, NULL, NULL, NULL, NULL, NULL};
 static const RowKind kPageRowKind = {EnterPage, PageRowKeys, NULL, NULL, LegendOpen, NULL, NULL, NULL};
 static const RowKind kSettingKind = {EnterSetting, SettingKeys, NULL, SettingValue, SettingLegend, SettingLabel,
-                                     SettingHelp, NULL};
+                                     SettingHelp, NULL, SettingMore};
 static const RowKind kPresetChoiceKind = {EnterPresetChoice, NULL, NULL, NULL, PresetChoiceLegend, PresetChoiceLabel,
                                           PresetChoiceHelp, NULL};
 static const RowKind kUndoKind = {EnterUndo, NULL, NULL, NULL, NULL, NULL, UndoHelp, NULL};
@@ -807,9 +801,9 @@ static void Move(int dir) {
             break;
     }
     t.row = shown[at];
-    g_menuNote = "";
+    g_menuNote = NO_TEXT;
     const Row *r = CursorRow();
-    Trace("cursor %s", r ? (r->type == R_PRESET_ROW ? "preset row" : RowLabel(*r)) : "-");
+    Trace("cursor %s", r ? (r->type == R_PRESET_ROW ? "preset row" : RowLabel(*r, 0)) : "-");
 }
 
 // The cursor on the top page's row of that kind, as Enter on it leaves it.
@@ -870,7 +864,7 @@ void CursorTo(int page, int row) {
         return;
     t.row = row;
     const Row *r = CursorRow();
-    Trace("cursor %s (pointer)", r ? (r->type == R_PRESET_ROW ? "preset row" : RowLabel(*r)) : "-");
+    Trace("cursor %s (pointer)", r ? (r->type == R_PRESET_ROW ? "preset row" : RowLabel(*r, 0)) : "-");
 }
 
 void Menu_CursorTo(int row) { CursorTo(TopPage(), row); }

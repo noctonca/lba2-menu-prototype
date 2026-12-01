@@ -149,7 +149,7 @@ bool Menu_Open(const char *name) {
     if (const PageHooks *h = TopHooks(); h && h->left)
         h->left();
     for (int p = P_MAIN; p <= P_SAVE; p++) {  // the game menu, and its pages from their rows
-        if (strcmp(g_pages[p].name, name) != 0)
+        if (strcmp(MenuText_En(g_pages[p].name), name) != 0)
             continue;
         g_asking = NULL;
         Game_UnderMenu(p == P_SAVE);  // Save game is there only in a game
@@ -162,7 +162,7 @@ bool Menu_Open(const char *name) {
         return true;
     }
     for (int p = 0; p < P_KEYS; p++) {  // Keys and buttons opens from its row, above
-        if (strcmp(g_pages[p].name, name) != 0)
+        if (strcmp(MenuText_En(g_pages[p].name), name) != 0)
             continue;
         // Esc comes back to the page's own row on the hub, as after Enter on it.
         int hubRow = OpeningRow(P_HUB);
@@ -247,7 +247,7 @@ const char *Menu_Layout() {
 }
 
 const char *Menu_PageName() {
-    return g_pages[Top().page].name;
+    return MenuText_En(g_pages[Top().page].name);
 }
 
 // One for the hub; each page opened and a question add one.
@@ -260,7 +260,7 @@ const char *Menu_CursorLabel() {
     const Row *r = MenuClosed() ? NULL : CursorRow();
     if (!r || r->type == R_TUNING)  // More options' rows are named by its own getters
         return "";
-    return r->type == R_PRESET_ROW ? PresetRowLabel(buf, sizeof buf) : RowLabel(*r);
+    return r->type == R_PRESET_ROW ? PresetRowLabel(buf, sizeof buf, 0) : RowLabel(*r, 0);
 }
 
 int Menu_Where(char *buf, size_t n) {
@@ -302,7 +302,7 @@ const char *Menu_ConsoleMode() {
 
 const char *Menu_PresetLabel() {
     static char buf[160];
-    return PresetRowLabel(buf, sizeof buf);
+    return PresetRowLabel(buf, sizeof buf, 0);
 }
 
 void Menu_JsonString(FILE *f, const char *s) {
@@ -328,7 +328,7 @@ void Menu_WriteMeasure(FILE *f) {
         S32 vmax = 0;
         if (st.kind == K_CHOICE || st.kind == K_TOGGLE) {
             for (int v = 0; v <= st.max; v++) {
-                S32 w = Ui_TextInkWidth(st.names[v]);
+                S32 w = Ui_TextInkWidthAsIs(MenuText_In(st.names[v], Ui_Lang()));
                 if (w > vmax)
                     vmax = w;
             }
@@ -340,19 +340,22 @@ void Menu_WriteMeasure(FILE *f) {
             (void)left;
         }
         fprintf(f, "%s{\"id\":\"%s\",\"label\":\"%s\",\"label_w\":%d,\"value_w\":%d,\"help_w\":%d}", s ? "," : "",
-                st.id, st.label, Ui_TextWidth(st.label), vmax, Ui_TextWidth(st.help));
+                st.id, MenuText_En(st.label), Ui_TextWidthAsIs(MenuText_In(st.label, Ui_Lang())), vmax,
+                Ui_TextWidthAsIs(MenuText_In(st.help, Ui_Lang())));
     }
     fprintf(f, "],\"hub\":[");
     for (int i = 0; i < g_pages[P_HUB].count; i++) {
         const Row &r = g_pages[P_HUB].rows[i];
-        char label[160];
+        char label[160], shown[160];
         if (r.type == R_PRESET_ROW) {
-            FormatPresetRow(label, sizeof label, "Classic", true);
+            FormatPresetRow(label, sizeof label, 1, true, 0);  // the widest: "Preset: Classic, changed"
+            FormatPresetRow(shown, sizeof shown, 1, true, Ui_Lang());
         } else {
-            snprintf(label, sizeof label, "%s", RowLabel(r));
+            snprintf(label, sizeof label, "%s", RowLabel(r, 0));
+            snprintf(shown, sizeof shown, "%s", RowLabel(r, Ui_Lang()));
         }
-        fprintf(f, "%s{\"label\":\"%s\",\"w\":%d,\"help_w\":%d}", i ? "," : "", label, Ui_TextWidth(label),
-                Ui_TextWidth(r.help ? r.help : ""));
+        fprintf(f, "%s{\"label\":\"%s\",\"w\":%d,\"help_w\":%d}", i ? "," : "", label, Ui_TextWidthAsIs(shown),
+                Ui_TextWidthAsIs(MenuText_In(r.help, Ui_Lang())));
     }
     fprintf(f, "]}\n");
 }
@@ -372,19 +375,19 @@ void Menu_WriteState(FILE *f) {
     for (int i = 0; i < g_depth; i++) {
         const Row &r = g_pages[g_stack[i].page].rows[g_stack[i].row];
         fprintf(f, "%s{\"page\":", i ? "," : "");
-        Menu_JsonString(f, g_pages[g_stack[i].page].name);
+        Menu_JsonString(f, MenuText_En(g_pages[g_stack[i].page].name));
         fprintf(f, ",\"row\":");
-        Menu_JsonString(f, r.type == R_PRESET_ROW ? PresetRowLabel(buf, sizeof buf) : RowLabel(r));
+        Menu_JsonString(f, r.type == R_PRESET_ROW ? PresetRowLabel(buf, sizeof buf, 0) : RowLabel(r, 0));
         fprintf(f, "}");
     }
     fprintf(f, "],\"cursor\":%d,\"scroll\":%d,\"confirm\":%s", Position(top.page, top.row), g_scroll,
             g_asking ? "true" : "false");
     const Row *r = CursorRow();
     fprintf(f, ",\"cursor_row\":");
-    Menu_JsonString(f, r ? (r->type == R_PRESET_ROW ? PresetRowLabel(buf, sizeof buf) : RowLabel(*r)) : "");
-    fprintf(f, ",\"preset\":\"%s\",\"preset_changed\":%s,\"preset_row\":", Presets_Name(Presets_Chosen()),
+    Menu_JsonString(f, r ? (r->type == R_PRESET_ROW ? PresetRowLabel(buf, sizeof buf, 0) : RowLabel(*r, 0)) : "");
+    fprintf(f, ",\"preset\":\"%s\",\"preset_changed\":%s,\"preset_row\":", MenuText_En(Presets_Name(Presets_Chosen())),
             Presets_Changed() ? "true" : "false");
-    Menu_JsonString(f, PresetRowLabel(buf, sizeof buf));
+    Menu_JsonString(f, PresetRowLabel(buf, sizeof buf, 0));
 
     fprintf(f, ",\"rows\":[");
     for (int i = 0; i < g_drawnCount; i++) {

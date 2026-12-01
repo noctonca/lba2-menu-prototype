@@ -248,7 +248,7 @@ static Row s_rows[TUNING_COUNT];
 static void TuningEnter(const Row &r) { MoreOptions_Enter(r.arg); }
 static void TuningKeys(const Row &r) { MoreOptions_Keys(r.arg); }  // Left, Right, and Del for the default
 static bool TuningValue(const Row &r, bool *enterSteps);
-static const RowKind kTuningKind = {TuningEnter, TuningKeys, NULL, TuningValue, NULL, NULL, NULL, NULL};
+static const RowKind kTuningKind = {TuningEnter, TuningKeys, NULL, TuningValue, NULL, NULL, NULL, NULL, NULL};
 static void PageKeys();
 static int PageWhere(char *buf, size_t n) {
     char inner[200];
@@ -263,9 +263,10 @@ void MoreOptions_Pages(Page *pages) {
     Menu_SetRowKind(R_TUNING, &kTuningKind);
     for (int i = 0; i < TUNING_COUNT; i++) {
         assert((i == 0 || kTuning[i].group >= kTuning[i - 1].group) && "a group's rows are together");
-        s_rows[i] = {R_TUNING, kTuning[i].name, i, kTuning[i].help, NULL, NULL, NULL};
+        // Still named by their English (menu_text.h TEXT_EN_*), until the page names ids.
+        s_rows[i] = {R_TUNING, EN_LABEL(kTuning[i].name), i, EN_HELP(kTuning[i].help), NULL, NULL, NO_TEXT};
     }
-    pages[P_MORE] = {"More options", s_rows, TUNING_COUNT, &kHooks, false};
+    pages[P_MORE] = {LABEL(MENU_LABEL_MORE_OPTIONS), s_rows, TUNING_COUNT, &kHooks, false};
 }
 
 bool MoreOptions_Active() { return Menu_TopPage() == P_MORE; }
@@ -576,12 +577,12 @@ static void DrawTable(S32 px0, S32 px1, S32 py0, S32 py1) {
         Menu_DrawScrollBar(px1 + SCROLL_BAR_GAP, py0, py1, scroll, visible, total);
 }
 
-static void Legend(const char **keys, const char **words, int *n) {
+static void Legend(const char **keys, MenuText *words, int *n) {
     *n = 0;
     // Enter steps a switch or a choice and leaves a number, so only those name it.
-    keys[*n] = kTuning[Cursor()].kind == T_NUM ? "\x11\x10" : "\x11\x10" CHIP_AND "Enter", words[(*n)++] = "Change";
-    keys[*n] = "Del", words[(*n)++] = "Default";
-    keys[*n] = "Esc", words[(*n)++] = "Back";
+    keys[*n] = kTuning[Cursor()].kind == T_NUM ? "\x11\x10" : "\x11\x10" CHIP_AND "Enter", words[(*n)++] = EN_LABEL("Change");
+    keys[*n] = "Del", words[(*n)++] = EN_LABEL("Default");
+    keys[*n] = "Esc", words[(*n)++] = EN_LABEL("Back");
 }
 
 static void DrawWideExp() {
@@ -593,7 +594,8 @@ static void DrawWideExp() {
     Menu_Record("title", title, "", FILL_SHADE, x0, top, x1, top + TEXT_LINE_H).textLeft =
         (x0 + x1 + 1) / 2 - Ui_TextWidth(title) / 2;
     DrawTable(x0, x1, rtop, limit);
-    const char *keys[4], *words[4];
+    const char *keys[4];
+    MenuText words[4];
     int nk;
     Legend(keys, words, &nk);
     Menu_DrawFoot(keys, words, nk);
@@ -609,7 +611,8 @@ static void DrawColumnExp() {
     Menu_Record("title", title, "", FILL_SHADE, x0, top, x1, top + TEXT_LINE_H).textLeft =
         (x0 + x1 + 1) / 2 - Ui_TextWidth(title) / 2;
     DrawTable(x0, x1, rtop, Menu_DialogueTop() - ROWS_MARGIN);
-    const char *keys[4], *words[4];
+    const char *keys[4];
+    MenuText words[4];
     int nk;
     Legend(keys, words, &nk);
     Menu_DrawDialogue(keys, words, nk);

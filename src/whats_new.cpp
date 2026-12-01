@@ -160,7 +160,7 @@ bool WhatsNew_RowNew(const Row &r) {
 bool WhatsNew_TuningNew(int i) {
     if (!WhatsNew_Any())
         return false;
-    const Row r = {R_TUNING, NULL, i, NULL, NULL, NULL, NULL};
+    const Row r = {R_TUNING, NO_TEXT, i, NO_TEXT, NULL, NULL, NO_TEXT};
     return Unseen(ThingOf(r));
 }
 
@@ -209,12 +209,14 @@ static void Opened() {
 // a row that Modern turned on is in Now on in Modern and nowhere else. The rows are the
 // settings themselves, so a player turns one off right there.
 template <int T, int G> static bool ThingIn() { return IsNew(T) && GroupOf(T) == G; }
-#define THING_ROW(t, g)                                                                     \
-    {kThings[t].setting >= 0 ? R_SETTING : R_ACTION, kThings[t].setting >= 0 ? NULL : "Camera holds its direction", \
-     kThings[t].setting >= 0 ? kThings[t].setting : A_TRY,                                   \
-     kThings[t].setting >= 0 ? NULL : "Unfinished: the camera faces one way as Twinsen turns.", \
-     ThingIn<t, g>, NULL, NULL}
-#define HEAD_ROW(g, name) {R_HEADING, name, g, "", HeadShown<g>, NULL, NULL}
+// Its texts are still named by their English (menu_text.h TEXT_EN_*), until the page names ids.
+#define THING_ROW(t, g)                                                                                       \
+    {kThings[t].setting >= 0 ? R_SETTING : R_ACTION,                                                          \
+     kThings[t].setting >= 0 ? NO_TEXT : EN_LABEL("Camera holds its direction"),                             \
+     kThings[t].setting >= 0 ? kThings[t].setting : A_TRY,                                                     \
+     kThings[t].setting >= 0 ? NO_TEXT : EN_HELP("Unfinished: the camera faces one way as Twinsen turns."), \
+     ThingIn<t, g>, NULL, NO_TEXT}
+#define HEAD_ROW(g, name) {R_HEADING, EN_LABEL(name), g, NO_TEXT, HeadShown<g>, NULL, NO_TEXT}
 static Row s_rows[3 + 3 * THING_COUNT];
 
 void WhatsNew_Pages(Page *pages) {
@@ -231,7 +233,7 @@ void WhatsNew_Pages(Page *pages) {
     static_assert(sizeof rows / sizeof rows[0] == sizeof s_rows / sizeof s_rows[0], "s_rows holds the page");
     memcpy(s_rows, rows, sizeof rows);
     static const PageHooks kHooks = {Opened, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL};
-    pages[P_WHATSNEW] = {"What's new", s_rows, (int)(sizeof s_rows / sizeof s_rows[0]), &kHooks, false};
+    pages[P_WHATSNEW] = {LABEL(MENU_LABEL_WHATS_NEW), s_rows, (int)(sizeof s_rows / sizeof s_rows[0]), &kHooks, false};
 }
 #undef THING_ROW
 #undef HEAD_ROW

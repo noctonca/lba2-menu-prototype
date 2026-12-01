@@ -105,10 +105,12 @@ static S32 NewDotAfter(S32 textEnd, S32 yc) {
 // A group's head (What's new): its name where a row's label goes, on no shade, never lit.
 enum { HEAD_INK = 191 };  // the wordmark's pale blue, (187,223,227)
 static void DrawHeading(const char *pane, const Row &r, S32 x0, S32 y0, S32 x1, S32 y1, bool centred) {
-    const S32 yc = (y0 + y1) / 2, w = Ui_TextWidth(r.label);
+    const char *name = MenuText_In(r.label, Ui_Lang());
+    const S32 yc = (y0 + y1) / 2, w = Ui_TextWidthAsIs(name);
     const S32 x = centred ? (x0 + x1) / 2 - w / 2 : x0 + ROW_TEXT_INSET;
-    Ui_TextShadow(x, yc - ROW_TEXT_RISE, r.label, HEAD_INK);
-    DrawnRow &d = Menu_Record(pane, r.label, "", FILL_SHADE, x0, y0, x1, y1);
+    Ui_TextAsIs(x + 2, yc - ROW_TEXT_RISE + 4, name, INK_BLACK);  // the dialogue shadow, as Ui_TextShadow
+    Ui_TextAsIs(x, yc - ROW_TEXT_RISE, name, HEAD_INK);
+    DrawnRow &d = Menu_Record(pane, MenuText_En(r.label), "", FILL_SHADE, x0, y0, x1, y1);
     d.fill = "heading";
     d.textLeft = x;
     d.textRight = x + w;
@@ -142,18 +144,22 @@ static void DrawColumnRow(const Row &r, int row, S32 x0, S32 y0, S32 x1, S32 y1,
         Ui_RowBackground(x0, y0, x1, y1, fill);
     }
 
-    if (r.type == R_PRESET_ROW)
-        PresetRowLabel(text, sizeof text);
-    else if (r.type == R_SETTING && Settings_Def(r.arg).kind != K_SLIDER)
-        snprintf(text, sizeof text, "%s: %s", RowLabel(r), Settings_ValueText(r.arg, val, sizeof val));
-    else if (r.type == R_ACTION && r.arg == A_CONSOLE)
-        snprintf(text, sizeof text, "%s: %s", RowLabel(r), kVersion);
-    else
-        snprintf(text, sizeof text, "%s", RowLabel(r));
-    // A save's name is the player's, not a text to translate.
-    const bool asIs = r.type == R_SAVE || r.type == R_AUTOSAVE;
-    const S32 textW = asIs ? Ui_TextWidthAsIs(text) : Ui_TextWidth(text);
-    Menu_RowLabelCentred(x0, x1, yc, text, active ? INK_WHITE : INK_DISABLED, asIs, cursor);
+    char shown[160];
+    for (int pass = 0; pass < 2; pass++) {  // as recorded (English), then as drawn
+        const int lang = pass ? Ui_Lang() : 0;
+        char *out = pass ? shown : text;
+        const size_t n = sizeof text;
+        if (r.type == R_PRESET_ROW)
+            PresetRowLabel(out, n, lang);
+        else if (r.type == R_SETTING && Settings_Def(r.arg).kind != K_SLIDER)
+            snprintf(out, n, "%s: %s", RowLabel(r, lang), Settings_ValueText(r.arg, val, sizeof val, lang));
+        else if (r.type == R_ACTION && r.arg == A_CONSOLE)
+            snprintf(out, n, "%s: %s", RowLabel(r, lang), kVersion);
+        else
+            snprintf(out, n, "%s", RowLabel(r, lang));
+    }
+    const S32 textW = Ui_TextWidthAsIs(shown);
+    Menu_RowLabelCentred(x0, x1, yc, shown, active ? INK_WHITE : INK_DISABLED, true, cursor);
 
     DrawnRow &d = Menu_Record("column", text,
                               r.type == R_SETTING                         ? Settings_ValueText(r.arg, val, sizeof val)
@@ -198,26 +204,27 @@ static void DrawWideRow(const char *pane, const Row &r, int row, S32 x0, S32 y0,
     }
 
     // The preset row: "Preset" at the label's edge, the preset where a value goes.
-    const char *presetValue = NULL;
-    char presetText[160];
+    const int lang = Ui_Lang();
+    char shown[160];
+    const char *presetValue = NULL, *presetValueEn = NULL;
     if (r.type == R_PRESET_ROW) {
-        PresetRowLabel(presetText, sizeof presetText);
-        char *colon = strstr(presetText, ": ");
-        if (colon) {
-            *colon = 0;
-            presetValue = colon + 2;
-        }
-        snprintf(label, sizeof label, "%s", presetText);
+        static const MenuText kNames[2][2] = {{LABEL(MENU_LABEL_MODERN), LABEL(MENU_LABEL_MODERN_CHANGED)},
+                                              {LABEL(MENU_LABEL_CLASSIC), LABEL(MENU_LABEL_CLASSIC_CHANGED)}};
+        const MenuText value = kNames[Presets_Chosen()][Presets_Changed() ? 1 : 0];
+        snprintf(label, sizeof label, "%s", MenuText_En(LABEL(MENU_LABEL_PRESET)));
+        snprintf(shown, sizeof shown, "%s", MenuText_In(LABEL(MENU_LABEL_PRESET), lang));
+        presetValue = MenuText_In(value, lang);
+        presetValueEn = MenuText_En(value);
     } else {
-        snprintf(label, sizeof label, "%s", RowLabel(r));
+        snprintf(label, sizeof label, "%s", RowLabel(r, 0));
+        snprintf(shown, sizeof shown, "%s", RowLabel(r, lang));
     }
 
     DrawnRow &d = Menu_Record(pane, label, "", fill, x0, y0, x1, y1);
     d.dim = !active;
     d.setting = r.type == R_SETTING;
-    const bool asIs = r.type == R_SAVE || r.type == R_AUTOSAVE;  // a save's name is the player's, not a text to translate
     d.textLeft = x0 + ROW_TEXT_INSET;
-    d.textRight = x0 + ROW_TEXT_INSET + (asIs ? Ui_TextWidthAsIs(label) : Ui_TextWidth(label));
+    d.textRight = x0 + ROW_TEXT_INSET + Ui_TextWidthAsIs(shown);
     Menu_Point(POINT_ROW, x0, y0, x1, y1, TopPage(), row);
     if (barRow && fill == FILL_CURSOR && active)
         Menu_Point(POINT_SLIDER, x0, y0, x1, y1, r.arg, row);
@@ -235,12 +242,13 @@ static void DrawWideRow(const char *pane, const Row &r, int row, S32 x0, S32 y0,
         } else if (st.kind == K_SLIDER) {
             snprintf(d.value, sizeof d.value, "%d", Settings_Value(r.arg));  // the bar is the value
         } else {
-            Settings_ValueText(r.arg, val, sizeof val);
-            left = valueRight + 1 - Ui_TextInkWidth(val);  // the ink ends on the value edge
+            char valShown[48];
+            Settings_ValueText(r.arg, valShown, sizeof valShown, lang);
+            left = valueRight + 1 - Ui_TextInkWidthAsIs(valShown);  // the ink ends on the value edge
             if (d.textRight + 8 > left - MARK_ROOM)
                 d.textRight = x1 + (d.textRight + 8 - (left - MARK_ROOM));  // label runs into the value
-            Ui_Text(left, yc - ROW_TEXT_RISE, val, !active ? INK_DISABLED : changed ? INK_COUNT : INK_WHITE);
-            snprintf(d.value, sizeof d.value, "%s", val);
+            Ui_TextAsIs(left, yc - ROW_TEXT_RISE, valShown, !active ? INK_DISABLED : changed ? INK_COUNT : INK_WHITE);
+            snprintf(d.value, sizeof d.value, "%s", Settings_ValueText(r.arg, val, sizeof val, 0));
             valueLeft = left;
         }
         d.changed = changed;
@@ -254,31 +262,32 @@ static void DrawWideRow(const char *pane, const Row &r, int row, S32 x0, S32 y0,
         }
     } else if (r.type == R_ACTION && r.arg == A_CONSOLE) {
         // The version where a value goes, in the dimmed grey: it reads, it does not change.
-        S32 left = valueRight + 1 - Ui_TextInkWidth(kVersion);
+        S32 left = valueRight + 1 - Ui_TextInkWidthAsIs(kVersion);
         if (d.textRight + 8 > left - MARK_ROOM)
             d.textRight = x1 + (d.textRight + 8 - (left - MARK_ROOM));
-        Ui_Text(left, yc - ROW_TEXT_RISE, kVersion, INK_DISABLED);
+        Ui_TextAsIs(left, yc - ROW_TEXT_RISE, kVersion, INK_DISABLED);
         snprintf(d.value, sizeof d.value, "%s", kVersion);
         d.valueRight = valueRight;
         valueLeft = left;
     } else if (presetValue) {
-        S32 left = valueRight + 1 - Ui_TextInkWidth(presetValue);
+        S32 left = valueRight + 1 - Ui_TextInkWidthAsIs(presetValue);
         if (d.textRight + 8 > left - MARK_ROOM)
             d.textRight = x1 + (d.textRight + 8 - (left - MARK_ROOM));
-        Ui_Text(left, yc - ROW_TEXT_RISE, presetValue, Presets_Changed() ? INK_COUNT : INK_WHITE);
-        snprintf(d.value, sizeof d.value, "%s", presetValue);
+        Ui_TextAsIs(left, yc - ROW_TEXT_RISE, presetValue, Presets_Changed() ? INK_COUNT : INK_WHITE);
+        snprintf(d.value, sizeof d.value, "%s", presetValueEn);
         d.valueRight = valueRight;
         valueLeft = left;
     } else if (r.type == R_PRESET_CHOICE && r.arg == Presets_Chosen() && Presets_Changed()) {
-        valueLeft = valueRight + 1 - Ui_TextInkWidth("Changed");
-        Ui_Text(valueLeft, yc - ROW_TEXT_RISE, "Changed", INK_COUNT);
-        snprintf(d.value, sizeof d.value, "Changed");
+        const char *changed = MenuText_In(LABEL(MENU_LABEL_CHANGED), lang);
+        valueLeft = valueRight + 1 - Ui_TextInkWidthAsIs(changed);
+        Ui_TextAsIs(valueLeft, yc - ROW_TEXT_RISE, changed, INK_COUNT);
+        snprintf(d.value, sizeof d.value, "%s", MenuText_En(LABEL(MENU_LABEL_CHANGED)));
         d.valueRight = valueRight;
     }
     if (WhatsNew_RowNew(r)) {
         // After the name, in the room the value leaves; past it, the record says it spills.
         const S32 room = valueLeft ? valueLeft - MARK_ROOM - 8 - 1 : x1 - ROW_TEXT_INSET;
-        const S32 right = NewDotAfter(x0 + ROW_TEXT_INSET + (asIs ? Ui_TextWidthAsIs(label) : Ui_TextWidth(label)), yc);
+        const S32 right = NewDotAfter(x0 + ROW_TEXT_INSET + Ui_TextWidthAsIs(shown), yc);
         if (right > room)
             d.textRight = x1 + (right - room);
         else if (right > d.textRight)
@@ -289,7 +298,7 @@ static void DrawWideRow(const char *pane, const Row &r, int row, S32 x0, S32 y0,
     const ClipSave clip;
     SetClip(x0 + 1, y0, x1 - 1, y1);
     Ui_TextInRoom(x0 + ROW_TEXT_INSET, valueLeft ? valueLeft - MARK_ROOM - 8 - 1 : x1 - ROW_TEXT_INSET,
-                  yc - ROW_TEXT_RISE, asIs ? label : Ui_Tr(label), active ? INK_WHITE : INK_DISABLED,
+                  yc - ROW_TEXT_RISE, shown, active ? INK_WHITE : INK_DISABLED,
                   fill == FILL_CURSOR);
     clip.Restore();
 }
@@ -320,8 +329,8 @@ void Menu_DrawScrollBar(S32 x0, S32 y0, S32 y1, int first, int visible, int tota
 // last entry (Back stays last). Every page's legend comes through the band or the dialogue
 // window, so it is added there. Measured without it: a voice too long beside the legend as
 // it was is longer still beside a wider one.
-static int WithMore(const char **in, const char **inWords, int n, S32 voiceW, S32 lines, const char **keys,
-                    const char **words) {
+static int WithMore(const char **in, const MenuText *inWords, int n, S32 voiceW, S32 lines, const char **keys,
+                    MenuText *words) {
     for (int i = 0; i < n && i < 7; i++)
         keys[i] = in[i], words[i] = inWords[i];
     if (!g_voice.text[0] || n < 1 || n > 7 || Voice_Pages(g_voice.text, voiceW, lines) < 2)
@@ -329,20 +338,30 @@ static int WithMore(const char **in, const char **inWords, int n, S32 voiceW, S3
     keys[n] = keys[n - 1];
     words[n] = words[n - 1];
     keys[n - 1] = "Space";
-    words[n - 1] = "More";
+    words[n - 1] = LABEL(MENU_LABEL_LEGEND_MORE);
     return n + 1;
 }
 
-// A legend word in the Text language. "legend|Back" first: the legend's Back (the menu
-// before) is not the Back an action names (walking backwards).
-static const char *LegendWord(const char *w) {
+// A legend word's English: what the record writes and the pointer's keys are found by. The
+// legend's own words (MENU_LABEL_LEGEND_*: its Back is the menu before, not the Back an action
+// names, walking backwards) keep "legend|" before their English, to tell them apart.
+static const char *LegendEn(MenuText w) {
+    const char *e = MenuText_En(w);
+    return !strncmp(e, "legend|", 7) ? e + 7 : e;
+}
+
+// A legend word in the Text language. Keys and buttons still names its words by their English:
+// "legend|Back" first for those, as for the ids above.
+static const char *LegendWord(MenuText w) {
     if (Ui_Lang() <= 0)
-        return w;
+        return LegendEn(w);
+    if (w.from != TEXT_EN_LABEL)
+        return MenuText_In(w, Ui_Lang());
     char key[48];
-    snprintf(key, sizeof key, "legend|%s", w);
+    snprintf(key, sizeof key, "legend|%s", w.s);
     if (const char *t = Lang_Label(key, Ui_Lang()))
         return t;
-    return Ui_Tr(w);
+    return Ui_Tr(w.s);
 }
 
 // Stacked, the band holds three lines: four entries go in two columns, read down, so Back
@@ -350,7 +369,7 @@ static const char *LegendWord(const char *w) {
 static int LegendPerColumn(int n) { return n > 3 ? (n + 1) / 2 : n; }
 
 // One column of the stack, entries i0..i1-1: the widest chip and the widest word.
-static void LegendColumn(const char **keys, const char **words, int i0, int i1, S32 scale, S32 *chipW, S32 *wordW) {
+static void LegendColumn(const char **keys, const MenuText *words, int i0, int i1, S32 scale, S32 *chipW, S32 *wordW) {
     *chipW = *wordW = 0;
     for (int i = i0; i < i1; i++) {
         S32 c = Ui_ChipWidth(keys[i], scale, Bindings_LegendPadFamily()), t = Ui_WordWidth(LegendWord(words[i]), scale);
@@ -362,7 +381,7 @@ static void LegendColumn(const char **keys, const char **words, int i0, int i1, 
 static const S32 LEGEND_COLUMN_GAP = 8;  // between two columns, at scale 1
 
 // Stacked: each column the widest chip, the gap, the widest word.
-static S32 LegendWidth(const char **keys, const char **words, int n, S32 scale) {
+static S32 LegendWidth(const char **keys, const MenuText *words, int n, S32 scale) {
     const int per = LegendPerColumn(n);
     S32 w = 0;
     for (int i0 = 0; i0 < n; i0 += per) {
@@ -450,7 +469,7 @@ static int LegendRoles(const char *raw, const char *word) {
 // In a row: chip, word, chip, word, centred on yc.
 // Stacked (the review card's legend): one key a line from y0, the chips ending on
 // one column and the words starting on the next, so the words read as a list.
-static void DrawLegendStacked(S32 x0, S32 y0, const char **keys, const char **raws, const char **words, int n,
+static void DrawLegendStacked(S32 x0, S32 y0, const char **keys, const char **raws, const MenuText *words, int n,
                               S32 scale) {
     g_legend[0] = 0;
     const int per = LegendPerColumn(n);
@@ -464,11 +483,11 @@ static void DrawLegendStacked(S32 x0, S32 y0, const char **keys, const char **ra
         S32 y = y0 + (i % per) * pitch;
         S32 c = Ui_ChipWidth(keys[i], scale, Bindings_LegendPadFamily());
         const bool lit = LegendPoint(x + chipW - c, y - 1, x + chipW + 4 * scale + Ui_WordWidth(LegendWord(words[i]), scale),
-                                     y + chipH, keys[i], words[i]);
-        Ui_Chip(x + chipW - c, y, keys[i], scale, lit, Bindings_LegendPadFamily(), LegendRoles(raws[i], words[i]));
+                                     y + chipH, keys[i], LegendEn(words[i]));
+        Ui_Chip(x + chipW - c, y, keys[i], scale, lit, Bindings_LegendPadFamily(), LegendRoles(raws[i], LegendEn(words[i])));
         Ui_Word(x + chipW + 4 * scale, y + chipH / 2 - 4 * scale, LegendWord(words[i]), lit ? INK_WHITE : INK_CONFIG_MENU,
                 scale);
-        LegendRecord(i, keys[i], words[i]);
+        LegendRecord(i, keys[i], LegendEn(words[i]));
         LegendGrow(x + chipW - c, y, x + chipW + 4 * scale + Ui_WordWidth(LegendWord(words[i]), scale) - 1,
                    y + chipH - 1, scale);
     }
@@ -488,8 +507,8 @@ void Menu_DrawAnswers(const char *pane, S32 x0, S32 x1, S32 top, bool centred) {
             g_asking->answer(i, built, sizeof built, true);
             shown = built;
         } else {
-            snprintf(label, sizeof label, "%s", g_asking->answers[i]);
-            shown = Ui_Tr(g_asking->answers[i]);
+            snprintf(label, sizeof label, "%s", MenuText_En(g_asking->answers[i]));
+            shown = MenuText_In(g_asking->answers[i], Ui_Lang());
         }
         S32 y0 = top + i * ROW_PITCH, yc = y0 + ROW_H / 2;
         RowFill fill = i == g_answer && Menu_CursorLit() ? FILL_CURSOR : FILL_SHADE;
@@ -511,10 +530,10 @@ void Menu_DrawAnswers(const char *pane, S32 x0, S32 x1, S32 top, bool centred) {
     }
 }
 
-void Menu_QuestionLegend(const char **keys, const char **words, int *n) {
-    keys[*n] = "\x18\x19"; words[(*n)++] = "Choose";
-    keys[*n] = "Enter"; words[(*n)++] = "Answer";
-    keys[*n] = "Esc"; words[(*n)++] = "Cancel";  // the safe answer, without moving to it
+void Menu_QuestionLegend(const char **keys, MenuText *words, int *n) {
+    keys[*n] = "\x18\x19"; words[(*n)++] = LABEL(MENU_LABEL_CHOOSE);
+    keys[*n] = "Enter"; words[(*n)++] = LABEL(MENU_LABEL_ANSWER);
+    keys[*n] = "Esc"; words[(*n)++] = LABEL(MENU_LABEL_CANCEL);  // the safe answer, without moving to it
 }
 
 // Paged help says where it is with ellipses in the text (Voice_Draw), not a "1/2" mark: the
@@ -547,14 +566,14 @@ enum { DIALOGUE_RISE = 137 };
 
 S32 Menu_DialogueTop() { return (S32)Host_LogicalH() - 1 - DIALOGUE_RISE; }
 
-void Menu_DrawDialogue(const char **keys, const char **words, int nk) {
+void Menu_DrawDialogue(const char **keys, const MenuText *words, int nk) {
     // MESSAGE.CPP NormalWinDial: 8 in from the sides, 137 tall, 8 off the bottom.
     S32 W = (S32)Host_LogicalW(), H = (S32)Host_LogicalH();
     Menu_DrawDialogueIn(8, H - 1 - DIALOGUE_RISE, W - 1 - 8, H - 1 - 8, keys, words, nk);
 }
 
 // In a row: chip, word, then the next, from x; returns the width.
-static S32 DrawLegendRow(S32 x, S32 y, const char **keys, const char **raws, const char **words, int n, S32 scale,
+static S32 DrawLegendRow(S32 x, S32 y, const char **keys, const char **raws, const MenuText *words, int n, S32 scale,
                          bool draw) {
     if (draw)
         g_legend[0] = 0;
@@ -565,10 +584,10 @@ static S32 DrawLegendRow(S32 x, S32 y, const char **keys, const char **raws, con
         S32 c = Ui_ChipWidth(keys[i], scale, Bindings_LegendPadFamily());
         if (draw) {
             const bool lit = LegendPoint(x + w, y - 1, x + w + c + 4 * scale + Ui_WordWidth(LegendWord(words[i]), scale),
-                                         y + 12 * scale, keys[i], words[i]);
-            Ui_Chip(x + w, y, keys[i], scale, lit, Bindings_LegendPadFamily(), LegendRoles(raws[i], words[i]));
+                                         y + 12 * scale, keys[i], LegendEn(words[i]));
+            Ui_Chip(x + w, y, keys[i], scale, lit, Bindings_LegendPadFamily(), LegendRoles(raws[i], LegendEn(words[i])));
             Ui_Word(x + w + c + 4 * scale, y + 2 * scale, LegendWord(words[i]), lit ? INK_WHITE : INK_CONFIG_MENU, scale);
-            LegendRecord(i, keys[i], words[i]);
+            LegendRecord(i, keys[i], LegendEn(words[i]));
             LegendGrow(x + w, y, x + w + c + 4 * scale + Ui_WordWidth(LegendWord(words[i]), scale) - 1,
                        y + 12 * scale - 1, scale);
         }
@@ -580,7 +599,7 @@ static S32 DrawLegendRow(S32 x, S32 y, const char **keys, const char **raws, con
 // The help window's legend at the size that fits (switch legendfit, F8; EPmager, 2026-11-16):
 // the row laid out at f times its 1x size, its chips' boxes on the canvas at that size, their
 // letters and the words drawn at 1x and painted at f by the text layer. Returns the width.
-static float DrawLegendRowFit(float x, float y, const char **keys, const char **raws, const char **words, int n,
+static float DrawLegendRowFit(float x, float y, const char **keys, const char **raws, const MenuText *words, int n,
                               float f, bool draw) {
     if (draw)
         g_legend[0] = 0;
@@ -595,11 +614,11 @@ static float DrawLegendRowFit(float x, float y, const char **keys, const char **
         if (draw) {
             const S32 x0 = (S32)lrintf(x + w), y0 = (S32)lrintf(y);
             const S32 x1 = (S32)lrintf(x + w + c + 4 * f + ww) - 1, y1 = (S32)lrintf(y + 12 * f) - 1;
-            const bool lit = LegendPoint(x0, y0 - 1, x1 + 1, y1 + 1, keys[i], words[i]);
-            Ui_ChipFit(x + w, y, keys[i], f, lit, pad, LegendRoles(raws[i], words[i]));
+            const bool lit = LegendPoint(x0, y0 - 1, x1 + 1, y1 + 1, keys[i], LegendEn(words[i]));
+            Ui_ChipFit(x + w, y, keys[i], f, lit, pad, LegendRoles(raws[i], LegendEn(words[i])));
             Ui_WordFit((S32)lrintf(x + w + c + 4 * f), (S32)lrintf(y + 2 * f), word,
                        lit ? INK_WHITE : INK_CONFIG_MENU, f);
-            LegendRecord(i, keys[i], words[i]);
+            LegendRecord(i, keys[i], LegendEn(words[i]));
             LegendGrow(x0, y0, x1, y1, f >= 1.5f ? 2 : 1);
         }
         w += c + 4 * f + ww;
@@ -613,8 +632,9 @@ static void LegendKeys(const char **in, const char **out, int nk) {
         out[i] = Bindings_LegendKey(in[i]);
 }
 
-void Menu_DrawDialogueIn(S32 x0, S32 y0, S32 x1, S32 y1, const char **keysGiven, const char **wordsGiven, int nk) {
-    const char *keysIn[8], *words[8];
+void Menu_DrawDialogueIn(S32 x0, S32 y0, S32 x1, S32 y1, const char **keysGiven, const MenuText *wordsGiven, int nk) {
+    const char *keysIn[8];
+    MenuText words[8];
     nk = WithMore(keysGiven, wordsGiven, nk, x1 - x0 - 2 * PANEL_PAD_X, nk ? 2 : 3, keysIn, words);
     Ui_Panel(x0, y0, x1, y1, PANEL_SHADE_LVL);
     // The legend takes the window's third line, so the help has two, as in the wide band;
@@ -661,7 +681,7 @@ void Menu_DrawDialogueIn(S32 x0, S32 y0, S32 x1, S32 y1, const char **keysGiven,
 // Always Back, one look and one width on every screen (decided 2026-11-12; on a question it
 // does what the legend's Esc Cancel does). In the Text language as the legend has it
 // ("legend|Back": the plain "Back" is the walk-back key).
-static const char *BackWord() { return LegendWord("Back"); }
+static const char *BackWord() { return LegendWord(LABEL(MENU_LABEL_LEGEND_BACK)); }
 static S32 BackWidth() { return 44 + Ui_TextWidthAsIs(BackWord()) + 20; }
 // In the one column at the rows' left edge (1997's LargeurMenu 550, centred); wide on the
 // frame's side margin, left of the rows.
@@ -913,7 +933,7 @@ static bool StripPage() {
 // in the wide frame where the band's is (the band is two lines tall for help these pages
 // don't have; decided 2026-11-16).
 // The strip's legend: its width and the 8x8 font's scale, 2 unless that leaves no room.
-static S32 StripLegend(S32 x0, S32 x1, const char **keys, const char **keysGiven, const char **words, int nk,
+static S32 StripLegend(S32 x0, S32 x1, const char **keys, const char **keysGiven, const MenuText *words, int nk,
                        S32 *scale) {
     *scale = 2;
     if (DrawLegendRow(0, 0, keys, keysGiven, words, nk, *scale, false) > x1 - x0 - 2 * PANEL_PAD_X)
@@ -922,7 +942,7 @@ static S32 StripLegend(S32 x0, S32 x1, const char **keys, const char **keysGiven
 }
 static S32 StripVoiceWidth(S32 x0, S32 x1, S32 lw) { return x1 - x0 - 2 * PANEL_PAD_X - (lw ? lw + PANEL_PAD_X : 0); }
 
-static void DrawStripAt(S32 x0, S32 x1, S32 y1, const char **keysGiven, const char **words, int nk) {
+static void DrawStripAt(S32 x0, S32 x1, S32 y1, const char **keysGiven, const MenuText *words, int nk) {
     const S32 y0 = y1 - STRIP_H + 1;
     Ui_Panel(x0, y0, x1, y1, PANEL_SHADE_LVL);
     const char *keys[8];
@@ -944,7 +964,7 @@ static void DrawStripAt(S32 x0, S32 x1, S32 y1, const char **keysGiven, const ch
     g_helpBox.x0 = x0; g_helpBox.y0 = y0; g_helpBox.x1 = x1; g_helpBox.y1 = y1;
 }
 
-static void DrawStrip(const char **keysGiven, const char **words, int nk) {
+static void DrawStrip(const char **keysGiven, const MenuText *words, int nk) {
     const S32 W = (S32)Host_LogicalW(), H = (S32)Host_LogicalH();
     DrawStripAt(8, W - 1 - 8, H - 1 - 8, keysGiven, words, nk);
 }
@@ -999,9 +1019,11 @@ static void DrawColumn() {
         if (titled && t.page == P_MAIN) {
             DrawProductTitle(W / 2 - COLUMN_HALF_W, W / 2 + COLUMN_HALF_W, y);
         } else if (titled) {
-            Ui_Title(W / 2 - COLUMN_HALF_W, W / 2 + COLUMN_HALF_W, y - titleH, p.name);
-            Menu_Record("title", p.name, "", FILL_SHADE, W / 2 - COLUMN_HALF_W, y - titleH, W / 2 + COLUMN_HALF_W, y - titleH + TEXT_LINE_H).textLeft =
-                W / 2 - Ui_TextWidth(p.name) / 2;
+            const char *name = MenuText_In(p.name, Ui_Lang());
+            Ui_Title(W / 2 - COLUMN_HALF_W, W / 2 + COLUMN_HALF_W, y - titleH, name, true);
+            Menu_Record("title", MenuText_En(p.name), "", FILL_SHADE, W / 2 - COLUMN_HALF_W, y - titleH,
+                        W / 2 + COLUMN_HALF_W, y - titleH + TEXT_LINE_H)
+                .textLeft = W / 2 - Ui_TextWidthAsIs(name) / 2;
         }
         if (pic || place)  // under the title, or on the first game menu from the screen's edge (640x480 has no more)
             DrawPictureBetween(pic, W / 2 - SAVE_PICTURE_W / 2, titled ? y - titleH + TEXT_LINE_H : -1, y);
@@ -1015,7 +1037,8 @@ static void DrawColumn() {
             Menu_DrawScrollBar(x1 + SCROLL_BAR_GAP, y - visible * ROW_PITCH, y - visible * ROW_PITCH + stackH - 1,
                                g_scroll, visible, count);
     }
-    const char *keys[4], *words[4];
+    const char *keys[4];
+    MenuText words[4];
     int nk;
     LegendFor(g_asking ? NULL : CursorRow(), keys, words, &nk);
     if (StripPage())
@@ -1035,7 +1058,7 @@ static void DrawWide() {
 
     if (g_asking) {
         // The question's answers in place of the rows.
-        Menu_DrawAnswers("wide", x0, x1, Ui_Title(x0, x1, top, g_asking->title), false);
+        Menu_DrawAnswers("wide", x0, x1, Ui_Title(x0, x1, top, MenuText_In(g_asking->title, Ui_Lang()), true), false);
     } else {
         int shown[PAGE_ROWS_MAX];
         const int n = ShownRows(t.page, shown);
@@ -1052,9 +1075,10 @@ static void DrawWide() {
             rowsTop = top + ROW_PITCH;  // the title's pitch, as every page has it
             DrawProductTitle(x0, x1, rowsTop);
         } else if (!inPlace) {  // the hub too, as the column has it: rows keep their height between pages (decided 2026-11-13)
-            rowsTop = Ui_Title(x0, x1, top, page.name);
-            Menu_Record("title", page.name, "", FILL_SHADE, x0, top, x1, top + TEXT_LINE_H).textLeft =
-                (x0 + x1 + 1) / 2 - Ui_TextWidth(page.name) / 2;
+            const char *name = MenuText_In(page.name, Ui_Lang());
+            rowsTop = Ui_Title(x0, x1, top, name, true);
+            Menu_Record("title", MenuText_En(page.name), "", FILL_SHADE, x0, top, x1, top + TEXT_LINE_H).textLeft =
+                (x0 + x1 + 1) / 2 - Ui_TextWidthAsIs(name) / 2;
         }
         if (pic || inPlace) {
             if (!inPlace) {
@@ -1104,7 +1128,8 @@ static void DrawWide() {
     }
 
     // Help and legend.
-    const char *keys[4], *words[4];
+    const char *keys[4];
+    MenuText words[4];
     int nk;
     LegendFor(CursorRow(), keys, words, &nk);
     Menu_DrawFoot(keys, words, nk);
@@ -1118,7 +1143,7 @@ S32 Menu_WideRowsLimit() {
 }
 
 // The voice's width in the band: what the legend leaves, at most the review's 620.
-static S32 BandVoiceWidth(const char **keys, const char **words, int nk) {
+static S32 BandVoiceWidth(const char **keys, const MenuText *words, int nk) {
     S32 W = Menu_WideFrame().w;
     S32 legendW = LegendWidth(keys, words, nk, 2);
     S32 voiceW = (W - 2 * WIDE_INSET_X) - legendW - 48;
@@ -1131,7 +1156,8 @@ static S32 BandVoiceWidth(const char **keys, const char **words, int nk) {
 bool VoiceFits(const char *text, const Row *r) {
     S32 W = (S32)Host_LogicalW();
     if (StripPage()) {  // the game menu's pages: one line beside the legend, as DrawStripAt
-        const char *keysGiven[4], *words[4], *keys[8];
+        const char *keysGiven[4], *keys[8];
+        MenuText words[4];
         int nk;
         LegendFor(r, keysGiven, words, &nk);
         LegendKeys(keysGiven, keys, nk);
@@ -1142,20 +1168,22 @@ bool VoiceFits(const char *text, const Row *r) {
     }
     if (!Wide())
         return Voice_Lines(text, W - 49) <= 2;  // the legend has the dialogue window's third line
-    const char *keys[4], *words[4];
+    const char *keys[4];
+    MenuText words[4];
     int nk;
     LegendFor(r, keys, words, &nk);
     return Voice_Lines(text, BandVoiceWidth(keys, words, nk)) <= 2;  // as Menu_DrawFoot
 }
 
-void Menu_DrawFoot(const char **keysGiven, const char **wordsGiven, int nk) {
+void Menu_DrawFoot(const char **keysGiven, const MenuText *wordsGiven, int nk) {
     if (StripPage()) {
         const WideFrame fr = Menu_WideFrame();
         DrawStripAt(fr.x0 + WIDE_INSET_X, fr.x0 + fr.w - 1 - WIDE_INSET_X, fr.y0 + fr.h - 1 - WIDE_INSET_Y, keysGiven,
                     wordsGiven, nk);
         return;
     }
-    const char *keysIn[8], *words[8];
+    const char *keysIn[8];
+    MenuText words[8];
     nk = WithMore(keysGiven, wordsGiven, nk, BandVoiceWidth(keysGiven, wordsGiven, nk), 2, keysIn, words);
     // After a pad press the legend names the pad's buttons, not the keyboard's.
     const char *keys[8];

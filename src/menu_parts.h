@@ -4,6 +4,7 @@
 // for the menu's own files.
 #pragma once
 
+#include "menu_text.h"
 #include "ui.h"
 
 #include <stdio.h>
@@ -30,12 +31,12 @@ typedef bool (*RowCheck)();
 // row it was on.
 struct Row {
     RowType type;
-    const char *label;  // a setting row's is its setting's (RowLabel)
-    int arg;            // setting, page, preset or action
-    const char *help;   // a setting row's is its setting's (RowHelp)
-    RowCheck shown;     // NULL: always there
-    RowCheck active;    // NULL: always active; else dimmed while false, the help saying `needs`
-    const char *needs;
+    MenuText label;   // a setting row's is its setting's (RowLabel)
+    int arg;          // setting, page, preset or action
+    MenuText help;    // a setting row's is its setting's (RowHelp)
+    RowCheck shown;   // NULL: always there
+    RowCheck active;  // NULL: always active; else dimmed while false, the help saying `needs`
+    MenuText needs;
 };
 
 // What a page brings besides its rows (docs/plan/MENU_PLAN.md, "A row kind brings its own
@@ -60,7 +61,7 @@ struct PageHooks {
 };
 
 struct Page {
-    const char *name;
+    MenuText name;  // its English is what `open`, `state` and the trace name it by
     const Row *rows;
     int count;
     const PageHooks *hooks;  // NULL: a list of rows
@@ -78,10 +79,12 @@ struct RowKind {
     // It shows a value Left and Right change; *enterSteps: Enter steps it too.
     bool (*value)(const Row &r, bool *enterSteps);
     // The legend's entries for it, before Esc. NULL: "Enter Choose".
-    void (*legend)(const Row &r, const char **keys, const char **words, int *n);
-    const char *(*label)(const Row &r);  // NULL: the row's own
-    const char *(*help)(const Row &r);   // NULL, or NULL returned: the row's own
-    bool (*shown)(const Row &r);         // besides the row's "shown when"
+    void (*legend)(const Row &r, const char **keys, MenuText *words, int *n);
+    // In that language (0 English, for `state`; Ui_Lang() as drawn). NULL: the row's own.
+    const char *(*label)(const Row &r, int lang);
+    MenuText (*help)(const Row &r);  // NULL, or NO_TEXT returned: the row's own
+    bool (*shown)(const Row &r);     // besides the row's "shown when"
+    MenuText (*more)(const Row &r);  // long help's second window; NULL or NO_TEXT: none
 };
 void Menu_SetRowKind(RowType type, const RowKind *kind);
 
@@ -91,10 +94,10 @@ void Menu_SetRowKind(RowType type, const RowKind *kind);
 // No leave everything as it was. A question whose words depend on what it is about (a key
 // another action has) builds them: `say` and `answer` in place of `voice` and `answers`.
 struct Question {
-    const char *name;        // as the trace names it
-    const char *title;
-    const char *voice;
-    const char *answers[2];  // No, Yes
+    const char *name;     // as the trace names it
+    MenuText title;
+    MenuText voice;
+    MenuText answers[2];  // No, Yes
     void (*yes)();
     void (*say)(char *buf, size_t n);                        // the voice's line, in the Text language
     void (*answer)(int i, char *out, size_t n, bool shown);  // shown: in the Text language, as drawn
@@ -103,7 +106,7 @@ void Menu_Ask(const Question *q);
 const Question *Menu_Asking();  // NULL: none
 int Menu_Answer();              // the answer under the cursor: 0 No, 1 Yes
 // The legend while a question is up.
-void Menu_QuestionLegend(const char **keys, const char **words, int *n);
+void Menu_QuestionLegend(const char **keys, MenuText *words, int *n);
 // The two answers as rows from `top`, the cursor's lit: centred (the one column) or on the
 // label edge (wide). The view that draws the page places them where its rows go.
 void Menu_DrawAnswers(const char *pane, S32 x0, S32 x1, S32 top, bool centred);
@@ -221,16 +224,19 @@ enum { DRILL_W = 640 };
 // The foot of a wide page: the band (voice + legend) or the help line and the
 // prompt bar, as the `band` switch says. Returns the y the rows must stay above.
 S32 Menu_WideRowsLimit();
-void Menu_DrawFoot(const char **keys, const char **words, int n);
+void Menu_DrawFoot(const char **keys, const MenuText *words, int n);
 // The one-column dialogue window with the voice in it. Returns its top.
 S32 Menu_DialogueTop();
 // The 1997 dialogue window with the help, and the legend on one line along its bottom
 // (EPmager, 2026-11-11: the one-column layout had none, so a pad player saw no buttons).
-void Menu_DrawDialogue(const char **keys, const char **words, int nk);
-void Menu_DrawDialogueIn(S32 x0, S32 y0, S32 x1, S32 y1, const char **keys, const char **words, int nk);
+void Menu_DrawDialogue(const char **keys, const MenuText *words, int nk);
+void Menu_DrawDialogueIn(S32 x0, S32 y0, S32 x1, S32 y1, const char **keys, const MenuText *words, int nk);
 
-// Say a line in the voice, typed or not as the `typing` switch says, in the Text
-// language; a text lang/help.tsv lacks is said in English and noted (Menu_VoiceMissed).
+// Say a line in the voice, typed or not as the `typing` switch says, in the Text language,
+// and with long help on (sw_longhelp) its second window after it.
+void Menu_SayText(MenuText text, MenuText more = NO_TEXT);
+// The same for a page still naming its texts by their English (MenuText TEXT_EN_*): a text
+// lang/help.tsv lacks is said in English and noted (Menu_VoiceMissed).
 void Menu_Say(const char *text);
 // Say a line as it is: a format already filled in the Text language, or the console's
 // help, English by design.

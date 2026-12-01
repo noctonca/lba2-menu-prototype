@@ -14,8 +14,11 @@ const char *kCommit = "011394fbc247";
 
 // The preset row: "Preset: Modern", the page's own name (2026-11-11, after playing on the
 // Xbox: "Modern settings" read as a page of settings, not the preset).
-const char *FormatPresetRow(char *buf, size_t n, const char *name, bool changed) {
-    snprintf(buf, n, "Preset: %s%s", name, changed ? ", changed" : "");
+const char *FormatPresetRow(char *buf, size_t n, int preset, bool changed, int lang) {
+    static const MenuText kNames[2][2] = {{LABEL(MENU_LABEL_MODERN), LABEL(MENU_LABEL_MODERN_CHANGED)},
+                                          {LABEL(MENU_LABEL_CLASSIC), LABEL(MENU_LABEL_CLASSIC_CHANGED)}};
+    snprintf(buf, n, "%s: %s", MenuText_In(LABEL(MENU_LABEL_PRESET), lang),
+             MenuText_In(kNames[preset][changed ? 1 : 0], lang));
     return buf;
 }
 
@@ -24,32 +27,29 @@ static bool UndoResetOffered() { return Presets_UndoOffered(BACK_RESET); }
 int Menu_ButtonNames() { return Settings_Value(S_PADNAMES); }
 static bool AutoCamera() { return Settings_Value(S_CAM_OUT) == 1; }  // Invert and speed only mean something with it
 
-#define SETTING_ROW(s) {R_SETTING, NULL, s, NULL, NULL, NULL, NULL}
-#define AUTO_CAMERA_ROW(s) {R_SETTING, NULL, s, NULL, NULL, AutoCamera, "Only with the Auto camera."}
-#define RETURN_ROW {R_RETURN, "Return to previous menu", 0, "", NULL, NULL, NULL}
+#define SETTING_ROW(s) {R_SETTING, NO_TEXT, s, NO_TEXT, NULL, NULL, NO_TEXT}
+#define AUTO_CAMERA_ROW(s) {R_SETTING, NO_TEXT, s, NO_TEXT, NULL, AutoCamera, HELP(MENU_HELP_NEEDS_AUTO_CAMERA)}
+#define RETURN_ROW {R_RETURN, LABEL(MENU_LABEL_RETURN_PREVIOUS_MENU), 0, NO_TEXT, NULL, NULL, NO_TEXT}
 
 static const Row kHubRows[] = {
-    {R_RETURN, "Return to the game", 0, "Back to where you were.", NULL, NULL, NULL},
+    {R_RETURN, LABEL(MENU_LABEL_RETURN_GAME), 0, HELP(MENU_HELP_RETURN_GAME), NULL, NULL, NO_TEXT},
     // A trial (whats_new.h): there while something on it is still unseen. First, so it is in
     // view where the game menu's line sends the player; Options still opens on the preset row
     // (OpeningRow), as it always has.
-    {R_CATEGORY, "What's new", P_WHATSNEW, "What this build changed for you, and what to try.", WhatsNew_Offered,
-     NULL, NULL},
-    {R_PRESET_ROW, "", P_PRESET, "As in 1997, or today's look with bugs fixed.", NULL, NULL, NULL},
-    {R_CATEGORY, "Language and interface", P_LANG, "Text, voices, the font and the background.", NULL, NULL, NULL},
-    {R_CATEGORY, "Display and graphics", P_DISPLAY, "Resolution, window and detail.", NULL, NULL, NULL},
-    {R_CATEGORY, "Sound", P_SOUND, "Volumes.", NULL, NULL, NULL},
-    {R_CATEGORY, "Controls and camera", P_CONTROLS, "Keys, pad and the camera.", NULL, NULL, NULL},
-    {R_CATEGORY, "Advanced and reset", P_ADVANCED, "The rules switch, experiments and a fresh start.", NULL, NULL,
-     NULL},
+    {R_CATEGORY, LABEL(MENU_LABEL_WHATS_NEW), P_WHATSNEW, HELP(MENU_HELP_WHATS_NEW), WhatsNew_Offered, NULL, NO_TEXT},
+    {R_PRESET_ROW, NO_TEXT, P_PRESET, HELP(MENU_HELP_PRESET), NULL, NULL, NO_TEXT},
+    {R_CATEGORY, LABEL(MENU_LABEL_LANGUAGE_INTERFACE), P_LANG, HELP(MENU_HELP_LANGUAGE_INTERFACE), NULL, NULL, NO_TEXT},
+    {R_CATEGORY, LABEL(MENU_LABEL_DISPLAY_GRAPHICS), P_DISPLAY, HELP(MENU_HELP_DISPLAY_GRAPHICS), NULL, NULL, NO_TEXT},
+    {R_CATEGORY, LABEL(MENU_LABEL_SOUND), P_SOUND, HELP(MENU_HELP_SOUND), NULL, NULL, NO_TEXT},
+    {R_CATEGORY, LABEL(MENU_LABEL_CONTROLS_CAMERA), P_CONTROLS, HELP(MENU_HELP_CONTROLS_CAMERA), NULL, NULL, NO_TEXT},
+    {R_CATEGORY, LABEL(MENU_LABEL_ADVANCED_RESET), P_ADVANCED, HELP(MENU_HELP_ADVANCED_RESET), NULL, NULL, NO_TEXT},
 };
 
 static const Row kPresetRows[] = {
     RETURN_ROW,
-    {R_PRESET_CHOICE, "Modern", 0, "Today's look, cameras that follow, bugs fixed.", NULL, NULL, NULL},
-    {R_PRESET_CHOICE, "Classic", 1, "The 1997 look and cameras, bugs and all.", NULL, NULL, NULL},
-    {R_BACK_TO_MINE, "Undo preset", BACK_PRESET, "Puts back the settings you had before you chose a preset.",
-     UndoPresetOffered, NULL, NULL},
+    {R_PRESET_CHOICE, LABEL(MENU_LABEL_MODERN), 0, HELP(MENU_HELP_MODERN), NULL, NULL, NO_TEXT},
+    {R_PRESET_CHOICE, LABEL(MENU_LABEL_CLASSIC), 1, HELP(MENU_HELP_CLASSIC), NULL, NULL, NO_TEXT},
+    {R_BACK_TO_MINE, LABEL(MENU_LABEL_UNDO_PRESET), BACK_PRESET, HELP(MENU_HELP_UNDO_PRESET), UndoPresetOffered, NULL, NO_TEXT},
 };
 
 static const Row kLangRows[] = {
@@ -69,7 +69,7 @@ static const Row kSoundRows[] = {
 
 static const Row kControlsRows[] = {
     RETURN_ROW,
-    {R_ACTION, "Keys and buttons", A_KEYS, "Change which key or button does what.", NULL, NULL, NULL},
+    {R_ACTION, LABEL(MENU_LABEL_KEYS_BUTTONS), A_KEYS, HELP(MENU_HELP_KEYS_BUTTONS), NULL, NULL, NO_TEXT},
     SETTING_ROW(S_PADNAMES),
     SETTING_ROW(S_CAM_OUT),
     SETTING_ROW(S_CAM_IN),
@@ -85,44 +85,43 @@ static const Row kAdvancedRows[] = {
     // The page holds every console setting without a row of its own: tuning for finished
     // features and the few unfinished ones, which it marks experimental.
     // Help within 750 px (2026-11-12); an experimental row's own help says it is experimental.
-    {R_ACTION, "More options", A_EXP, "Tuning and 1997 extras, in English.", NULL, NULL, NULL},
+    {R_ACTION, LABEL(MENU_LABEL_MORE_OPTIONS), A_EXP, HELP(MENU_HELP_MORE_OPTIONS), NULL, NULL, NO_TEXT},
     // The row's value is the version, so a bug report can name the build from the menu.
-    {R_ACTION, "Console", A_CONSOLE, "Messages, and commands from a keyboard.", NULL, NULL, NULL},
-    {R_ACTION, "Reset settings", A_RESET, "Puts every setting back as a fresh install has it.", NULL, NULL, NULL},
-    {R_BACK_TO_MINE, "Undo reset", BACK_RESET, "Puts back what you had before the reset.", UndoResetOffered, NULL,
-     NULL},
+    {R_ACTION, LABEL(MENU_LABEL_CONSOLE), A_CONSOLE, HELP(MENU_HELP_CONSOLE), NULL, NULL, NO_TEXT},
+    {R_ACTION, LABEL(MENU_LABEL_RESET_SETTINGS), A_RESET, HELP(MENU_HELP_RESET_SETTINGS), NULL, NULL, NO_TEXT},
+    {R_BACK_TO_MINE, LABEL(MENU_LABEL_UNDO_RESET), BACK_RESET, HELP(MENU_HELP_UNDO_RESET), UndoResetOffered, NULL, NO_TEXT},
 };
 
 // A fixture: today's Options page from the boot menu, to diff against lba2cc's
 // `ui menu-main-options` capture.
 static const Row kOriginalRows[] = {
     RETURN_ROW,
-    {R_ACTION, "Display", 0, "", NULL, NULL, NULL},
-    {R_ACTION, "Sound volume", 0, "", NULL, NULL, NULL},
-    {R_ACTION, "Choose language", 0, "", NULL, NULL, NULL},
-    {R_ACTION, "Advanced options", 0, "", NULL, NULL, NULL},
-    {R_ACTION, "Controls", 0, "", NULL, NULL, NULL},
+    {R_ACTION, RAW("Display"), 0, NO_TEXT, NULL, NULL, NO_TEXT},
+    {R_ACTION, RAW("Sound volume"), 0, NO_TEXT, NULL, NULL, NO_TEXT},
+    {R_ACTION, RAW("Choose language"), 0, NO_TEXT, NULL, NULL, NO_TEXT},
+    {R_ACTION, RAW("Advanced options"), 0, NO_TEXT, NULL, NULL, NO_TEXT},
+    {R_ACTION, RAW("Controls"), 0, NO_TEXT, NULL, NULL, NO_TEXT},
 };
 
 // The 1997 main menu (GAMEMENU.CPP RealGameMainMenu, texts 70 to 75), each row there only when
 // BuildGameMainMenu would show it. No help: each row's name says what it does (docs/UX.md,
 // "Rows that say what they do"); the voice speaks only when something would be lost.
 static const Row kMainRows[] = {
-    {R_GAME, "Resume game", M_RESUME, "", Game_CanResume, NULL, NULL},
-    {R_GAME, "New game", M_NEW, "", NULL, NULL, NULL},
-    {R_GAME, "Load game", M_LOAD, "", Game_HaveSaves, NULL, NULL},
-    {R_GAME, "Save game", M_SAVE, "", Game_InProgress, NULL, NULL},
-    {R_GAME, "Options", M_OPTIONS, "", NULL, NULL, NULL},
-    {R_GAME, "Quit", M_QUIT, "", NULL, NULL, NULL},
+    {R_GAME, LABEL(MENU_LABEL_RESUME_GAME), M_RESUME, NO_TEXT, Game_CanResume, NULL, NO_TEXT},
+    {R_GAME, LABEL(MENU_LABEL_NEW_GAME), M_NEW, NO_TEXT, NULL, NULL, NO_TEXT},
+    {R_GAME, LABEL(MENU_LABEL_LOAD_GAME), M_LOAD, NO_TEXT, Game_HaveSaves, NULL, NO_TEXT},
+    {R_GAME, LABEL(MENU_LABEL_SAVE_GAME), M_SAVE, NO_TEXT, Game_InProgress, NULL, NO_TEXT},
+    {R_GAME, LABEL(MENU_LABEL_OPTIONS), M_OPTIONS, NO_TEXT, NULL, NULL, NO_TEXT},
+    {R_GAME, LABEL(MENU_LABEL_QUIT), M_QUIT, NO_TEXT, NULL, NULL, NO_TEXT},
 };
 
-#define SAVE_ROW(i) {R_SAVE, NULL, i, "", NULL, NULL, NULL}
+#define SAVE_ROW(i) {R_SAVE, NO_TEXT, i, NO_TEXT, NULL, NULL, NO_TEXT}
 #define SAVE_ROWS_8(i) SAVE_ROW(i), SAVE_ROW(i + 1), SAVE_ROW(i + 2), SAVE_ROW(i + 3), SAVE_ROW(i + 4), \
     SAVE_ROW(i + 5), SAVE_ROW(i + 6), SAVE_ROW(i + 7)
 #define SAVE_ROWS SAVE_ROWS_8(0), SAVE_ROWS_8(8), SAVE_ROWS_8(16), SAVE_ROWS_8(24)
 // 1997's order: the named saves, then AUTOSAVE in Load game and the new save's row in Save game.
-static const Row kLoadRows[] = {SAVE_ROWS, {R_AUTOSAVE, NULL, 0, "", Game_HaveAutosave, NULL, NULL}};
-static const Row kSaveRows[] = {SAVE_ROWS, {R_NEW_SAVE, "New save", 0, "", NULL, NULL, NULL}};
+static const Row kLoadRows[] = {SAVE_ROWS, {R_AUTOSAVE, NO_TEXT, 0, NO_TEXT, Game_HaveAutosave, NULL, NO_TEXT}};
+static const Row kSaveRows[] = {SAVE_ROWS, {R_NEW_SAVE, LABEL(MENU_LABEL_NEW_SAVE), 0, NO_TEXT, NULL, NULL, NO_TEXT}};
 static_assert(sizeof kLoadRows / sizeof kLoadRows[0] == SAVES_MAX + 1, "a row for every save, and the autosave");
 #undef SAVE_ROWS
 #undef SAVE_ROWS_8
@@ -131,15 +130,16 @@ static_assert(sizeof kLoadRows / sizeof kLoadRows[0] == SAVES_MAX + 1, "a row fo
 // The Options pages; Keys and buttons and its groups are filled in from bindings.cpp's tables.
 #define PAGE(name, rows) {name, rows, (int)(sizeof rows / sizeof rows[0])}
 Page g_pages[P_COUNT] = {
-    PAGE("Options", kHubRows),
-    PAGE("Preset", kPresetRows),
-    PAGE("Language and interface", kLangRows),
-    PAGE("Display and graphics", kDisplayRows),
-    PAGE("Sound", kSoundRows),
-    PAGE("Controls and camera", kControlsRows),
-    PAGE("Advanced and reset", kAdvancedRows),
-    {"original", kOriginalRows, (int)(sizeof kOriginalRows / sizeof kOriginalRows[0]), NULL, true},
+    PAGE(LABEL(MENU_LABEL_OPTIONS), kHubRows),
+    PAGE(LABEL(MENU_LABEL_PRESET), kPresetRows),
+    PAGE(LABEL(MENU_LABEL_LANGUAGE_INTERFACE), kLangRows),
+    PAGE(LABEL(MENU_LABEL_DISPLAY_GRAPHICS), kDisplayRows),
+    PAGE(LABEL(MENU_LABEL_SOUND), kSoundRows),
+    PAGE(LABEL(MENU_LABEL_CONTROLS_CAMERA), kControlsRows),
+    PAGE(LABEL(MENU_LABEL_ADVANCED_RESET), kAdvancedRows),
+    {RAW("original"), kOriginalRows, (int)(sizeof kOriginalRows / sizeof kOriginalRows[0]), NULL, true},
 };
-const Page kGamePages[3] = {PAGE("Game menu", kMainRows), PAGE("Load game", kLoadRows), PAGE("Save game", kSaveRows)};
+const Page kGamePages[3] = {PAGE(LABEL(MENU_LABEL_GAME_MENU), kMainRows), PAGE(LABEL(MENU_LABEL_LOAD_GAME), kLoadRows),
+                            PAGE(LABEL(MENU_LABEL_SAVE_GAME), kSaveRows)};
 #undef PAGE
 

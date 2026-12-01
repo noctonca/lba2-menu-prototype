@@ -31,7 +31,8 @@ enum { PAGE_ROWS_MAX = MORE_OPTIONS_MAX };  // More options is the longest page
 
 extern Page g_pages[P_COUNT];  // bindings.cpp and more_options.cpp fill theirs in as the menu starts
 extern const Page kGamePages[3];
-const char *FormatPresetRow(char *buf, size_t n, const char *name, bool changed);
+// "Preset: Modern, changed", in that language (0 English, as `state` has it).
+const char *FormatPresetRow(char *buf, size_t n, int preset, bool changed, int lang);
 extern const char *kVersion;
 extern const char *kVersionString;
 extern const char *kCommit;
@@ -57,14 +58,15 @@ void Activate(const Row &r);
 void OpenGameMenu();
 bool BackShown();  // the corner Back is offered: a pointer is in use and Esc goes somewhere
 // The legend: only the keys the row under the cursor takes, as its kind and its page say.
-void LegendFor(const Row *r, const char **keys, const char **words, int *n);
+void LegendFor(const Row *r, const char **keys, MenuText *words, int *n);
 bool MenuClosed();  // the game, or the screen after Quit, is up in the menu's place
 
 // A row as its kind and its page have it.
 const RowKind &KindOf(const Row &r);
-const char *RowLabel(const Row &r);
+// In that language: 0 English, as `state` and the trace name it; Ui_Lang() as drawn.
+const char *RowLabel(const Row &r, int lang);
 bool RowActive(const Row &r);
-const char *PresetRowLabel(char *buf, size_t n);
+const char *PresetRowLabel(char *buf, size_t n, int lang);
 int ShownRows(int page, int *out);
 int Position(int page, int row);
 

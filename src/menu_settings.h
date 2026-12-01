@@ -7,6 +7,7 @@
 // a setting only through these, so carrying them over changes this file's other side alone.
 #pragma once
 
+#include "menu_text.h"
 #include "more_options.h"
 
 #include <stddef.h>
@@ -15,14 +16,15 @@ enum SettingKind { K_CHOICE, K_TOGGLE, K_STEPS, K_SLIDER };
 
 struct Setting {
     const char *id;
-    const char *label;
+    MenuText label;
     SettingKind kind;
-    int max;                 // last value (choices: count - 1)
-    const char *names[10];   // value names for choices, toggles and steps
-    int fresh;               // what a fresh install has (= Modern)
-    int classic;             // what Classic sets, when presetSets
+    int max;              // last value (choices: count - 1)
+    MenuText names[10];   // value names for choices, toggles and steps
+    int fresh;            // what a fresh install has (= Modern)
+    int classic;          // what Classic sets, when presetSets
     bool presetSets;
-    const char *help;
+    MenuText help;        // the short line, said as the cursor comes to the row
+    MenuText more;        // long help's second window; NO_TEXT: none
 };
 
 enum {
@@ -41,8 +43,9 @@ bool Settings_Put(int s, int value);
 // Left (-1) or Right (+1) on its row: a choice goes round, a slider stops at its ends. The
 // Resolution and Fullscreen rows change the screen itself.
 void Settings_Step(int s, int dir);
-// What its row shows: the value's name, a slider's number, the screen in use.
-const char *Settings_ValueText(int s, char *buf, size_t n);
+// What its row shows, in that language (0 English, as `state` and the trace have it): the
+// value's name, a slider's number, the screen in use.
+const char *Settings_ValueText(int s, char *buf, size_t n, int lang = 0);
 // "Changed is a colour": it differs from a fresh install or, for a setting presets set, from
 // the chosen preset.
 bool Settings_Changed(int s);
@@ -53,7 +56,7 @@ int *Settings_Slot(int s);
 
 // The presets: 0 Modern, 1 Classic.
 int Presets_Chosen();
-const char *Presets_Name(int preset);
+MenuText Presets_Name(int preset);
 bool Presets_Changed();  // the player's values differ from the chosen preset's
 // Keeps a settings backup first (Undo preset), then sets every value presets set.
 void Presets_Apply(int preset);
@@ -64,8 +67,8 @@ void Settings_ResetAll();
 // The two settings backups and their undo rows: a preset's, and Reset settings'.
 enum { BACK_PRESET, BACK_RESET };
 enum { BACKUP_DIFF_MAX = 1 + S_COUNT + 1 + MORE_OPTIONS_MAX };
-// What the undo would change, in the order its help names it (names holds BACKUP_DIFF_MAX);
-// 0: nothing, and its row is not offered.
+// What the undo would change, in the order its help names it (names holds BACKUP_DIFF_MAX),
+// in the Text language; 0: nothing, and its row is not offered.
 int Presets_UndoNames(int which, const char **names);
 bool Presets_UndoOffered(int which);
 void Presets_Undo(int which);

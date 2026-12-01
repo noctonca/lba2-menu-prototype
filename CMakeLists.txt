@@ -130,6 +130,7 @@ add_executable(lba2menu
     src/twinsun.cpp
     src/game_scene.cpp
     src/lang.cpp
+    src/menu_text.cpp
     ${MENU_TEXT_CPP}
     ${EMBEDDED_FONTS_CPP}
     src/selftest.cpp
