@@ -51,10 +51,6 @@ MENU_LABEL_VSYNC	Vsync	Synchro verticale	VSync	Sincronía vertical	Sincronia ver
 MENU_LABEL_FRAME_RATE	Frame rate	Images par seconde	Bildrate	Imágenes por segundo	Framerate	Imagens por segundo
 MENU_LABEL_IMAGE	Image	Rendu	Darstellung	Imagen	Immagine	Imagem
 MENU_LABEL_SMOOTH	Smooth	Lissé	Geglättet	Suavizada	Smussata	Suavizada
-MENU_LABEL_MASTER_VOLUME	Master volume	Volume général	Gesamtlautstärke	Volumen general	Volume generale	Volume geral
-MENU_LABEL_SOUND_EFFECTS	Sound effects	Effets sonores	Soundeffekte	Efectos de sonido	Effetti sonori	Efeitos sonoros
-MENU_LABEL_VOICES_VOLUME	Voices volume	Volume des voix	Stimmenlautstärke	Volumen de voces	Volume voci	Volume das vozes
-MENU_LABEL_MUSIC	Music	Musique	Musik	Música	Musica	Música
 MENU_LABEL_OUTDOORS_CAMERA	Outdoors camera	Caméra extérieure	Kamera draußen	Cámara exterior	Telecamera esterni	Câmara exterior
 MENU_LABEL_INDOORS_CAMERA	Indoors camera	Caméra intérieure	Kamera drinnen	Cámara interior	Telecamera interni	Câmara interior
 MENU_LABEL_AUTO	Auto	Auto	Auto	Auto	Auto	Auto
@@ -171,5 +167,5 @@ MENU_LABEL_CAMERA_HOLDS_DIRECTION	Camera holds its direction	La caméra garde sa
 # lba2cc's Options page today, for the `original` fixture: its MENU_LABELS rows as they stand.
 MENU_LABEL_DISPLAY	Display	Affichage	Anzeige	Pantalla	Schermo	Tela
 MENU_LABEL_CHOOSE_LANGUAGE	Choose language	Choix de la langue	Sprachauswahl	Elegir idioma	Scegli lingua	Escolha do idioma
-MENU_LABEL_ADVANCED_OPTIONS	Advanced options	Options avancées	Vorgeschlagene Optionen	Opciones avanzadas	Opzioni avanzate	Opções avançadas
+MENU_LABEL_ADVANCED_OPTIONS	Advanced options	Options avancées	Erweiterte Optionen	Opciones avanzadas	Opzioni avanzate	Opções avançadas
 MENU_LABEL_CONTROLLER	Controls	Contrôles	Steuerung	Controles	Controlli	Controles
