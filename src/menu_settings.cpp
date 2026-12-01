@@ -60,13 +60,15 @@ static const Setting kSettings[S_COUNT] = {
     // are on More options now, in its From 1997 group (decided 2026-11-11).
     {"image", LABEL(MENU_LABEL_IMAGE), K_CHOICE, 1, {LABEL(MENU_LABEL_CLASSIC), LABEL(MENU_LABEL_SMOOTH)}, 0, 0, false,
      HELP(MENU_HELP_IMAGE), HELP(MENU_HELP_IMAGE_MORE)},
-    {"master", LABEL(MENU_LABEL_MASTER_VOLUME), K_SLIDER, 127,
+    // The four volumes are the 1997 game's own texts, TEXT.HQR 23, 19, 20, 21, as lba2cc's
+    // Sound page shows them today (decided 2026-12-01).
+    {"master", HQR(23), K_SLIDER, 127,
      {0}, 100, 100, false, HELP(MENU_HELP_MASTER), HELP(MENU_HELP_MASTER_MORE)},
-    {"sfx", LABEL(MENU_LABEL_SOUND_EFFECTS), K_SLIDER, 127,
+    {"sfx", HQR(19), K_SLIDER, 127,
      {0}, 100, 100, false, HELP(MENU_HELP_SFX), HELP(MENU_HELP_SFX_MORE)},
-    {"voices", LABEL(MENU_LABEL_VOICES_VOLUME), K_SLIDER, 127,
+    {"voices", HQR(20), K_SLIDER, 127,
      {0}, 110, 110, false, HELP(MENU_HELP_VOICES), HELP(MENU_HELP_VOICES_MORE)},
-    {"music", LABEL(MENU_LABEL_MUSIC), K_SLIDER, 127,
+    {"music", HQR(21), K_SLIDER, 127,
      {0}, 90, 90, false, HELP(MENU_HELP_MUSIC), HELP(MENU_HELP_MUSIC_MORE)},
     // ReverseStereo, back from More options' From 1997 group (EPmager, 2026-11-11): speakers
     // or headphones the wrong way round are not a 1997 machine's limit. The 1997 game's label.

@@ -1078,7 +1078,8 @@ struct Walker {
         Key("enter");
         Key("down");
         Key("enter");
-        const char *setting = "Music", *page = "Sound";
+        const char *setting = "Music volume", *page = "Sound";
+        const MenuText settingText = HQR(21);  // the row's text: TEXT.HQR, not lang/menu.tsv
         OpenToo(page);
         if (!MoveTo(setting))
             return;
@@ -1088,7 +1089,7 @@ struct Walker {
         if (!MoveTo("Undo preset"))
             return;
         Check("Preset");
-        Expect(Voice().find(Ui_Tr(setting)) == std::string::npos,
+        Expect(Voice().find(MenuText_In(settingText, Ui_Lang())) == std::string::npos,
                Fmt("preset: Undo preset names %s, a player's setting: %s", setting, Repr(Voice().c_str()).c_str()));
         Key("enter");
         Expect(Menu_PresetLabel() == p0, Fmt("preset: Undo preset leaves the preset row at %s, not %s",

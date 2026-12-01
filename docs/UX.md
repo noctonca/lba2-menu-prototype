@@ -263,7 +263,7 @@ chamfered 2 px.
   token's 155, which measured 2.66:1 on a row (decided 2026-11-03).
 
 **Serial Position Effect.** What the one coming back opens Options for goes
-first: Resolution on Display, Master volume on Sound. What is rarely touched
+first: Resolution on Display, General volume on Sound. What is rarely touched
 and costly goes last: More options, Reset settings.
 
 **Aesthetic-Usability Effect.** A row a pixel off makes the port feel
