@@ -390,7 +390,10 @@ name it by, whatever language is drawn. A setting names its short help line
 and the second window long help adds. Keys and buttons, More options and
 What's new still hand their English to the old lookup until they name ids.
 The legend's own words keep `legend|` before their English, so its Back stays
-apart from the walking-backwards action. Key names, numbers and More options'
+apart from the walking-backwards action. The 1997 rows (the game menu's, Return
+to previous menu, and Sound volume on the `original` fixture) take the game's
+own text from `TEXT.HQR` by number (`HQR(70)`), as lba2cc's `GAMEMENU.CPP` does,
+so they read as the data in use has them. Key names, numbers and More options'
 tuning rows stay as they are. The translations are stand-ins, made to
 measure lengths, not reviewed by native speakers. The self test runs
 every walk in every language, checks every voice text in both fonts against

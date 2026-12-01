@@ -19,6 +19,11 @@ U32 Host_Scale(U32 physW, U32 physH);
 void Host_SetPropScale(int mode);
 
 bool Host_Init(const HostConfig &cfg);
+
+// A text of TEXT.HQR's system bank by its number, in a Text language (0 English), CP850 as
+// the game holds it: the 1997 rows' labels, as lba2cc's GetMultiText reads them. "" when
+// the data has no such text.
+const char *Host_SysText(int num, int lang);
 void Host_Shutdown();
 
 // Another screen, in place, as lba2cc's Res_Switch does it: the canvas follows and

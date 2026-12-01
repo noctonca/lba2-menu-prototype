@@ -36,7 +36,10 @@
 #include "screen_picture.h"
 #include "prop_scale.h"
 
+#include <assert.h>
 #include <math.h>
+#include <map>
+#include <string>
 #include "shot.h"
 #include "twinsun.h"
 
@@ -56,7 +59,7 @@ struct XplHeader {
 
 static U32 s_physW, s_physH, s_logW, s_logH;
 static U32 s_surfW, s_surfH;  // the presented frame: the canvas, or the screen when bgres is on
-static char s_ress[1024], s_screen[1024];
+static char s_ress[1024], s_screen[1024], s_text[1024];
 static U8 *s_palMenu;
 static U8 *s_xplBoot;        // the XPL the boot menu shades through (citabau)
 static U8 *s_menuImage;      // 640x480, as authored
@@ -476,6 +479,36 @@ bool Host_WindowResized(U32 *w, U32 *h) {
 
 bool Host_ShiftHeld() { return (g_platform.input.modifiers() & PLATFORM_KMOD_SHIFT) != 0; }
 
+// MESSAGE.CPP InitDial: each language has MAX_TEXT_LANG (15) banks of two entries, the
+// text numbers then the texts; the system bank is the first. A text is an offset table
+// (U16, one more than there are texts), each text an attribute byte then the string.
+enum { TEXT_BANKS_PER_LANG = 15, TEXT_BANK_MAX = 65536 };
+
+const char *Host_SysText(int num, int lang) {
+    static bool loaded[6];
+    static std::map<int, std::string> texts[6];
+    assert(lang >= 0 && lang < 6 && "a Text language");
+    if (!loaded[lang]) {
+        loaded[lang] = true;
+        static U8 order[TEXT_BANK_MAX], buf[TEXT_BANK_MAX];
+        const S32 entry = lang * TEXT_BANKS_PER_LANG * 2;
+        const U32 orderSize = Load_HQR(s_text, order, entry);
+        const U32 bufSize = Load_HQR(s_text, buf, entry + 1);
+        for (U32 i = 0; i < orderSize / 2; i++) {
+            const U32 o0 = buf[i * 2] | buf[i * 2 + 1] << 8, o1 = buf[i * 2 + 2] | buf[i * 2 + 3] << 8;
+            if (o1 > bufSize || o0 >= o1)
+                break;  // a bank cut short: the texts before it stand
+            std::string s((const char *)buf + o0 + 1, o1 - o0 - 1);  // after the attribute byte
+            s.resize(strlen(s.c_str()));                           // up to its 0
+            texts[lang][order[i * 2] | order[i * 2 + 1] << 8] = s;
+        }
+        if (texts[lang].empty())
+            fprintf(stderr, "text: no system texts for language %d in %s\n", lang, s_text);
+    }
+    auto it = texts[lang].find(num);
+    return it == texts[lang].end() ? "" : it->second.c_str();
+}
+
 bool Host_Init(const HostConfig &cfg) {
     if (!InitEvents()) {
         fprintf(stderr, "events failed\n");
@@ -527,6 +560,7 @@ bool Host_Init(const HostConfig &cfg) {
     DiscImage_Mount(dir, "lba2.hqr");
     JoinPath(s_ress, sizeof s_ress, dir, "ress.hqr");
     JoinPath(s_screen, sizeof s_screen, dir, "screen.hqr");
+    JoinPath(s_text, sizeof s_text, dir, "text.hqr");
 
     s_palMenu = (U8 *)LoadMalloc_HQR(s_ress, RESS_PAL);
     U8 *font = (U8 *)LoadMalloc_HQR(s_ress, RESS_FONT_GPM);

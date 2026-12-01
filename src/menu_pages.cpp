@@ -29,7 +29,8 @@ static bool AutoCamera() { return Settings_Value(S_CAM_OUT) == 1; }  // Invert a
 
 #define SETTING_ROW(s) {R_SETTING, NO_TEXT, s, NO_TEXT, NULL, NULL, NO_TEXT}
 #define AUTO_CAMERA_ROW(s) {R_SETTING, NO_TEXT, s, NO_TEXT, NULL, AutoCamera, HELP(MENU_HELP_NEEDS_AUTO_CAMERA)}
-#define RETURN_ROW {R_RETURN, LABEL(MENU_LABEL_RETURN_PREVIOUS_MENU), 0, NO_TEXT, NULL, NULL, NO_TEXT}
+// The 1997 rows take the game's own text from TEXT.HQR by number, as GAMEMENU.CPP does.
+#define RETURN_ROW {R_RETURN, HQR(26), 0, NO_TEXT, NULL, NULL, NO_TEXT}  // "Return to previous menu"
 
 static const Row kHubRows[] = {
     {R_RETURN, LABEL(MENU_LABEL_RETURN_GAME), 0, HELP(MENU_HELP_RETURN_GAME), NULL, NULL, NO_TEXT},
@@ -96,23 +97,23 @@ static const Row kAdvancedRows[] = {
 // `ui menu-main-options` capture.
 static const Row kOriginalRows[] = {
     RETURN_ROW,
-    {R_ACTION, RAW("Display"), 0, NO_TEXT, NULL, NULL, NO_TEXT},
-    {R_ACTION, RAW("Sound volume"), 0, NO_TEXT, NULL, NULL, NO_TEXT},
-    {R_ACTION, RAW("Choose language"), 0, NO_TEXT, NULL, NULL, NO_TEXT},
-    {R_ACTION, RAW("Advanced options"), 0, NO_TEXT, NULL, NULL, NO_TEXT},
-    {R_ACTION, RAW("Controls"), 0, NO_TEXT, NULL, NULL, NO_TEXT},
+    {R_ACTION, LABEL(MENU_LABEL_DISPLAY), 0, NO_TEXT, NULL, NULL, NO_TEXT},
+    {R_ACTION, HQR(11), 0, NO_TEXT, NULL, NULL, NO_TEXT},  // "Sound volume"
+    {R_ACTION, LABEL(MENU_LABEL_CHOOSE_LANGUAGE), 0, NO_TEXT, NULL, NULL, NO_TEXT},
+    {R_ACTION, LABEL(MENU_LABEL_ADVANCED_OPTIONS), 0, NO_TEXT, NULL, NULL, NO_TEXT},
+    {R_ACTION, LABEL(MENU_LABEL_CONTROLLER), 0, NO_TEXT, NULL, NULL, NO_TEXT},
 };
 
 // The 1997 main menu (GAMEMENU.CPP RealGameMainMenu, texts 70 to 75), each row there only when
 // BuildGameMainMenu would show it. No help: each row's name says what it does (docs/UX.md,
 // "Rows that say what they do"); the voice speaks only when something would be lost.
 static const Row kMainRows[] = {
-    {R_GAME, LABEL(MENU_LABEL_RESUME_GAME), M_RESUME, NO_TEXT, Game_CanResume, NULL, NO_TEXT},
-    {R_GAME, LABEL(MENU_LABEL_NEW_GAME), M_NEW, NO_TEXT, NULL, NULL, NO_TEXT},
-    {R_GAME, LABEL(MENU_LABEL_LOAD_GAME), M_LOAD, NO_TEXT, Game_HaveSaves, NULL, NO_TEXT},
-    {R_GAME, LABEL(MENU_LABEL_SAVE_GAME), M_SAVE, NO_TEXT, Game_InProgress, NULL, NO_TEXT},
-    {R_GAME, LABEL(MENU_LABEL_OPTIONS), M_OPTIONS, NO_TEXT, NULL, NULL, NO_TEXT},
-    {R_GAME, LABEL(MENU_LABEL_QUIT), M_QUIT, NO_TEXT, NULL, NULL, NO_TEXT},
+    {R_GAME, HQR(70), M_RESUME, NO_TEXT, Game_CanResume, NULL, NO_TEXT},  // "Resume Game"
+    {R_GAME, HQR(71), M_NEW, NO_TEXT, NULL, NULL, NO_TEXT},                // "New Game"
+    {R_GAME, HQR(72), M_LOAD, NO_TEXT, Game_HaveSaves, NULL, NO_TEXT},     // "Load Game"
+    {R_GAME, HQR(73), M_SAVE, NO_TEXT, Game_InProgress, NULL, NO_TEXT},    // "Save Game"
+    {R_GAME, HQR(74), M_OPTIONS, NO_TEXT, NULL, NULL, NO_TEXT},            // "Options Menu"
+    {R_GAME, HQR(75), M_QUIT, NO_TEXT, NULL, NULL, NO_TEXT},               // "Quit"
 };
 
 #define SAVE_ROW(i) {R_SAVE, NO_TEXT, i, NO_TEXT, NULL, NULL, NO_TEXT}

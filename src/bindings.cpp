@@ -410,7 +410,7 @@ static const PageHooks kGroupHooks = BINDINGS_HOOKS(Bindings_GroupOpened, NULL);
 void Bindings_Pages(Page *pages) {
     Menu_SetRowKind(R_BINDING, &kBindingKind);
     // Its texts are still named by their English (menu_text.h TEXT_EN_*), until it names ids.
-    s_groupRows[0] = {R_RETURN, LABEL(MENU_LABEL_RETURN_PREVIOUS_MENU), 0, NO_TEXT, NULL, NULL, NO_TEXT};
+    s_groupRows[0] = {R_RETURN, HQR(26), 0, NO_TEXT, NULL, NULL, NO_TEXT};  // "Return to previous menu", TEXT.HQR
     for (int g = 0; g < GROUP_COUNT; g++)
         s_groupRows[1 + g] = {R_CATEGORY, EN_LABEL(kGroups[g].name), P_KEY_GROUP + g, EN_HELP(kGroups[g].help), NULL,
                               NULL, NO_TEXT};

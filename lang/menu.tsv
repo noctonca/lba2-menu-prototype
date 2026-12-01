@@ -1,7 +1,6 @@
 # Menu labels, values, titles, answers and legend words by Text language. Columns, tab-separated:
 # id, then en fr de es it pt (UTF-8). Code names a text by its id. Stand-in translations, not reviewed by native speakers.
 MENU_LABEL_OPTIONS	Options	Options	Optionen	Opciones	Opzioni	Opções
-MENU_LABEL_RETURN_PREVIOUS_MENU	Return to previous menu	Retour au menu précédent	Zurück zum vorigen Menü	Volver al menú anterior	Torna al menu precedente	Voltar ao menu anterior
 MENU_LABEL_RETURN_GAME	Return to the game	Retour au jeu	Zurück zum Spiel	Volver al juego	Torna al gioco	Voltar ao jogo
 MENU_LABEL_PRESET	Preset	Préréglage	Voreinstellung	Preajuste	Preimpostazione	Predefinição
 MENU_LABEL_SETTINGS	Settings	Réglages	Einstellungen	Ajustes	Impostazioni	Definições
@@ -147,11 +146,8 @@ MENU_LABEL_PLAYSTATION	PlayStation	PlayStation	PlayStation	PlayStation	PlayStati
 MENU_LABEL_NINTENDO	Nintendo	Nintendo	Nintendo	Nintendo	Nintendo	Nintendo
 MENU_LABEL_LEGEND_MORE	legend|More	Suite	Mehr	Más	Altro	Mais
 MENU_LABEL_LEGEND_RESUME	legend|Resume	Reprendre	Fortsetzen	Continuar	Riprendi	Continuar
-MENU_LABEL_RESUME_GAME	Resume game	Reprendre la partie	Spiel fortsetzen	Continuar partida	Riprendi partita	Continuar jogo
-MENU_LABEL_NEW_GAME	New game	Nouvelle partie	Neues Spiel	Nueva partida	Nuova partita	Novo jogo
 MENU_LABEL_LOAD_GAME	Load game	Charger une partie	Spiel laden	Cargar partida	Carica partita	Carregar jogo
 MENU_LABEL_SAVE_GAME	Save game	Sauvegarder la partie	Spiel speichern	Guardar partida	Salva partita	Gravar jogo
-MENU_LABEL_QUIT	Quit	Quitter	Beenden	Salir	Esci	Sair
 MENU_LABEL_NEW_SAVE	New save	Nouvelle sauvegarde	Neuer Spielstand	Nueva partida guardada	Nuovo salvataggio	Nova gravação
 MENU_LABEL_DELETE	Delete	Supprimer	Löschen	Borrar	Elimina	Apagar
 MENU_LABEL_CONFIRM_NEW_GAME	Confirm new game	Confirmer la nouvelle partie	Neues Spiel bestätigen	Confirmar nueva partida	Conferma nuova partita	Confirmar novo jogo
@@ -172,3 +168,8 @@ MENU_LABEL_NOW_ON_IN_MODERN	Now on in Modern	Activé en Moderne	Jetzt an in Mode
 MENU_LABEL_NEW_SETTINGS	New settings	Nouveaux réglages	Neue Einstellungen	Ajustes nuevos	Nuove impostazioni	Novas definições
 MENU_LABEL_TO_TRY	To try	À essayer	Zum Ausprobieren	Para probar	Da provare	Para experimentar
 MENU_LABEL_CAMERA_HOLDS_DIRECTION	Camera holds its direction	La caméra garde sa direction	Kamera hält die Richtung	La cámara mantiene su dirección	La telecamera tiene la direzione	A câmara mantém a direção
+# lba2cc's Options page today, for the `original` fixture: its MENU_LABELS rows as they stand.
+MENU_LABEL_DISPLAY	Display	Affichage	Anzeige	Pantalla	Schermo	Tela
+MENU_LABEL_CHOOSE_LANGUAGE	Choose language	Choix de la langue	Sprachauswahl	Elegir idioma	Scegli lingua	Escolha do idioma
+MENU_LABEL_ADVANCED_OPTIONS	Advanced options	Options avancées	Vorgeschlagene Optionen	Opciones avanzadas	Opzioni avanzate	Opções avançadas
+MENU_LABEL_CONTROLLER	Controls	Contrôles	Steuerung	Controles	Controlli	Controles

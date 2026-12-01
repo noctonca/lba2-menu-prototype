@@ -16,7 +16,8 @@ enum MenuTextFrom {
     TEXT_NONE,
     TEXT_LABEL,  // a MENU_LABEL_* id
     TEXT_HELP,   // a MENU_HELP_* id
-    TEXT_RAW,    // as it is in every language: a resolution, the 1997 rows' stand-ins (until TEXT.HQR)
+    TEXT_HQR,    // a 1997 row's: TEXT.HQR's system bank by number, as GAMEMENU.CPP has it
+    TEXT_RAW,    // as it is in every language: a resolution
     // English for a page not yet moved to ids (Keys and buttons, More options, What's new),
     // looked up by its English as before. Goes when the last of them names ids.
     TEXT_EN_LABEL,
@@ -31,6 +32,7 @@ struct MenuText {
 
 #define LABEL(i) (MenuText{TEXT_LABEL, (unsigned short)(i), nullptr})
 #define HELP(i) (MenuText{TEXT_HELP, (unsigned short)(i), nullptr})
+#define HQR(n) (MenuText{TEXT_HQR, (unsigned short)(n), nullptr})
 #define RAW(text) (MenuText{TEXT_RAW, 0, (text)})
 #define EN_LABEL(text) (MenuText{TEXT_EN_LABEL, 0, (text)})
 #define EN_HELP(text) (MenuText{TEXT_EN_HELP, 0, (text)})

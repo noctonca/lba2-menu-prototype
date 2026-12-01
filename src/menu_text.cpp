@@ -1,7 +1,9 @@
-// The bench's answer to the text door (menu_text.h): the generated tables, in CP850 (lang.cpp).
-// In lba2cc the same call is answered by its MENU_LABELS and MENU_HELP tables.
+// The bench's answer to the text door (menu_text.h): the generated tables, in CP850 (lang.cpp),
+// and the game's own TEXT.HQR for the 1997 rows (host.cpp). In lba2cc the same call is
+// answered by its MENU_LABELS and MENU_HELP tables and GetMultiText.
 #include "menu_text.h"
 
+#include "host.h"
 #include "lang.h"
 #include "ui.h"
 
@@ -16,6 +18,8 @@ const char *MenuText_In(MenuText t, int lang) {
     case TEXT_HELP:
         assert(t.id < MENU_HELP_COUNT && "a MENU_HELP_* id");
         return Lang_Text(t.id, lang);
+    case TEXT_HQR:
+        return Host_SysText(t.id, lang);
     case TEXT_RAW:
         return t.s ? t.s : "";
     case TEXT_EN_LABEL:

@@ -12,6 +12,7 @@
 #include "lang.h"
 #include "menu.h"
 #include "menu_parts.h"
+#include "menu_text.h"
 #include "trace.h"
 #include "ui.h"
 #include "pad_icons.h"
@@ -1785,25 +1786,29 @@ struct Walker {
     void Flow() {
         if (opt->only)
             return;
+        // The game menu's rows are the 1997 game's, named as it names them (TEXT.HQR).
+        const char *const kResume = MenuText_En(HQR(70)), *const kNew = MenuText_En(HQR(71)),
+                          *const kLoad = MenuText_En(HQR(72)), *const kSave = MenuText_En(HQR(73)),
+                          *const kOptions = MenuText_En(HQR(74)), *const kQuit = MenuText_En(HQR(75));
         // A returning player: the game menu, Resume game first, no Save game, and Esc goes
         // nowhere, nor does the legend offer it.
         Start();
         path.clear();
-        OnPage("Game menu", "Resume game", "start");
-        Expect(!Drawn("Save game") && Drawn("Load game"), "flow: start: Save game shown, or Load game not, before a game");
+        OnPage("Game menu", kResume, "start");
+        Expect(!Drawn(kSave) && Drawn(kLoad), "flow: start: Save game shown, or Load game not, before a game");
         // Resume game's picture in place of the title, as 1997's first menu.
         Expect(PictureDrawn() && !Drawn("LBA2 Classic Community"), "flow: start: no picture, or the title with it");
         // The picture and every row fit, Quit too, with no scroll (it scrolled until 2026-11-16).
-        Expect(Drawn("Quit"), "flow: start: Quit not drawn: the picture and the rows don't fit");
+        Expect(Drawn(kQuit), "flow: start: Quit not drawn: the picture and the rows don't fit");
         // Off Resume game the product's name takes the picture's place.
         Key("down");
         Expect(!PictureDrawn() && Drawn("LBA2 Classic Community"), "flow: start: off Resume game, the picture, or no title");
         // Where the name and the first row are, for the player with no saves below.
-        const int markTop = DrawnTop("LBA2 Classic Community"), firstTop = DrawnTop("Resume game");
+        const int markTop = DrawnTop("LBA2 Classic Community"), firstTop = DrawnTop(kResume);
         Key("up");
         // Load game: a row for each save (20 at a start) and AUTOSAVE last, as 1997; it opens on
         // AUTOSAVE, as nothing is in play.
-        Choose("Load game");
+        Choose(kLoad);
         Expect(Menu_TopShownCount() == 21, Fmt("flow: start: Load game has %d rows, not the 20 saves and AUTOSAVE", Menu_TopShownCount()));
         OnPage("Load game", "AUTOSAVE", "Load game at the start");
         Expect(PictureDrawn() && Drawn("Load game"), "flow: Load game: no picture, or no title");
@@ -1826,14 +1831,14 @@ struct Walker {
         Expect(strstr(Menu_Legend(), "Esc") == NULL, Fmt("flow: start: the legend offers Esc (%s)", Menu_Legend()));
         // Esc with no game to go back to puts the cursor on Quit, as 1997.
         Key("esc");
-        OnPage("Game menu", "Quit", "Esc at the start");
+        OnPage("Game menu", kQuit, "Esc at the start");
         // Resume game plays the current save; Esc in play opens the game menu, now with Save game.
-        Choose("Resume game");
+        Choose(kResume);
         InGameScreen("Resume game");
         const std::string resumed = Menu_PlayingWhat();
         Key("esc");
-        OnPage("Game menu", "Resume game", "Esc in play");
-        Expect(Drawn("Save game"), "flow: in play: no Save game");
+        OnPage("Game menu", kResume, "Esc in play");
+        Expect(Drawn(kSave), "flow: in play: no Save game");
         Expect(!PictureDrawn() && Drawn("LBA2 Classic Community"), "flow: in play: a picture, or not the product's name");
         // Its six rows fit every screen, as 1997's did: no scroll bar.
         Expect(!Menu_ScrollBarShown(), "flow: in play: the game menu scrolls");
@@ -1841,30 +1846,30 @@ struct Walker {
         InGameScreen("Esc on the game menu in play");
         Key("esc");
         // Leaving a game that was played asks; Esc and No keep it.
-        Choose("New game");
+        Choose(kNew);
         Expect(Where().find("| confirm") != std::string::npos, "flow: New game after play did not ask");
         Key("esc");
-        OnPage("Game menu", "New game", "Esc on New game's question");
+        OnPage("Game menu", kNew, "Esc on New game's question");
         // Save game opens on the save in play; New save is last. A save: back on Save game, the
         // voice says so, and Save game opens on it; then New game no longer asks.
-        Choose("Save game");
+        Choose(kSave);
         OnPage("Save game", resumed.c_str(), "Save game in play");
         MoveTo("New save");
         OnPage("Save game", "New save", "Save game's last row");
         const int before = Menu_TopShownCount();
         Key("enter");
-        OnPage("Game menu", "Save game", "New save");
+        OnPage("Game menu", kSave, "New save");
         Expect(Voice() == Menu_Tr("Game saved."), Fmt("flow: New save: the voice says %s", Repr(Voice().c_str()).c_str()));
         Key("enter");
         Expect(Menu_TopShownCount() == before + 1, Fmt("flow: New save: %d rows, not %d", Menu_TopShownCount(), before + 1));
         OnPage("Save game", Menu_PlayingWhat(), "Save game after a save");
         Key("esc");
-        Choose("New game");
+        Choose(kNew);
         InGameScreen("New game just after a save");
         Key("esc");
         // Save over a save asks (a save would be lost), No first. A new game was saved from
         // nothing: Save game opens on New save.
-        Choose("Save game");
+        Choose(kSave);
         OnPage("Save game", "New save", "Save game in a new game");
         Key("up");
         const std::string over = Menu_CursorLabel();
@@ -1875,7 +1880,7 @@ struct Walker {
         Key("esc");
         // Delete: Del asks; Yes takes that save away, the one above stays, and the cursor goes
         // to the next.
-        Choose("Load game");
+        Choose(kLoad);
         OnPage("Load game", "AUTOSAVE", "Load game in a new game");
         const int saves = Menu_TopShownCount();
         Key("up", 2);
@@ -1896,40 +1901,40 @@ struct Walker {
         InGameScreen("Load after play");
         Key("esc");
         // Options from the game menu, and Esc back to its row.
-        Choose("Options");
+        Choose(kOptions);
         OnPage("Options", "Preset: Modern", "Options from the game menu");
         Key("esc");
-        OnPage("Game menu", "Options", "Esc from Options");
+        OnPage("Game menu", kOptions, "Esc from Options");
         // Quit after play asks nothing: 1997 keeps the game in current.lba. Enter on Quit's
         // screen starts the game again, with Resume game.
         const std::string left = Menu_PlayingWhat();
-        Choose("Quit");
+        Choose(kQuit);
         Expect(!strcmp(Menu_Layout(), "quit"), Fmt("flow: Quit after play: on %s, not Quit's screen", Menu_Layout()));
         Key("enter");
-        Expect(!strcmp(Menu_PageName(), "Game menu") && !Drawn("Save game") && Drawn("Resume game"),
+        Expect(!strcmp(Menu_PageName(), "Game menu") && !Drawn(kSave) && Drawn(kResume),
                "flow: Enter on Quit's screen: not the first game menu with Resume game");
         // That play is still the game in progress: New game asks, No first, and No keeps it.
-        Choose("New game");
+        Choose(kNew);
         Expect(Where().find("| No | confirm") != std::string::npos, "flow: New game after a Quit did not ask, No first");
         Key("enter");
-        OnPage("Game menu", "New game", "No to New game after a Quit");
+        OnPage("Game menu", kNew, "No to New game after a Quit");
         // Resume game plays it.
-        Choose("Resume game");
+        Choose(kResume);
         InGameScreen("Resume game after a Quit");
         Expect(left == Menu_PlayingWhat(), Fmt("flow: Resume game after a Quit plays %s, not %s",
                                                Repr(Menu_PlayingWhat()).c_str(), Repr(left.c_str()).c_str()));
         // Load after a Quit asks nothing either.
         Key("esc");
-        Choose("Quit");
+        Choose(kQuit);
         Key("enter");
-        Choose("Load game");
+        Choose(kLoad);
         Key("enter");
         InGameScreen("Load after a Quit");
 
         // Deleting every named save leaves AUTOSAVE, and Load game with it.
         Start();
         path.clear();
-        Choose("Load game");
+        Choose(kLoad);
         for (int n = Menu_TopShownCount(); n > 1; n--) {
             Key("up");
             Key("del");
@@ -1949,21 +1954,21 @@ struct Walker {
         Menu_SetSavesAtStart(0);
         Start();
         path.clear();  // the again line says --saves 20: make it 0 by hand
-        OnPage("Game menu", "New game", "no saves");
-        Expect(!Drawn("Load game") && !Drawn("Resume game"),
-               Fmt("flow: no saves: Load game %s, Resume game %s", Drawn("Load game") ? "shown" : "gone",
-                   Drawn("Resume game") ? "shown" : "gone"));
+        OnPage("Game menu", kNew, "no saves");
+        Expect(!Drawn(kLoad) && !Drawn(kResume),
+               Fmt("flow: no saves: Load game %s, Resume game %s", Drawn(kLoad) ? "shown" : "gone",
+                   Drawn(kResume) ? "shown" : "gone"));
         // The name in the picture's place and New game where Resume game was: nothing moves
         // when the first save comes (EPmager, 2026-11-16: the name sat 8 px over New game).
-        Expect(DrawnTop("LBA2 Classic Community") == markTop && DrawnTop("New game") == firstTop,
+        Expect(DrawnTop("LBA2 Classic Community") == markTop && DrawnTop(kNew) == firstTop,
                Fmt("flow: no saves: the name at y %d and New game at %d, with a save %d and %d",
-                   DrawnTop("LBA2 Classic Community"), DrawnTop("New game"), markTop, firstTop));
+                   DrawnTop("LBA2 Classic Community"), DrawnTop(kNew), markTop, firstTop));
         Check("Game menu");
         // The first game writes the autosave: Load game comes, AUTOSAVE alone.
         Key("enter");
         InGameScreen("New game with no saves");
         Key("esc");
-        Expect(Drawn("Load game") && Drawn("Resume game"), "flow: after a first game: no Load game or no Resume game");
+        Expect(Drawn(kLoad) && Drawn(kResume), "flow: after a first game: no Load game or no Resume game");
         Menu_SetSavesAtStart(20);
     }
 
