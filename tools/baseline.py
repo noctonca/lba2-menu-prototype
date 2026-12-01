@@ -23,6 +23,13 @@ The scripts are made once, from a build, into .runs/baseline/scripts.json
 the next Esc or Enter is an Enter, and an Esc that still closes the menu (on
 the closed note) is made an Enter, until no run quits on that build.
 
+Pictures are taken with `shotscreen`, the screen as shown: `shot` draws only
+the canvas, which holds no text when the menu writes in Zilla Slab. record
+exits 1 if a run ends before its script does (the scripts were made on a build
+whose menu flow has since changed, and a walk now quits), and diff counts such
+a run as differing: two records that stop at the same early point would
+otherwise compare as the same.
+
 diff prints, per run, the first state that differs, field by field, and which
 pictures differ; exit 1 if any run differs. --ignore leaves out fields with
 that name at any depth, --ignore-path the field at that path from the top
@@ -49,7 +56,7 @@ DEFAULT_SCRIPTS = os.path.join(ROOT, ".runs", "baseline", "scripts.json")
 SIZES = ["640x480", "1024x480", "1280x720", "1920x1080"]
 SEEDS = range(6)
 STEPS = 400
-SHOT = "shot {SHOT}"
+SHOT = "shot {SHOT}"  # taken with shotscreen: the screen as shown, Zilla Slab text included
 
 KEYS = (["up"] * 14 + ["down"] * 18 + ["left"] * 8 + ["right"] * 10 + ["enter"] * 12 + ["esc"] * 8
         + ["tab"] * 2 + ["del"] * 2 + ["pgup"] * 2 + ["pgdn"] * 2 + ["f2"] * 1 + ["f11"] * 1)
@@ -138,7 +145,7 @@ def run_one(binary, outdir, job):
             if l == SHOT:
                 p = os.path.join(tmp, f"{len(shots):04d}.png")
                 shots.append(p)
-                l = f"shot {p}"
+                l = f"shotscreen {p}"
             body.append(l)
         body.append("quit")
         trace = os.path.join(outdir, name + ".trace")
@@ -158,7 +165,9 @@ def run_one(binary, outdir, job):
         with open(os.path.join(outdir, name + ".shots"), "w") as f:
             for s in shots:
                 f.write((hashlib.sha256(open(s, "rb").read()).hexdigest() if os.path.exists(s) else "missing") + "\n")
-        return name, p.returncode
+        want = lines.count("state")
+        got = sum(1 for l in p.stdout.splitlines() if l.startswith("state "))
+        return name, p.returncode, got, want
 
 
 def fix_quits(binary, job):
@@ -199,14 +208,20 @@ def cmd_record(a):
         make_scripts(binary, a.scripts, a.jobs)
     js = [tuple(j) for j in json.load(open(a.scripts))["jobs"]]
     os.makedirs(a.outdir, exist_ok=True)
-    failed = 0
+    failed = short = 0
     with ThreadPoolExecutor(max_workers=a.jobs) as pool:
-        for name, rc in pool.map(lambda j: run_one(binary, a.outdir, j), js):
+        for name, rc, got, want in pool.map(lambda j: run_one(binary, a.outdir, j), js):
             if rc:
                 failed += 1
                 print(f"{name}: exit {rc}")
+            if got != want:
+                short += 1
+                print(f"{name}: {got} of {want} states, the run ended before its script did")
     print(f"{len(js)} runs of {binary} in {a.outdir}")
-    return 1 if failed else 0
+    if short:
+        print(f"{short} runs ended early: the scripts no longer fit this build. Make them again on the "
+              f"commit before the change (tools/baseline.py scripts) and record both sides with them.")
+    return 1 if failed or short else 0
 
 
 def flat(d, prefix=""):
@@ -285,6 +300,13 @@ def cmd_diff(a):
                 break
         if first is None and len(sa) != len(sb):
             first = (min(len(sa), len(sb)), ["<states>"], {"<states>": len(sa)}, {"<states>": len(sb)})
+        want = read_lines(os.path.join(a.A, n + ".script"))[1:].count("state")
+        if len(sa) < want or len(sb) < want:
+            differ += 1
+            print(f"== {n}")
+            print(f"   ended early: A has {len(sa)} of {want} states, B {len(sb)}; "
+                  f"make the scripts again and record both sides")
+            continue
         ha = read_lines(os.path.join(a.A, n + ".shots"))
         hb = read_lines(os.path.join(a.B, n + ".shots"))
         shots = [i for i, (x, y) in enumerate(zip(ha, hb)) if x != y] + (["count"] if len(ha) != len(hb) else [])
