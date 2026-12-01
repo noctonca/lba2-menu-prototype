@@ -83,6 +83,26 @@ add_custom_command(
     DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/assets/logo/cc.svg ${CMAKE_CURRENT_SOURCE_DIR}/cmake/embed_binary.cmake
     COMMENT "Embedding cc.svg")
 
+# The menu's texts: an enum of ids and a six-language table for each of lang/menu.tsv and
+# lang/help.tsv, written by CMake itself, so the build needs no Python. Headers are named and
+# shaped as lba2cc's MENU_LABELS.H, so a menu file carried there compiles unchanged.
+set(MENU_TEXT_DIR ${CMAKE_BINARY_DIR}/menu_text)
+file(MAKE_DIRECTORY ${MENU_TEXT_DIR})
+set(MENU_TEXT_CPP)
+function(menu_text_table tsv header enum count row table)
+    add_custom_command(
+        OUTPUT ${MENU_TEXT_DIR}/${header}.H ${MENU_TEXT_DIR}/${header}.CPP
+        COMMAND ${CMAKE_COMMAND} "-DINPUT=${CMAKE_CURRENT_SOURCE_DIR}/lang/${tsv}"
+                "-DOUTPUT_H=${MENU_TEXT_DIR}/${header}.H" "-DOUTPUT_CPP=${MENU_TEXT_DIR}/${header}.CPP"
+                "-DHEADER=${header}.H" "-DENUM=${enum}" "-DCOUNT=${count}" "-DROW=${row}" "-DTABLE=${table}"
+                -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/gen_menu_text.cmake
+        DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/lang/${tsv} ${CMAKE_CURRENT_SOURCE_DIR}/cmake/gen_menu_text.cmake
+        COMMENT "Generating ${header} from lang/${tsv}")
+    set(MENU_TEXT_CPP ${MENU_TEXT_CPP} ${MENU_TEXT_DIR}/${header}.CPP PARENT_SCOPE)
+endfunction()
+menu_text_table(menu.tsv MENU_LABELS MenuLocalizedLabel MENU_LABEL_COUNT MenuLabelRow LocalizedMenuLabels)
+menu_text_table(help.tsv MENU_HELP MenuHelpText MENU_HELP_COUNT MenuHelpRow LocalizedMenuHelp)
+
 add_executable(lba2menu
     src/main.cpp
     src/host.cpp
@@ -110,12 +130,14 @@ add_executable(lba2menu
     src/twinsun.cpp
     src/game_scene.cpp
     src/lang.cpp
+    ${MENU_TEXT_CPP}
     ${EMBEDDED_FONTS_CPP}
     src/selftest.cpp
     ${LBA2CC_GAME_SOURCES}
     $<TARGET_OBJECTS:lba2_platform_entry>
 )
 target_include_directories(lba2menu PRIVATE
+    ${MENU_TEXT_DIR}  # before lba2cc's SOURCES, which has a MENU_LABELS.H of its own
     src
     third_party
     ${LBA2CC_DIR}/LIB386/H

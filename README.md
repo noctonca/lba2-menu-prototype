@@ -375,13 +375,17 @@ memory like the other settings.
 The whole menu is in the language the Text row picks: English, Français,
 Deutsch, Español, Italiano, Português. The voice (help, questions, messages) is
 in `lang/help.tsv`; labels, values, titles, answers, column heads and legend
-words in `lang/menu.tsv`, a column per language, looked up by their English.
-"Label: Value" rows are looked up a side at a time; `legend|Back` keeps the
-legend's Back apart from the walking-backwards action. Key names, numbers and
-More options' tuning rows stay as they are. The translations are stand-ins,
-made to measure lengths, not reviewed by native speakers. After editing either
-file run `tools/lang.py`, which writes `src/lang_help.inc` and
-`src/lang_menu.inc` in the game font's code page (CP850). The self test runs
+words in `lang/menu.tsv`. Each row is an id, then a column per language, in
+UTF-8; the build turns each file into an enum of ids and a table
+(`cmake/gen_menu_text.cmake`, run by CMake, so no Python is needed), named and
+shaped as lba2cc's `MENU_LABELS.H`, and refuses a short row, an id twice, an
+empty text or a language whose printf markers differ from the English. The
+tables are drawn in the game font's code page (CP850), converted with lba2cc's
+own `CopyUtf8ToCp850`. The menu still looks a text up by its English:
+"Label: Value" rows a side at a time, and `legend|Back` keeps the legend's
+Back apart from the walking-backwards action. Key names, numbers and More
+options' tuning rows stay as they are. The translations are stand-ins, made to
+measure lengths, not reviewed by native speakers. The self test runs
 every walk in every language, checks every voice text in both fonts against
 its window, and reports any drawn text that `lang/menu.tsv` lacks and any
 spoken text that `lang/help.tsv` lacks. Console help and messages built from
