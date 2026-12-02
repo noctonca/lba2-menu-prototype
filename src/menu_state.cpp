@@ -227,7 +227,7 @@ void Menu_Help(MenuHelp *h) {
     h->y1 = g_menuHelpBox.y1;
     h->needed = g_menuVoiceNeeded;
     S32 page, pages;
-    Voice_LastPage(&page, &pages);
+    MenuVoice_LastPage(&page, &pages);
     if (!g_menuHelpBox.shown)
         page = pages = 0;  // no help this frame: the count is the last one drawn, elsewhere
     h->page = page;
@@ -414,7 +414,7 @@ void Menu_WriteState(FILE *f) {
             shown, total);
     Menu_JsonString(f, g_menuHelpBox.shown ? g_menuHelpBox.kind : "none");
     S32 page, pages;
-    Voice_LastPage(&page, &pages);
+    MenuVoice_LastPage(&page, &pages);
     // Help longer than its window pages on; it is cut off only past what the voice wraps.
     fprintf(f, ",\"lines\":%d,\"lines_needed\":%d,\"max_lines\":%d,\"width\":%d,\"page\":%d,\"pages\":%d,\"cut_off\":%s",
             g_menuVoiceLines, g_menuVoiceNeeded, g_menuVoiceMax, g_menuVoiceWidth, (int)page, (int)pages,

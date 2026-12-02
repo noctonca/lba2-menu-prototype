@@ -511,7 +511,7 @@ bool Ui_KeyChip(S32 x, S32 y, S32 w, const char *name, S32 scale, ChipFill fill,
     return tw <= inner;
 }
 
-void Voice_Say(Voice &v, const char *text, bool typed) {
+void MenuVoice_Say(MenuVoice &v, const char *text, bool typed) {
     if (strcmp(v.text, text) == 0 && v.typed == typed)
         return;
     strncpy(v.text, text, sizeof v.text - 1);
@@ -575,7 +575,7 @@ static S32 Wrap(const char *text, S32 width, const char **starts, S32 *lens, S32
     return lines;
 }
 
-S32 Voice_Lines(const char *text, S32 width) {
+S32 MenuVoice_Lines(const char *text, S32 width) {
     const char *starts[VOICE_MAX_LINES];
     S32 lens[VOICE_MAX_LINES];
     return Wrap(text, width, starts, lens, VOICE_MAX_LINES);
@@ -606,7 +606,7 @@ static S32 Layout(const char *text, S32 width, S32 maxLines, const char **starts
     return pages;
 }
 
-S32 Voice_Pages(const char *text, S32 width, S32 maxLines) {
+S32 MenuVoice_Pages(const char *text, S32 width, S32 maxLines) {
     const char *starts[VOICE_MAX_LINES];
     S32 lens[VOICE_MAX_LINES], first[VOICE_MAX_LINES + 1], all;
     bool newPage[VOICE_MAX_LINES];
@@ -615,7 +615,7 @@ S32 Voice_Pages(const char *text, S32 width, S32 maxLines) {
 
 static S32 s_lastPage, s_lastPages;
 
-void Voice_LastPage(S32 *page, S32 *pages) {
+void MenuVoice_LastPage(S32 *page, S32 *pages) {
     *page = s_lastPage;
     *pages = s_lastPages;
 }
@@ -623,7 +623,7 @@ void Voice_LastPage(S32 *page, S32 *pages) {
 // Letters are typed one per 20 ms; a letter takes 13 steps of the colour ramp to settle.
 enum { MS_PER_LETTER = 20, RAMP_STEPS = 13 };
 
-bool Voice_Turn(Voice &v) {
+bool MenuVoice_Turn(MenuVoice &v) {
     if (s_lastPages < 2)
         return false;
     v.page = (s_lastPage + 1) % s_lastPages;
@@ -631,7 +631,7 @@ bool Voice_Turn(Voice &v) {
     return true;
 }
 
-S32 Voice_Draw(const Voice &v, S32 x0, S32 y0, S32 width, S32 maxLines, S32 *needed) {
+S32 MenuVoice_Draw(const MenuVoice &v, S32 x0, S32 y0, S32 width, S32 maxLines, S32 *needed) {
     const char *starts[VOICE_MAX_LINES];
     S32 lens[VOICE_MAX_LINES], firsts[VOICE_MAX_LINES + 1];
     bool newPage[VOICE_MAX_LINES];

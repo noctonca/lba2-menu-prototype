@@ -144,7 +144,7 @@ static void Check(std::vector<std::string> *found) {
         found->push_back(Fmt("help cut off (%d lines or more, %d px): %s", v.needed, v.width, Repr(v.text).c_str()));
     // A window holds max lines, and an @P in the text starts the next one.
     if (v.max && v.needed && v.width) {
-        const S32 want = Voice_Pages(v.text, v.width, v.max);
+        const S32 want = MenuVoice_Pages(v.text, v.width, v.max);
         if (v.pages != want)
             found->push_back(Fmt("help pages: %d lines in %d make %d windows, not %d: %s", v.needed, v.max, v.pages,
                                  (int)want, Repr(v.text).c_str()));
@@ -2351,7 +2351,7 @@ struct Walker {
                             t += *p;
                         }
                     }
-                    S32 band = Voice_Lines(t.c_str(), 620), dlg = Voice_Lines(t.c_str(), 591);
+                    S32 band = MenuVoice_Lines(t.c_str(), 620), dlg = MenuVoice_Lines(t.c_str(), 591);
                     Expect(!(band > 2 || dlg > 3), Fmt("language %d, font %d: %s needs %d band lines, %d dialogue lines", lang, font,
                                             Repr(t.c_str()).c_str(), (int)band, (int)dlg));
                 }
