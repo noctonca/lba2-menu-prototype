@@ -146,14 +146,14 @@ bool Menu_VoiceFits(const char *text, const Row *r);
 extern int g_menuSwOverlay;
 extern int g_menuSwWhole;
 extern int g_menuSwPropscale;
-extern int sw_zsub;
-extern int sw_videologo;
-extern int sw_opening; // Resume game's opening: the logo first, then the picture
+extern int g_menuSwZsub;
+extern int g_menuSwVideologo;
+extern int g_menuSwOpening; // Resume game's opening: the logo first, then the picture
 void Menu_ReplayOpening();
-extern int sw_logosub;
-extern int sw_logocc;
+extern int g_menuSwLogosub;
+extern int g_menuSwLogocc;
 extern int g_menuSwLegendfit;
 extern int g_menuSwGreencurrent;
 extern int g_menuSwLonghelp;
-extern int sw_whatsnew; // whats_new.cpp owns it
-int Menu_LastPointer(); // the pointer used last, or the one a test fixed
+extern int g_menuSwWhatsnew; // whats_new.cpp owns it
+int Menu_LastPointer();      // the pointer used last, or the one a test fixed

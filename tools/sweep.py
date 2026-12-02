@@ -36,7 +36,7 @@ from concurrent.futures import ThreadPoolExecutor
 PAGES = ["Options", "Preset", "Language and interface", "Display and graphics", "Sound",
          "Controls and camera", "Advanced and reset"]
 
-# The game menu and its save lists (selftest.cpp kGamePages); the lists scroll, so every row.
+# The game menu and its save lists (selftest.cpp kMenuGamePages); the lists scroll, so every row.
 GAME_PAGES = ["Game menu", "Load game", "Save game"]
 GAME_PAGE_ROWS = 24
 

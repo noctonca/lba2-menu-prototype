@@ -522,7 +522,7 @@ static void Check(std::vector<std::string> *found) {
 // draw: false for frames nothing looks at (a long wait); the next frame draws.
 static void Frame(bool draw = true) {
     Host_BeginFrame();
-    Trace_SetFrame(Host_Frame());
+    Menu_TraceSetFrame(Host_Frame());
     Menu_Update();
     if (draw) {
         // No screen here, so no background is drawn: clear the canvas, or what earlier

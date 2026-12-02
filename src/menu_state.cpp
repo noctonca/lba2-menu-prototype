@@ -17,7 +17,7 @@ int g_menuSwOverlay = 0;
 // Help typed on every cursor move (decided 2026-11-03); 1 shows it whole at once, for the self test.
 int g_menuSwWhole = 0;
 int g_menuSwPropscale = 5;  // proportional scale (prop_scale.h), mode 5 decided 2026-11-16
-int sw_zsub = 0;       // Zilla Slab letters at quarter pixels
+int g_menuSwZsub = 0;       // Zilla Slab letters at quarter pixels
 // The intro's logo in the product name's place (a trial, 2026-11-17; video_logo.h): 0 the
 // wordmark; 1 the logo, its ripple every 30 seconds at half the video's height; 2 that
 // ripple at the video's height; 3 at the video's height with the blue ring.
@@ -26,13 +26,13 @@ int sw_zsub = 0;       // Zilla Slab letters at quarter pixels
 // height with the blue ring. 1, the gentle ripple after it, was chosen in play: the full
 // one with the ring as the logo fades in, then the gentle one every 30 seconds (the
 // maintainer, 2026-11-17, after trying 3 as the start).
-int sw_videologo = 1;
+int g_menuSwVideologo = 1;
 // Resume game's opening (the maintainer, 2026-11-18): on the first game menu with a save the
 // logo builds in where the picture goes, rests 1.5 s and cross-fades into the save's picture,
 // once a run. 0: the picture at once, as before.
-int sw_opening = 1;
-int sw_logosub = 0;    // 1 = CLASSIC COMMUNITY kept under the logo in the picture's place
-int sw_logocc = 1;     // the cc under the logo's 2; 0 = the logo as the intro has it
+int g_menuSwOpening = 1;
+int g_menuSwLogosub = 0;    // 1 = CLASSIC COMMUNITY kept under the logo in the picture's place
+int g_menuSwLogocc = 1;     // the cc under the logo's 2; 0 = the logo as the intro has it
 int g_menuSwLegendfit = 1;  // the help window's legend at the size that fits (EPmager, 2026-11-16)
 // The chosen preset: "(current)" after its name always; 1 also gives it the green
 // current-value plasma, as before (EPmager, 2026-11-11: green and the blue cursor read alike,
@@ -64,22 +64,22 @@ static const SwitchDef kSwitches[] = {
     {"longhelp", &g_menuSwLonghelp, 0, 1, 1},  // a second window of help, turned with Space or Y
     {"pointer", &sw_pointer, 0, 2, 0},   // for tests: as if the mouse (1) or a finger (2) was used last
     {"propscale", &g_menuSwPropscale, 0, 6, 5},  // the menu at a proportional scale (5, decided 2026-11-16), F5
-    {"zsub", &sw_zsub, 0, 1, 0},  // Zilla Slab letters at quarter pixels, F6
-    {"videologo", &sw_videologo, 0, 3, 1},  // the intro's logo for the wordmark, F9
-    {"logosub", &sw_logosub, 0, 1, 0},
-    {"opening", &sw_opening, 0, 1, 1},  // Resume game's opening, Shift+F10 (on again: from the build-in)
-    {"logocc", &sw_logocc, 0, 1, 1},  // Shift+F9
+    {"zsub", &g_menuSwZsub, 0, 1, 0},  // Zilla Slab letters at quarter pixels, F6
+    {"videologo", &g_menuSwVideologo, 0, 3, 1},  // the intro's logo for the wordmark, F9
+    {"logosub", &g_menuSwLogosub, 0, 1, 0},
+    {"opening", &g_menuSwOpening, 0, 1, 1},  // Resume game's opening, Shift+F10 (on again: from the build-in)
+    {"logocc", &g_menuSwLogocc, 0, 1, 1},  // Shift+F9
     {"legendfit", &g_menuSwLegendfit, 0, 1, 1},  // the help window's legend fitted to its width, F8
     // What a new build tells a player, a trial (OPTIONS_WHATSNEW.H): 1 the first run after an update
     // from a pretend 0.13.2, 2 a later run of it, 3 a fresh install. Shift+F1.
-    {"whatsnew", &sw_whatsnew, 0, 3, 0},
+    {"whatsnew", &g_menuSwWhatsnew, 0, 3, 0},
 };
 
 bool Menu_SetSwitch(const char *name, int v) {
     if (!strcmp(name, "videologo")) {
         // Switched on: the build-in from its start. From one ripple to another: that ripple
         // now, since the build-in is the same for all three and would only hide the change.
-        if (sw_videologo >= 1 && v >= 1 && v <= 3 && v != sw_videologo)
+        if (g_menuSwVideologo >= 1 && v >= 1 && v <= 3 && v != g_menuSwVideologo)
             VideoLogo_RippleNow();
         else
             VideoLogo_Restart();
@@ -99,7 +99,7 @@ bool Menu_SetSwitch(const char *name, int v) {
         if (v < s.min || v > s.max)
             v = s.min + ((v - s.min) % (s.max - s.min + 1) + (s.max - s.min + 1)) % (s.max - s.min + 1);
         *s.value = v;
-        if (s.value == &sw_whatsnew)
+        if (s.value == &g_menuSwWhatsnew)
             WhatsNew_Reset();  // as the player starts the build: nothing seen yet
         g_menuVoice.text[0] = 0;  // say it again under the new rules
         Menu_ToastF("%s = %d", name, v);
@@ -455,7 +455,7 @@ void Menu_WriteState(FILE *f) {
         fprintf(f, ",\"%s\":", h->stateName);
         h->writeState(f);
     }
-    if (sw_whatsnew) {
+    if (g_menuSwWhatsnew) {
         fprintf(f, ",\"whats_new\":");
         WhatsNew_WriteState(f);
     }

@@ -18,13 +18,13 @@
 #include <string.h>
 
 void Look_BeginFrame() {
-    ScreenFont_SetSubpixel(sw_zsub != 0);
+    ScreenFont_SetSubpixel(g_menuSwZsub != 0);
     PropScale_BeginFrame();
     ScreenFont_Set(MenuSettings_Value(S_FONT));
     ScreenFont_BeginFrame();
     VideoLogo_BeginFrame();
-    VideoLogo_SetIdle(sw_videologo);
-    VideoLogo_SetCc(sw_logocc != 0);
+    VideoLogo_SetIdle(g_menuSwVideologo);
+    VideoLogo_SetCc(g_menuSwLogocc != 0);
 }
 
 void Look_GameBehind(float keep) {
@@ -88,7 +88,7 @@ static void DrawMarkSub(S32 xSub, S32 subTop, const MarkSize &m) {
     }
 }
 
-static bool LogoOn() { return sw_videologo && ScreenFont_On() && VideoLogo_Ready(); }
+static bool LogoOn() { return g_menuSwVideologo && ScreenFont_On() && VideoLogo_Ready(); }
 
 // The intro's logo for the name (switch videologo), centred on cx between top and bottom
 // (both included), as wide as its height makes it. In the picture's place with logosub,
@@ -96,7 +96,7 @@ static bool LogoOn() { return sw_videologo && ScreenFont_On() && VideoLogo_Ready
 // still: the logo at rest, no build-in and no ripple, as the game menu in play has it.
 static void DrawLogoTitle(S32 cx, S32 top, S32 bottom, const MarkSize &m, bool still) {
     S32 logoBottom = bottom, l = cx, r = cx;
-    if (sw_logosub && !still) {
+    if (g_menuSwLogosub && !still) {
         // The line's cell reaches half a capital under its baseline, and its shadow further:
         // all of it stays above `bottom`, or the row drawn under it would take it off the screen.
         const S32 subTop = bottom + 1 - m.subShadow - (m.subCap + m.subCap / 2), wSub = MarkSubWidth(m);
@@ -190,8 +190,8 @@ void Look_PictureBetween(const U8 *pic, S32 x, S32 above, S32 firstRow, bool bef
         // cross-fades into the picture, once a run (switch opening; the maintainer, 2026-11-18:
         // the cursor starts on Resume game, so a player resuming never saw the build-in).
         // The cursor off Resume game ends it, and coming back shows the picture.
-        const S32 since = beforeGame && onResume && sw_opening && LogoOn() ? VideoLogo_SinceBuiltMs() : -1;
-        if (since >= OPEN_REST_MS + OPEN_FADE_MS || !(beforeGame && onResume && sw_opening && LogoOn())) {
+        const S32 since = beforeGame && onResume && g_menuSwOpening && LogoOn() ? VideoLogo_SinceBuiltMs() : -1;
+        if (since >= OPEN_REST_MS + OPEN_FADE_MS || !(beforeGame && onResume && g_menuSwOpening && LogoOn())) {
             g_openingDue = false;
         } else {
             const S32 lx = x - 1 + (SAVE_PICTURE_W + 2) / 2, fx1 = x + SAVE_PICTURE_W, fy1 = y + SAVE_PICTURE_H;

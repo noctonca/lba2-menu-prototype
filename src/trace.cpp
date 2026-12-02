@@ -9,14 +9,14 @@ static FILE *s_file;
 static unsigned s_frame;
 static bool s_quiet;
 
-void Trace_Quiet(bool on) { s_quiet = on; }
+void Menu_TraceQuiet(bool on) { s_quiet = on; }
 
-void Trace_Open(const char *path) {
+void Menu_TraceOpen(const char *path) {
     if (path)
         s_file = fopen(path, "w");
 }
 
-void Trace_SetFrame(unsigned frame) { s_frame = frame; }
+void Menu_TraceSetFrame(unsigned frame) { s_frame = frame; }
 
 void Menu_Trace(const char *fmt, ...) {
     if (s_quiet && !s_file)

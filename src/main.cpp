@@ -381,8 +381,8 @@ int Lba2Main(int argc, char *argv[]) {
         if (!fixedDt)
             fixedDt = 16;
     }
-    Trace_Open(trace);
-    Trace_Quiet(selftest);
+    Menu_TraceOpen(trace);
+    Menu_TraceQuiet(selftest);
 
     HostConfig cfg;
     cfg.dataDir = data.c_str();
@@ -457,7 +457,7 @@ int Lba2Main(int argc, char *argv[]) {
     while (!run.quit) {
         if (!Host_BeginFrame())
             break;
-        Trace_SetFrame(Host_Frame());
+        Menu_TraceSetFrame(Host_Frame());
 
         // Commands: the script in order (honouring waits), then whatever arrived on stdin.
         if (run.waitFrames > 0) {

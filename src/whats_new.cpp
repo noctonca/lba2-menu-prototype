@@ -10,7 +10,7 @@
 #include <stdio.h>
 #include <string.h>
 
-int sw_whatsnew = 0;
+int g_menuSwWhatsnew = 0;
 
 // A build as three numbers, "0.13.3-dev" as 0.13.3.
 static int Build(const char *s) {
@@ -40,8 +40,8 @@ enum { THING_COUNT = sizeof kThings / sizeof kThings[0] };
 
 // The build the player ran before this one: what is new is counted from it, on every run of
 // this build until each thing is seen. A fresh install (3) remembers none.
-static const char *LastRun() { return sw_whatsnew == 1 || sw_whatsnew == 2 ? "0.13.2" : NULL; }
-static bool FirstRun() { return sw_whatsnew == 1; }
+static const char *LastRun() { return g_menuSwWhatsnew == 1 || g_menuSwWhatsnew == 2 ? "0.13.2" : NULL; }
+static bool FirstRun() { return g_menuSwWhatsnew == 1; }
 
 static bool IsNew(int t) {
     const char *last = LastRun();
@@ -80,7 +80,7 @@ int WhatsNew_Count() {
         n += IsNew(t);
     return n;
 }
-bool WhatsNew_Any() { return sw_whatsnew && WhatsNew_Count() > 0; }
+bool WhatsNew_Any() { return g_menuSwWhatsnew && WhatsNew_Count() > 0; }
 
 static bool Unseen(int t);
 static bool AnyUnseen() {
@@ -100,9 +100,9 @@ bool WhatsNew_Offered() { return WhatsNew_Any() && g_offered; }
 bool WhatsNew_LineShown() { return WhatsNew_Offered() && FirstRun() && !g_opened; }
 
 void WhatsNew_NextRun() {
-    if (sw_whatsnew != 1)
+    if (g_menuSwWhatsnew != 1)
         return;
-    sw_whatsnew = 2;  // what was seen stays seen, as lba2.cfg would keep it
+    g_menuSwWhatsnew = 2;  // what was seen stays seen, as lba2.cfg would keep it
     if (g_on >= 0)
         g_seen[g_on] = true;  // the cursor was on it when the run ended
     g_on = -1;
