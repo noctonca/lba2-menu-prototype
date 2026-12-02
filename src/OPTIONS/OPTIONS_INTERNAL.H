@@ -23,13 +23,26 @@
 
 // ───────────────────────────── menu_pages.cpp: the rows ─────────────────────────────
 
-// What a row's `arg` names, for the kinds that have a table of things to do.
-enum { A_KEYS, A_RESET, A_EXP, A_CONSOLE, A_TRY, A_COUNT };  // R_ACTION: opens Keys and buttons, asks to reset,
-    // opens More options, opens the console, opens More options on What's new's To try row (kActionDo)
-enum { M_RESUME, M_NEW, M_LOAD, M_SAVE, M_OPTIONS, M_QUIT, M_COUNT };  // R_GAME (kGameDo)
-enum { PAGE_ROWS_MAX = TUNING_MAX };  // More options is the longest page
+// What a row's `arg` names, for the kinds that have a table of things to do. R_ACTION
+// (kActionDo): opens Keys and buttons, asks to reset, opens More options, opens the console,
+// opens More options on What's new's To try row.
+enum { A_KEYS,
+       A_RESET,
+       A_EXP,
+       A_CONSOLE,
+       A_TRY,
+       A_COUNT };
+// R_GAME (kGameDo).
+enum { M_RESUME,
+       M_NEW,
+       M_LOAD,
+       M_SAVE,
+       M_OPTIONS,
+       M_QUIT,
+       M_COUNT };
+enum { PAGE_ROWS_MAX = TUNING_MAX }; // More options is the longest page
 
-extern Page g_pages[P_COUNT];  // bindings.cpp and OPTIONS_MORE.CPP fill theirs in as the menu starts
+extern Page g_pages[P_COUNT]; // bindings.cpp and OPTIONS_MORE.CPP fill theirs in as the menu starts
 extern const Page kGamePages[3];
 // "Preset: Modern, changed", in that language (0 English, as `state` has it).
 const char *FormatPresetRow(char *buf, size_t n, int preset, bool changed, int lang);
@@ -51,15 +64,15 @@ int TopPage();
 const PageHooks *TopHooks();
 const Row *CursorRow();
 void Push(int page);
-int OpeningRow(int page);  // the row Push puts the cursor on
+int OpeningRow(int page); // the row Push puts the cursor on
 void CursorTo(int page, int row);
 void PutCursorOn(RowType type, int arg);
 void Activate(const Row &r);
 void OpenGameMenu();
-bool BackShown();  // the corner Back is offered: a pointer is in use and Esc goes somewhere
+bool BackShown(); // the corner Back is offered: a pointer is in use and Esc goes somewhere
 // The legend: only the keys the row under the cursor takes, as its kind and its page say.
 void LegendFor(const Row *r, const char **keys, MenuText *words, int *n);
-bool MenuClosed();  // the game, or the screen after Quit, is up in the menu's place
+bool MenuClosed(); // the game, or the screen after Quit, is up in the menu's place
 
 // A row as its kind and its page have it.
 const RowKind &KindOf(const Row &r);
@@ -72,41 +85,43 @@ int Position(int page, int row);
 
 // The question that is up, and its cursor (OPTIONS_PARTS.H Question).
 extern const Question *g_asking;
-extern int g_answer;  // 0 No, the safe answer, where it starts; 1 Yes
+extern int g_answer; // 0 No, the safe answer, where it starts; 1 Yes
 
 bool Wide();
 // The first shown row drawn. The loop starts it again on a new page; the view moves it to
 // keep the cursor in sight and for the wheel and the scroll bar (OPTIONS_DRAW.CPP writes it).
 extern int g_scroll;
-extern int g_wheelView;  // notches turned this frame, for a page that scrolls (Menu_WheelView)
-extern int g_scrollTo;   // the first line the scroll bar asked for this frame; -1 none
+extern int g_wheelView; // notches turned this frame, for a page that scrolls (Menu_WheelView)
+extern int g_scrollTo;  // the first line the scroll bar asked for this frame; -1 none
 
 // The pointer's targets, as the view lays them out each frame (Menu_Point).
 typedef MenuPoint PointTarget;
 enum { POINT_MAX = 96 };
 extern PointTarget g_points[POINT_MAX];
-extern int g_pointCount;  // the view starts it again each frame (OPTIONS_DRAW.CPP writes it)
-extern ScrollBarInfo g_bar;  // the last draw's scroll bar (OPTIONS_DRAW.CPP writes it)
+extern int g_pointCount;    // the view starts it again each frame (OPTIONS_DRAW.CPP writes it)
+extern ScrollBarInfo g_bar; // the last draw's scroll bar (OPTIONS_DRAW.CPP writes it)
 
-enum { CON_CLOSED, CON_FULL, CON_READONLY };
+enum { CON_CLOSED,
+       CON_FULL,
+       CON_READONLY };
 extern int g_console;
 extern Voice g_voice;
 void UpdateVoice();
 extern char g_toast[128];
 extern U32 g_toastUntil;
 void Toast(const char *fmt, const char *a, int v);
-extern bool g_quit;  // Esc on the Quit screen: the prototype ends (a fullscreen window has no close box)
+extern bool g_quit; // Esc on the Quit screen: the prototype ends (a fullscreen window has no close box)
 
 // ───────────────────────────── OPTIONS_DRAW.CPP: the view ─────────────────────────────
 
 // What was drawn last frame, for `state` and the tests.
-enum { DRAWN_MAX = 40 };  // the most rows a frame draws: a full wide screen is under 30
+enum { DRAWN_MAX = 40 }; // the most rows a frame draws: a full wide screen is under 30
 extern DrawnRow g_drawn[DRAWN_MAX];
 extern int g_drawnCount;
 struct HelpBox {
     bool shown;
     int x0, y0, x1, y1;
-    const char *kind;  // band, help-line, dialogue
+    const char *kind; // band, help-line, dialogue
 };
 extern HelpBox g_helpBox;
 // The box the legend's chips and words took, and the 8x8 font's scale.
@@ -123,7 +138,7 @@ extern BackBox g_backBox;
 extern char g_legend[128];
 extern char g_pageMark[8];
 extern int g_voiceLines, g_voiceNeeded, g_voiceMax, g_voiceWidth;
-extern S32 g_consoleBottom;  // the line under the console, for `state`
+extern S32 g_consoleBottom; // the line under the console, for `state`
 // The loop's one question about room: does this line fit the voice it would be said in?
 // (It says a row's short help where the help would not.)
 bool VoiceFits(const char *text, const Row *r);
@@ -135,12 +150,12 @@ extern int sw_whole;
 extern int sw_propscale;
 extern int sw_zsub;
 extern int sw_videologo;
-extern int sw_opening;  // Resume game's opening: the logo first, then the picture
+extern int sw_opening; // Resume game's opening: the logo first, then the picture
 void Menu_ReplayOpening();
 extern int sw_logosub;
 extern int sw_logocc;
 extern int sw_legendfit;
 extern int sw_greencurrent;
 extern int sw_longhelp;
-extern int sw_whatsnew;  // whats_new.cpp owns it
-int LastPointer();  // the pointer used last, or the one a test fixed
+extern int sw_whatsnew; // whats_new.cpp owns it
+int LastPointer();      // the pointer used last, or the one a test fixed

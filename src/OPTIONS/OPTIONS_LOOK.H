@@ -10,7 +10,7 @@
 
 #include <SYSTEM/ADELINE_TYPES.H>
 
-struct GameSpot;  // where a game is, OPTIONS_GAME.H
+struct GameSpot; // where a game is, OPTIONS_GAME.H
 
 // Once a frame, after the Text language is set and before anything is laid out: widths
 // follow the face.

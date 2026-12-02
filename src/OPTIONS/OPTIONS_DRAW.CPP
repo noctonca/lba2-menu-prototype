@@ -45,13 +45,14 @@ static void LegendGrow(S32 x0, S32 y0, S32 x1, S32 y1, S32 scale) {
 int g_voiceLines, g_voiceNeeded, g_voiceMax, g_voiceWidth;
 
 DrawnRow &Menu_Record(const char *pane, const char *label, const char *value, RowFill fill, int x0, int y0, int x1,
-                        int y1) {
+                      int y1) {
     assert(g_drawnCount < DRAWN_MAX && "a frame records more rows than DRAWN_MAX: the tests would miss the rest");
     DrawnRow &d = g_drawn[g_drawnCount < DRAWN_MAX - 1 ? g_drawnCount++ : DRAWN_MAX - 1];
     snprintf(d.label, sizeof d.label, "%s", label);
     snprintf(d.value, sizeof d.value, "%s", value ? value : "");
     d.pane = pane;
-    d.fill = fill == FILL_CURSOR ? "cursor" : fill == FILL_CURRENT ? "current" : "shade";
+    d.fill = fill == FILL_CURSOR ? "cursor" : fill == FILL_CURRENT ? "current"
+                                                                   : "shade";
     d.x0 = x0;
     d.y0 = y0;
     d.x1 = x1;
@@ -69,7 +70,7 @@ void Menu_RowLabelCentred(S32 x0, S32 x1, S32 yc, const char *s, U8 colour, bool
     if (!asIs)
         s = Ui_Tr(s);
     if (Ui_TextWidthAsIs(s) > x1 - x0 - 16)
-        Ui_TextInRoom(x0 + 8, x1 - 8, yc - ROW_TEXT_RISE, s, colour, cursor);  // 1997: x0 + 8, swinging
+        Ui_TextInRoom(x0 + 8, x1 - 8, yc - ROW_TEXT_RISE, s, colour, cursor); // 1997: x0 + 8, swinging
     else
         Ui_TextAsIs((x0 + x1) / 2 - Ui_TextWidthAsIs(s) / 2, yc - ROW_TEXT_RISE, s, colour);
     clip.Restore();
@@ -79,10 +80,11 @@ void Menu_RowLabelCentred(S32 x0, S32 x1, S32 yc, const char *s, U8 colour, bool
 // alarm, in the menu palette's gold (247,199,111). Chosen in play over pale cyan, which went
 // into the cursor's plasma, and soft green, too near Enter's (the maintainer, 2026-11-18); not
 // red or orange (alarm, and Esc's), not the teal that says a value was changed.
-enum { NEW_DOT_R = 4, NEW_DOT_GAP = 10 };  // the dot's radius; from the name's last letter
+enum { NEW_DOT_R = 4,
+       NEW_DOT_GAP = 10 }; // the dot's radius; from the name's last letter
 void Menu_NewDot(S32 cx, S32 yc, S32 r) {
     const U8 ink = 108;
-    for (int pass = 0; pass < 2; pass++)  // its shadow, then the dot: it reads on the cursor's plasma too
+    for (int pass = 0; pass < 2; pass++) // its shadow, then the dot: it reads on the cursor's plasma too
         for (S32 dy = -r; dy <= r; dy++) {
             S32 w = 0;
             while ((w + 1) * (w + 1) + dy * dy <= r * r + r)
@@ -99,12 +101,12 @@ static S32 NewDotAfter(S32 textEnd, S32 yc) {
 }
 
 // A group's head (What's new): its name where a row's label goes, on no shade, never lit.
-enum { HEAD_INK = 191 };  // the wordmark's pale blue, (187,223,227)
+enum { HEAD_INK = 191 }; // the wordmark's pale blue, (187,223,227)
 static void DrawHeading(const char *pane, const Row &r, S32 x0, S32 y0, S32 x1, S32 y1, bool centred) {
     const char *name = MenuText_In(r.label, Ui_Lang());
     const S32 yc = (y0 + y1) / 2, w = Ui_TextWidthAsIs(name);
     const S32 x = centred ? (x0 + x1) / 2 - w / 2 : x0 + ROW_TEXT_INSET;
-    Ui_TextAsIs(x + 2, yc - ROW_TEXT_RISE + 4, name, INK_BLACK);  // the dialogue shadow, as Ui_TextShadow
+    Ui_TextAsIs(x + 2, yc - ROW_TEXT_RISE + 4, name, INK_BLACK); // the dialogue shadow, as Ui_TextShadow
     Ui_TextAsIs(x, yc - ROW_TEXT_RISE, name, HEAD_INK);
     DrawnRow &d = Menu_Record(pane, MenuText_En(r.label), "", FILL_SHADE, x0, y0, x1, y1);
     d.fill = "heading";
@@ -151,7 +153,7 @@ static void DrawColumnRow(const Row &r, int row, S32 x0, S32 y0, S32 x1, S32 y1,
     bool active = RowActive(r);
 
     if (sw_greencurrent && s.current && !cursor)
-        fill = FILL_CURRENT;  // the chosen preset wears the current-value plasma
+        fill = FILL_CURRENT; // the chosen preset wears the current-value plasma
 
     // Steps are a bar here too: the one column has no room for them beside the label.
     const bool bar = s.value == SHOW_BAR || s.value == SHOW_STEPS;
@@ -161,7 +163,7 @@ static void DrawColumnRow(const Row &r, int row, S32 x0, S32 y0, S32 x1, S32 y1,
         Ui_RowBackground(x0, y0, x1, y1, fill);
 
     char shown[160];
-    for (int pass = 0; pass < 2; pass++) {  // as recorded (English), then as drawn
+    for (int pass = 0; pass < 2; pass++) { // as recorded (English), then as drawn
         const RowShow &w = pass ? s : en;
         const char *label = w.label ? w.label : RowLabel(r, pass ? Ui_Lang() : 0);
         char *out = pass ? shown : text;
@@ -178,10 +180,10 @@ static void DrawColumnRow(const Row &r, int row, S32 x0, S32 y0, S32 x1, S32 y1,
     d.dim = !active;
     d.setting = s.setting;
     d.textLeft = (x0 + x1) / 2 - textW / 2;
-    d.textRight = (x0 + x1) / 2 + textW / 2 + 8;  // 8: the original's side padding
-    if (WhatsNew_RowNew(r)) {  // after the text; its right edge is the text's, for the fit checks
+    d.textRight = (x0 + x1) / 2 + textW / 2 + 8; // 8: the original's side padding
+    if (WhatsNew_RowNew(r)) {                    // after the text; its right edge is the text's, for the fit checks
         const S32 right = NewDotAfter((x0 + x1) / 2 + textW / 2, yc);
-        d.textRight = right + 8;  // the original's side padding, as above
+        d.textRight = right + 8; // the original's side padding, as above
         d.isNew = true;
     }
     Menu_Point(POINT_ROW, x0, y0, x1, y1, TopPage(), row);
@@ -222,16 +224,16 @@ static void DrawWideRow(const char *pane, const Row &r, int row, S32 x0, S32 y0,
         Menu_Point(POINT_SLIDER, x0, y0, x1, y1, r.arg, row);
 
     const S32 valueRight = x1 - VALUE_INSET;
-    S32 valueLeft = 0;  // where a value starts: the label's room ends 8 before its marks
+    S32 valueLeft = 0; // where a value starts: the label's room ends 8 before its marks
     if (s.value != SHOW_NONE) {
         S32 left = valueRight;
         if (s.value == SHOW_STEPS) {
             Ui_Steps(valueRight, yc, s.max, s.at, &left);
             valueLeft = left;
         } else if (s.value == SHOW_TEXT) {
-            left = valueRight + 1 - Ui_TextInkWidthAsIs(s.text);  // the ink ends on the value edge
+            left = valueRight + 1 - Ui_TextInkWidthAsIs(s.text); // the ink ends on the value edge
             if (d.textRight + 8 > left - MARK_ROOM)
-                d.textRight = x1 + (d.textRight + 8 - (left - MARK_ROOM));  // label runs into the value
+                d.textRight = x1 + (d.textRight + 8 - (left - MARK_ROOM)); // label runs into the value
             Ui_TextAsIs(left, yc - ROW_TEXT_RISE, s.text, ValueInk(s, active));
             valueLeft = left;
         }
@@ -239,7 +241,7 @@ static void DrawWideRow(const char *pane, const Row &r, int row, S32 x0, S32 y0,
         d.changed = s.changed;
         d.valueRight = valueRight;
         if (s.marks && fill == FILL_CURSOR && active) {
-            Ui_ChangeMarks(left - MARK_ROOM, valueRight + MARK_ROOM, yc);  // in the padding: the value never moves
+            Ui_ChangeMarks(left - MARK_ROOM, valueRight + MARK_ROOM, yc); // in the padding: the value never moves
             d.marks = true;
             // Each arrow and the padding around it (Triangle: 10 wide from its tip).
             Menu_Point(POINT_STEP, left - MARK_ROOM - 6, y0, left - 3, y1, -1, row);
@@ -341,7 +343,7 @@ static void LegendColumn(const char **keys, const MenuText *words, int i0, int i
     }
 }
 
-static const S32 LEGEND_COLUMN_GAP = 8;  // between two columns, at scale 1
+static const S32 LEGEND_COLUMN_GAP = 8; // between two columns, at scale 1
 
 // Stacked: each column the widest chip, the gap, the widest word.
 static S32 LegendWidth(const char **keys, const MenuText *words, int n, S32 scale) {
@@ -362,7 +364,8 @@ static void KeyText(const char *key, char *out, size_t n) {
         const char *and_ = strchr(k, CHIP_AND[0]);
         char one[32];
         snprintf(one, sizeof one, "%.*s", and_ ? (int)(and_ - k) : (int)strlen(k), k);
-        const char *shown = one[0] == '\x11' ? "<>" : one[0] == '\x18' ? "^v" : one;
+        const char *shown = one[0] == '\x11' ? "<>" : one[0] == '\x18' ? "^v"
+                                                                       : one;
         if (out[0])
             strncat(out, "/", n - strlen(out) - 1);
         strncat(out, shown, n - strlen(out) - 1);
@@ -377,9 +380,20 @@ static int LegendKeyOf(const char *key, const char *word) {
         const char *word;
         UiKey key;
     } kWordKeys[] = {
-        {"Back", KEY_ESC},  {"Cancel", KEY_ESC},  {"Modern", KEY_ESC},     {"Close", KEY_ESC},  {"Resume", KEY_ESC},
-        {"Open", KEY_ENTER}, {"Change", KEY_ENTER}, {"Answer", KEY_ENTER}, {"Choose", KEY_ENTER}, {"Restore", KEY_ENTER},
-        {"Clear", KEY_DEL},  {"Defaults", KEY_DEL}, {"Keyboard", KEY_TAB}, {"Gamepad", KEY_TAB},
+        {"Back", KEY_ESC},
+        {"Cancel", KEY_ESC},
+        {"Modern", KEY_ESC},
+        {"Close", KEY_ESC},
+        {"Resume", KEY_ESC},
+        {"Open", KEY_ENTER},
+        {"Change", KEY_ENTER},
+        {"Answer", KEY_ENTER},
+        {"Choose", KEY_ENTER},
+        {"Restore", KEY_ENTER},
+        {"Clear", KEY_DEL},
+        {"Defaults", KEY_DEL},
+        {"Keyboard", KEY_TAB},
+        {"Gamepad", KEY_TAB},
         {"More", KEY_MORE},
     };
     if ((key[0] == '\x11' || key[0] == '\x18') && !strchr(key, CHIP_AND[0]))
@@ -440,7 +454,7 @@ static void DrawLegendStacked(S32 x0, S32 y0, const char **keys, const char **ra
     S32 chipW = 0, wordW = 0, x = x0 - LEGEND_COLUMN_GAP * scale;
     S32 chipH = 12 * scale, pitch = chipH + 2;
     for (int i = 0; i < n; i++) {
-        if (i % per == 0) {  // a new column, after the last one's widest word
+        if (i % per == 0) { // a new column, after the last one's widest word
             x += (i ? chipW + 4 * scale + wordW : 0) + LEGEND_COLUMN_GAP * scale;
             LegendColumn(keys, words, i, i + per < n ? i + per : n, scale, &chipW, &wordW);
         }
@@ -495,9 +509,12 @@ void Menu_DrawAnswers(const char *pane, S32 x0, S32 x1, S32 top, bool centred) {
 }
 
 void Menu_QuestionLegend(const char **keys, MenuText *words, int *n) {
-    keys[*n] = "\x18\x19"; words[(*n)++] = LABEL(MENU_LABEL_CHOOSE);
-    keys[*n] = "Enter"; words[(*n)++] = LABEL(MENU_LABEL_ANSWER);
-    keys[*n] = "Esc"; words[(*n)++] = LABEL(MENU_LABEL_CANCEL);  // the safe answer, without moving to it
+    keys[*n] = "\x18\x19";
+    words[(*n)++] = LABEL(MENU_LABEL_CHOOSE);
+    keys[*n] = "Enter";
+    words[(*n)++] = LABEL(MENU_LABEL_ANSWER);
+    keys[*n] = "Esc";
+    words[(*n)++] = LABEL(MENU_LABEL_CANCEL); // the safe answer, without moving to it
 }
 
 // Paged help says where it is with ellipses in the text (Voice_Draw), not a "1/2" mark: the
@@ -619,7 +636,8 @@ void Menu_DrawDialogueIn(S32 x0, S32 y0, S32 x1, S32 y1, const char **keysGiven,
             scale = 1;
         if (scale == 1 && sw_legendfit && Look_LegendCanFit()) {
             float f = (float)room / DrawLegendRowFit(0, 0, keys, keysIn, words, nk, 1.0f, false);
-            f = f > 2.0f ? 2.0f : f < 1.0f ? 1.0f : f;
+            f = f > 2.0f ? 2.0f : f < 1.0f ? 1.0f
+                                           : f;
             const float w = DrawLegendRowFit(0, 0, keys, keysIn, words, nk, f, false);
             DrawLegendRowFit((float)(x1 - PANEL_PAD_X + 1) - w, (float)(y1 - 8 + 1) - 12 * f, keys, keysIn, words, nk,
                              f, true);
@@ -633,7 +651,10 @@ void Menu_DrawDialogueIn(S32 x0, S32 y0, S32 x1, S32 y1, const char **keysGiven,
     NotePageMark();
     g_helpBox.shown = true;
     g_helpBox.kind = "dialogue";
-    g_helpBox.x0 = x0; g_helpBox.y0 = y0; g_helpBox.x1 = x1; g_helpBox.y1 = y1;
+    g_helpBox.x0 = x0;
+    g_helpBox.y0 = y0;
+    g_helpBox.x1 = x1;
+    g_helpBox.y1 = y1;
 }
 
 // ── The corner Back (decided 2026-11-12) ──
@@ -661,11 +682,13 @@ static void DrawBack() {
     const S32 x0 = BackLeft();
     // The title's 38 in a row's 50, so the word sits on the title's line (wide, 6 into the
     // top margin: lined up with the title reads better than kept out of it).
-    const S32 y0 = (titled ? ty : Wide() ? Menu_WideFrame().y0 + WIDE_INSET_Y : ROWS_MARGIN) - 6;
+    const S32 y0 = (titled ? ty : Wide() ? Menu_WideFrame().y0 + WIDE_INSET_Y
+                                         : ROWS_MARGIN) -
+                   6;
     const S32 x1 = x0 + BackWidth(), y1 = y0 + ROW_H, yc = (y0 + y1) / 2;
     HostPointer in;
     Host_Pointer(&in);
-    const bool lit = !Menu_CursorLit();  // it has the cursor
+    const bool lit = !Menu_CursorLit(); // it has the cursor
     Ui_RowBackground(x0, y0, x1, y1, lit ? FILL_CURSOR : FILL_SHADE);
     Ui_Arrow(x0 + 18, yc, -1);
     Ui_TextAsIs(x0 + 44, yc - ROW_TEXT_RISE, BackWord(), INK_WHITE);
@@ -691,7 +714,6 @@ enum { PICTURE_H = SAVE_PICTURE_H + 2 + ROW_GAP - 1 };
 enum { MAIN_ROWS_WITH_SAVE = 5 };
 static bool MainBeforeGame() { return !g_asking && TopPage() == P_MAIN && !Game_InProgress(); }
 
-
 // The picture this page shows, NULL for none.
 static const U8 *PagePicture() {
     if (g_asking)
@@ -709,8 +731,8 @@ static const U8 *PagePicture() {
     return NULL;
 }
 
-enum { STRIP_H = 60 };  // the voice line at 12 in, 10 under it: six rows and a title fit 640x480
-enum { BAND_H = 86 };   // the wide band: two lines of help and the legend
+enum { STRIP_H = 60 }; // the voice line at 12 in, 10 under it: six rows and a title fit 640x480
+enum { BAND_H = 86 };  // the wide band: two lines of help and the legend
 static bool StripPage() {
     const int p = TopPage();
     return !g_asking && (p == P_MAIN || p == P_LOAD || p == P_SAVE);
@@ -748,7 +770,10 @@ static void DrawStripAt(S32 x0, S32 x1, S32 y1, const char **keysGiven, const Me
     NotePageMark();
     g_helpBox.shown = true;
     g_helpBox.kind = "strip";
-    g_helpBox.x0 = x0; g_helpBox.y0 = y0; g_helpBox.x1 = x1; g_helpBox.y1 = y1;
+    g_helpBox.x0 = x0;
+    g_helpBox.y0 = y0;
+    g_helpBox.x1 = x1;
+    g_helpBox.y1 = y1;
 }
 
 static void DrawStrip(const char **keysGiven, const MenuText *words, int nk) {
@@ -773,7 +798,7 @@ static void DrawColumn() {
         // menu's pages, which have none, take a strip one line tall, so its six rows fit at
         // 640x480 as 1997's did.
         const U8 *pic = PagePicture();
-        const bool place = MainBeforeGame();  // the picture's place, the name in it with no save
+        const bool place = MainBeforeGame(); // the picture's place, the name in it with no save
         S32 top = ROWS_MARGIN, bottom = H - 1 - (StripPage() ? STRIP_H : DIALOGUE_RISE) - ROWS_MARGIN;
         if (place) {
             // The first game menu's picture and five rows take 402 px (127 + 5 x 56 - 5): at
@@ -785,13 +810,13 @@ static void DrawColumn() {
         // A page names itself in a title above its rows, as the wide pages do (EPmager,
         // 2026-11-12). The hub too, so the corner Back has its line and nothing moves when
         // it comes (decided 2026-11-12).
-        const bool titled = !place;  // the picture in its place
+        const bool titled = !place; // the picture in its place
         const S32 titleH = (titled ? ROW_PITCH : 0) + (pic || place ? PICTURE_H : 0);
         int visible = (bottom - top - titleH + ROW_GAP) / ROW_PITCH;
         if (visible > count)
             visible = count;
         if (g_scroll > count - visible)
-            g_scroll = count - visible;  // a row went (Undo reset): no rows past the end
+            g_scroll = count - visible; // a row went (Undo reset): no rows past the end
         const int want = Menu_WheelView(g_scroll, visible, count, cursor);
         if (want != cursor) {
             CursorTo(t.page, shown[want]);
@@ -803,7 +828,7 @@ static void DrawColumn() {
             g_scroll = cursor - visible + 1;
         S32 stackH = visible * ROW_PITCH - ROW_GAP;
         const int laid = place && visible < MAIN_ROWS_WITH_SAVE ? MAIN_ROWS_WITH_SAVE : visible;
-        S32 y = top + (bottom - top - titleH - (laid * ROW_PITCH - ROW_GAP)) / 2 + titleH;  // centred above the dialogue window
+        S32 y = top + (bottom - top - titleH - (laid * ROW_PITCH - ROW_GAP)) / 2 + titleH; // centred above the dialogue window
         if (titled && t.page == P_MAIN) {
             Look_ProductTitle(W / 2 - COLUMN_HALF_W, W / 2 + COLUMN_HALF_W, y);
         } else if (titled) {
@@ -813,7 +838,7 @@ static void DrawColumn() {
                         W / 2 + COLUMN_HALF_W, y - titleH + TEXT_LINE_H)
                 .textLeft = W / 2 - Ui_TextWidthAsIs(name) / 2;
         }
-        if (pic || place)  // under the title, or on the first game menu from the screen's edge (640x480 has no more)
+        if (pic || place) // under the title, or on the first game menu from the screen's edge (640x480 has no more)
             Look_PictureBetween(pic, W / 2 - SAVE_PICTURE_W / 2, titled ? y - titleH + TEXT_LINE_H : -1, y, MainBeforeGame());
         // The 1997 width: LargeurMenu 550, centred.
         S32 x0 = W / 2 - COLUMN_HALF_W, x1 = W / 2 + COLUMN_HALF_W;
@@ -856,13 +881,13 @@ static void DrawWide() {
         // height is left shared out in three like gaps, above the picture, under it and above
         // the strip, that last at least 6, more than between rows (the proximity rule;
         // decided 2026-11-16).
-        const bool inPlace = MainBeforeGame();  // with no save, the name in the picture's place
+        const bool inPlace = MainBeforeGame(); // with no save, the name in the picture's place
         const S32 stripTop = Menu_WideRowsLimit() + ROWS_MARGIN + 1;
         S32 rowsTop = top, above = top - 1;
         if (!inPlace && t.page == P_MAIN) {
-            rowsTop = top + ROW_PITCH;  // the title's pitch, as every page has it
+            rowsTop = top + ROW_PITCH; // the title's pitch, as every page has it
             Look_ProductTitle(x0, x1, rowsTop);
-        } else if (!inPlace) {  // the hub too, as the column has it: rows keep their height between pages (decided 2026-11-13)
+        } else if (!inPlace) { // the hub too, as the column has it: rows keep their height between pages (decided 2026-11-13)
             const char *name = MenuText_In(page.name, Ui_Lang());
             rowsTop = Ui_Title(x0, x1, top, name, true);
             Menu_Record("title", MenuText_En(page.name), "", FILL_SHADE, x0, top, x1, top + TEXT_LINE_H).textLeft =
@@ -870,7 +895,7 @@ static void DrawWide() {
         }
         if (pic || inPlace) {
             if (!inPlace) {
-                above = top + TEXT_LINE_H;  // the title's last line
+                above = top + TEXT_LINE_H; // the title's last line
                 rowsTop += PICTURE_H;
             } else {
                 const int laid = n < MAIN_ROWS_WITH_SAVE ? MAIN_ROWS_WITH_SAVE : n;
@@ -880,7 +905,7 @@ static void DrawWide() {
                     c = 6;
                     a = (space - c) / 2;
                 }
-                const S32 b = space - a - c;  // under the picture
+                const S32 b = space - a - c; // under the picture
                 rowsTop = space < 5 + 6 ? top + PICTURE_H : top + a + SAVE_PICTURE_H + 2 + b;
             }
             Look_PictureBetween(pic, (x0 + x1 + 1) / 2 - SAVE_PICTURE_W / 2, above, rowsTop, MainBeforeGame());
@@ -890,7 +915,7 @@ static void DrawWide() {
         if (visible > n)
             visible = n;
         if (g_scroll > n - visible)
-            g_scroll = n - visible;  // a row went (Undo reset): no rows past the end
+            g_scroll = n - visible; // a row went (Undo reset): no rows past the end
         const int want = Menu_WheelView(g_scroll, visible, n, cursor);
         if (want != cursor) {
             CursorTo(t.page, shown[want]);
@@ -907,7 +932,7 @@ static void DrawWide() {
             if (i == cursor && Menu_CursorLit())
                 fill = FILL_CURSOR;
             else if (sw_greencurrent && RowIsCurrent(row))
-                fill = FILL_CURRENT;  // the chosen preset wears the current-value plasma, as in the column
+                fill = FILL_CURRENT; // the chosen preset wears the current-value plasma, as in the column
             DrawWideRow("wide", row, shown[i], x0, y, x1, y + ROW_H, fill);
             y += ROW_PITCH;
         }
@@ -944,7 +969,7 @@ static S32 BandVoiceWidth(const char **keys, const MenuText *words, int nk) {
 // row's short help where its help would not fit.
 bool VoiceFits(const char *text, const Row *r) {
     S32 W = (S32)Host_LogicalW();
-    if (StripPage()) {  // the game menu's pages: one line beside the legend, as DrawStripAt
+    if (StripPage()) { // the game menu's pages: one line beside the legend, as DrawStripAt
         const char *keysGiven[4], *keys[8];
         MenuText words[4];
         int nk;
@@ -956,12 +981,12 @@ bool VoiceFits(const char *text, const Row *r) {
         return Voice_Lines(text, StripVoiceWidth(x0, x1, StripLegend(x0, x1, keys, keysGiven, words, nk, &scale))) <= 1;
     }
     if (!Wide())
-        return Voice_Lines(text, W - 49) <= 2;  // the legend has the dialogue window's third line
+        return Voice_Lines(text, W - 49) <= 2; // the legend has the dialogue window's third line
     const char *keys[4];
     MenuText words[4];
     int nk;
     LegendFor(r, keys, words, &nk);
-    return Voice_Lines(text, BandVoiceWidth(keys, words, nk)) <= 2;  // as Menu_DrawFoot
+    return Voice_Lines(text, BandVoiceWidth(keys, words, nk)) <= 2; // as Menu_DrawFoot
 }
 
 void Menu_DrawFoot(const char **keysGiven, const MenuText *wordsGiven, int nk) {
@@ -981,11 +1006,11 @@ void Menu_DrawFoot(const char **keysGiven, const MenuText *wordsGiven, int nk) {
     WideFrame f = Menu_WideFrame();
     S32 W = f.w, H = f.h;
     const S32 side = WIDE_INSET_X;
-    const S32 chip = 2;  // the 8x8 key font at 2x (decided 2026-11-03)
+    const S32 chip = 2; // the 8x8 key font at 2x (decided 2026-11-03)
     S32 bx0 = f.x0 + side, bx1 = f.x0 + W - side - 1;
     S32 bandY0 = f.y0 + H - WIDE_INSET_Y - BAND_H, bandY1 = f.y0 + H - 1 - WIDE_INSET_Y;
     S32 legendW = LegendWidth(keys, words, nk, chip);
-    Ui_Panel(bx0, bandY0, bx1, bandY1, 15);  // darkened to level 15 (decided 2026-11-03)
+    Ui_Panel(bx0, bandY0, bx1, bandY1, 15); // darkened to level 15 (decided 2026-11-03)
     S32 voiceW = BandVoiceWidth(keys, words, nk);
     g_voiceLines = Voice_Draw(g_voice, bx0 + PANEL_PAD_X, bandY0 + 5, voiceW, 2, &g_voiceNeeded);
     g_voiceMax = 2;
@@ -994,7 +1019,10 @@ void Menu_DrawFoot(const char **keysGiven, const MenuText *wordsGiven, int nk) {
     DrawLegendStacked(bx1 - 24 - legendW + 1, bandY0 + 7, keys, keysIn, words, nk, chip);
     g_helpBox.shown = true;
     g_helpBox.kind = "band";
-    g_helpBox.x0 = bx0; g_helpBox.y0 = bandY0; g_helpBox.x1 = bx1; g_helpBox.y1 = bandY1;
+    g_helpBox.x0 = bx0;
+    g_helpBox.y0 = bandY0;
+    g_helpBox.x1 = bx1;
+    g_helpBox.y1 = bandY1;
 }
 
 // The prototype's own lines, the F1 keys and a switch's note, on one line in the top margin:
@@ -1024,7 +1052,7 @@ static const char *const kConsoleLines[][2] = {
     {"t", "Island 0, cube 0: Twinsen's house"},
     {"t", "Type help for the commands."},
 };
-S32 g_consoleBottom;  // the line under it, for `state`
+S32 g_consoleBottom; // the line under it, for `state`
 
 static void DrawConsole() {
     S32 W = (S32)Host_LogicalW(), H = (S32)Host_LogicalH();
@@ -1035,12 +1063,13 @@ static void DrawConsole() {
     Line(0, h - 1, W - 1, h - 1, INK_WHITE);
     g_consoleBottom = h - 1;
     S32 n = (S32)(sizeof kConsoleLines / sizeof kConsoleLines[0]);
-    S32 lines = h / 9 - 1;  // one is the prompt's
+    S32 lines = h / 9 - 1; // one is the prompt's
     S32 y = 0;
     for (S32 i = n > lines ? n - lines : 0; i < n; i++, y += 9) {
         char line[160];
         snprintf(line, sizeof line, kConsoleLines[i][1], kConsoleLines[i][0][0] == 'h' ? kVersionString : kCommit);
-        U8 ink = kConsoleLines[i][0][0] == 'h' ? INK_CONFIG_HEAD : kConsoleLines[i][0][0] == 'd' ? INK_DISABLED : INK_WHITE;
+        U8 ink = kConsoleLines[i][0][0] == 'h' ? INK_CONFIG_HEAD : kConsoleLines[i][0][0] == 'd' ? INK_DISABLED
+                                                                                                 : INK_WHITE;
         Ui_Small(8, y, line, ink, 1);
     }
     if (g_console == CON_READONLY)
@@ -1089,7 +1118,7 @@ static void DrawClosed() {
         n = 2;
         y0 = H / 2 - TEXT_LINE_H;
     } else {
-        Look_GameBehind(1.0f);  // the menu picture is gone: the canvas is all game
+        Look_GameBehind(1.0f); // the menu picture is gone: the canvas is all game
         if (Game_JustSaved())
             snprintf(what, sizeof what, "%s", Lang_Tr("Game saved.", Settings_Value(S_TEXT_LANG)));
         else if (Game_PlayingWhat()[0])
@@ -1101,7 +1130,7 @@ static void DrawClosed() {
         lines[2] = Ui_Tr("<ESC> opens the game menu.");
         n = 3;
         y0 = H - 3 * TEXT_LINE_H - 8;
-        GamePieces_Shade(0, y0 - 6, W - 1, H - 1, MENU_SHADE_LVL);  // the menu's darkening, so the lines read on any scene
+        GamePieces_Shade(0, y0 - 6, W - 1, H - 1, MENU_SHADE_LVL); // the menu's darkening, so the lines read on any scene
     }
     for (int i = 0; i < n; i++) {
         const S32 w = Ui_TextWidthAsIs(lines[i]), y = y0 + i * TEXT_LINE_H;
@@ -1117,15 +1146,15 @@ static void DrawClosed() {
 void Menu_Draw() {
     SyncBackgroundRes();
     Host_SetPropScale(sw_propscale);
-    Ui_SetLang(Settings_Value(S_TEXT_LANG));  // before the layout: widths follow the language
-    Look_BeginFrame();                        // and the font
+    Ui_SetLang(Settings_Value(S_TEXT_LANG)); // before the layout: widths follow the language
+    Look_BeginFrame();                       // and the font
     Ui_BeginFrame();
     Menu_SyncView();
     g_drawnCount = 0;
     g_pointCount = 0;
     g_bar.shown = false;
     g_helpBox.shown = false;
-    g_helpBox.x0 = g_helpBox.y0 = g_helpBox.x1 = g_helpBox.y1 = 0;  // where it was is no help on a new screen
+    g_helpBox.x0 = g_helpBox.y0 = g_helpBox.x1 = g_helpBox.y1 = 0; // where it was is no help on a new screen
     g_voiceLines = g_voiceNeeded = g_voiceMax = g_voiceWidth = 0;
     g_legend[0] = 0;
     g_legendBox.shown = false;
@@ -1133,7 +1162,7 @@ void Menu_Draw() {
     Host_SetBackdrop(Settings_Value(S_BACKGROUND));
     Host_DrawBackground();
     GamePieces_AnimatePlasma();
-    if (Game_InProgress() && !MenuClosed()) {  // in a game the menu is over the game as it was left
+    if (Game_InProgress() && !MenuClosed()) { // in a game the menu is over the game as it was left
         // Esc's dimming in RGB as the scene is drawn: the fog table on a dithered scene speckles.
         Look_GameBehind(Game_Dimmed() ? GAME_DIM_KEEP : 1.0f);
     }
@@ -1144,7 +1173,7 @@ void Menu_Draw() {
     if (MenuClosed()) {
         DrawClosed();
     } else if (h && h->draw) {
-        h->draw();  // a page with its own view
+        h->draw(); // a page with its own view
     } else if (Wide()) {
         DrawWide();
     } else {
@@ -1157,13 +1186,12 @@ void Menu_Draw() {
         DrawConsole();
     if (Settings_Value(S_FPS))
         DrawFps();
-    Look_OverlayBegin();  // the logo stays above the top line
+    Look_OverlayBegin(); // the logo stays above the top line
     if (g_toast[0] && Host_TimeMs() < g_toastUntil)
         DrawTopLine(g_toast, INK_CONFIG_HEAD);
     else if (sw_overlay)
         DrawOverlay();
     Look_OverlayEnd();
-    g_wheelView = 0;  // turned where nothing scrolls: dropped
+    g_wheelView = 0; // turned where nothing scrolls: dropped
     g_scrollTo = -1;
 }
-

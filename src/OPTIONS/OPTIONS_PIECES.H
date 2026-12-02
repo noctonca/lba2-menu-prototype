@@ -6,7 +6,9 @@
 #include <SYSTEM/ADELINE_TYPES.H>
 
 // Plasma banks (GAMEMENU.CPP): 12 the cursor, 4 the slider, 8 the current value.
-enum { PLASMA_CURSOR = 12, PLASMA_SLIDER = 4, PLASMA_CURRENT = 8 };
+enum { PLASMA_CURSOR = 12,
+       PLASMA_SLIDER = 4,
+       PLASMA_CURRENT = 8 };
 
 void GamePieces_InitPlasma();
 // Animate the plasma (call once a frame) and fill a rectangle with a bank.

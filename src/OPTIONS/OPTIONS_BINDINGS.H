@@ -13,9 +13,9 @@
 // of binding rows, which the menu's loop walks, opens and leaves as any other page. What a
 // binding row has besides is here: the chip along it, the device shown, the wait for a key
 // and the question about a key another action has.
-void Bindings_Open();   // from the "Keys and buttons" row, before its page opens: the device used last
-void Bindings_Close();  // left by other means (`open`): nothing waits or asks
-bool Bindings_Active(); // a Keys and buttons page is on top
+void Bindings_Open();              // from the "Keys and buttons" row, before its page opens: the device used last
+void Bindings_Close();             // left by other means (`open`): nothing waits or asks
+bool Bindings_Active();            // a Keys and buttons page is on top
 void Bindings_GroupOpened();       // a group's page opened: its first chip
 void Bindings_SwitchDevice();      // Tab
 bool Bindings_StepColumn(int dir); // Left, Right along the chips; false at either end
@@ -33,7 +33,7 @@ void Bindings_WriteState(FILE *f);
 void Bindings_Reset();
 // The bindings as values, for Reset settings and Undo reset (the page stays as it is).
 enum { BINDINGS_MAX = 256 };
-int Bindings_Count();             // values Bindings_Get writes
+int Bindings_Count(); // values Bindings_Get writes
 void Bindings_Get(int *out);
 void Bindings_Put(const int *in);
 void Bindings_PutDefaults();
@@ -46,7 +46,7 @@ struct ChipView {
     const char *action;
     const char *column;
     const char *name;
-    const char *fill;  // shade, cursor or waiting
+    const char *fill; // shade, cursor or waiting
     bool fits, conflict;
     int x0, y0, x1, y1;
 };
@@ -74,4 +74,4 @@ void Bindings_StartSaid(char *out, size_t n);
 void Bindings_SaidKey(const char *name, char *out, size_t n);
 // A legend key ("Enter", "Esc", "Del", "Tab") as the pad names it after a pad press.
 const char *Bindings_LegendKey(const char *key);
-int Bindings_LegendPadFamily();  // 0: the legend names keys
+int Bindings_LegendPadFamily(); // 0: the legend names keys

@@ -12,9 +12,9 @@
 // Where a game is: an island, a scene on it and the moment. The view asks for the picture of
 // one (OPTIONS_LOOK.H); the bench draws it in code (game_scene.h).
 struct GameSpot {
-    int island;  // 0..4: Citadel Island, Desert Island, Emerald Moon, Otringal, Celebration Island
-    int scene;   // a place on it; each draws its own hills
-    U32 t;       // milliseconds of play, for what moves
+    int island; // 0..4: Citadel Island, Desert Island, Emerald Moon, Otringal, Celebration Island
+    int scene;  // a place on it; each draws its own hills
+    U32 t;      // milliseconds of play, for what moves
 };
 
 enum { SAVES_MAX = 32 };
@@ -23,10 +23,10 @@ enum { SAVES_MAX = 32 };
 void Game_Start();
 
 // ── What there is ──
-bool Game_InProgress();   // a game is going on: Resume game goes back to it, Save game is offered
-bool Game_CanResume();    // or current.lba has one to go back to
-bool Game_HaveCurrent();  // current.lba
-bool Game_HaveSaves();    // a named save or the autosave: Load game is offered (1997 counts the autosave)
+bool Game_InProgress();  // a game is going on: Resume game goes back to it, Save game is offered
+bool Game_CanResume();   // or current.lba has one to go back to
+bool Game_HaveCurrent(); // current.lba
+bool Game_HaveSaves();   // a named save or the autosave: Load game is offered (1997 counts the autosave)
 bool Game_HaveAutosave();
 // Played since the last save: New game would lose it, so it asks.
 bool Game_Unsaved();
@@ -40,9 +40,9 @@ const char *Game_PlayingWhat();
 
 // ── What the rows do ──
 void Game_New();
-void Game_Load(int save);    // a named save, or the autosave (save < 0)
-void Game_ResumeCurrent();   // current.lba, at a start
-int Game_Save(int over);     // a new save, or over one (over >= 0); returns its place in the list
+void Game_Load(int save);  // a named save, or the autosave (save < 0)
+void Game_ResumeCurrent(); // current.lba, at a start
+int Game_Save(int over);   // a new save, or over one (over >= 0); returns its place in the list
 void Game_DeleteSave(int i);
 
 // ── The screen around the menu ──

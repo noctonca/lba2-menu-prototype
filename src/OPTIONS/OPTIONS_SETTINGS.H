@@ -16,8 +16,10 @@
 // Every setting More options lists, with its value. Here they are a copy of lba2cc's settings
 // tables held in memory (menu_tuning.cpp); in lba2cc the same calls read those tables, so
 // OPTIONS_MORE.CPP, which draws the page and takes its keys, comes over unchanged.
-enum TuningKind { TUNING_TOGGLE, TUNING_CHOICE, TUNING_NUMBER };
-enum { TUNING_ANY = 99999 };  // no bound in the table (SETTING_MIN_NONE, SETTING_MAX_NONE)
+enum TuningKind { TUNING_TOGGLE,
+                  TUNING_CHOICE,
+                  TUNING_NUMBER };
+enum { TUNING_ANY = 99999 }; // no bound in the table (SETTING_MIN_NONE, SETTING_MAX_NONE)
 enum { TUNING_MAX = 48 };
 
 // A group is where a row is declared. Its rows are the player's settings, which no preset
@@ -30,14 +32,14 @@ struct TuningGroup {
 };
 
 struct TuningRow {
-    int group;             // a group's rows are together, in the groups' order
-    const char *name;      // console name
-    const char *key;       // lba2.cfg key
+    int group;        // a group's rows are together, in the groups' order
+    const char *name; // console name
+    const char *key;  // lba2.cfg key
     TuningKind kind;
     int def, min, max, step;
-    const char *names[4];  // a choice's value names
-    const char *help;      // the console help
-    bool experimental;     // lba2cc calls it experimental
+    const char *names[4]; // a choice's value names
+    const char *help;     // the console help
+    bool experimental;    // lba2cc calls it experimental
 };
 
 int Tuning_GroupCount();
@@ -49,38 +51,58 @@ int Tuning_Value(int i);
 const char *Tuning_ValueText(int i, int value, char *buf, size_t n);
 // Left (-1) or Right (+1): a number steps and stops at its ends, a choice goes round.
 void Tuning_Step(int i, int dir);
-void Tuning_Default(int i);                    // Del: back to its default
-bool Tuning_Set(const char *name, int value);  // `set cam_ease_ms 450`; false: no such row, or out of range
-bool Tuning_PresetsSet(int i);                 // a tuning value: presets put it back to its default
+void Tuning_Default(int i);                   // Del: back to its default
+bool Tuning_Set(const char *name, int value); // `set cam_ease_ms 450`; false: no such row, or out of range
+bool Tuning_PresetsSet(int i);                // a tuning value: presets put it back to its default
 
 // The values, for the presets, Reset settings and their undo.
 void Tuning_Get(int *out);
 void Tuning_Put(const int *in);
-void Tuning_Defaults();        // every row, as Reset settings does
-void Tuning_PresetDefaults();  // the tuning values only, as choosing a preset does
-bool Tuning_AnyChanged();      // a value differs from its default
-bool Tuning_PresetChanged();   // a tuning value differs from its default
+void Tuning_Defaults();       // every row, as Reset settings does
+void Tuning_PresetDefaults(); // the tuning values only, as choosing a preset does
+bool Tuning_AnyChanged();     // a value differs from its default
+bool Tuning_PresetChanged();  // a tuning value differs from its default
 
-enum SettingKind { K_CHOICE, K_TOGGLE, K_STEPS, K_SLIDER };
+enum SettingKind { K_CHOICE,
+                   K_TOGGLE,
+                   K_STEPS,
+                   K_SLIDER };
 
 struct Setting {
     const char *id;
     MenuText label;
     SettingKind kind;
-    int max;              // last value (choices: count - 1)
-    MenuText names[10];   // value names for choices, toggles and steps
-    int fresh;            // what a fresh install has (= Modern)
-    int classic;          // what Classic sets, when presetSets
+    int max;            // last value (choices: count - 1)
+    MenuText names[10]; // value names for choices, toggles and steps
+    int fresh;          // what a fresh install has (= Modern)
+    int classic;        // what Classic sets, when presetSets
     bool presetSets;
-    MenuText help;        // the short line, said as the cursor comes to the row
-    MenuText more;        // long help's second window; NO_TEXT: none
+    MenuText help; // the short line, said as the cursor comes to the row
+    MenuText more; // long help's second window; NO_TEXT: none
 };
 
 enum {
-    S_TEXT_LANG, S_VOICE_LANG, S_SUBTITLES, S_BACKGROUND, S_FONT,
-    S_RESOLUTION, S_FULLSCREEN, S_VSYNC, S_FPS, S_IMAGE,
-    S_MASTER, S_SFX, S_VOICES, S_MUSIC, S_REVERSE,
-    S_PADNAMES, S_CAM_OUT, S_CAM_IN, S_MOVIE_CAM, S_INVERT, S_SENS,
+    S_TEXT_LANG,
+    S_VOICE_LANG,
+    S_SUBTITLES,
+    S_BACKGROUND,
+    S_FONT,
+    S_RESOLUTION,
+    S_FULLSCREEN,
+    S_VSYNC,
+    S_FPS,
+    S_IMAGE,
+    S_MASTER,
+    S_SFX,
+    S_VOICES,
+    S_MUSIC,
+    S_REVERSE,
+    S_PADNAMES,
+    S_CAM_OUT,
+    S_CAM_IN,
+    S_MOVIE_CAM,
+    S_INVERT,
+    S_SENS,
     S_FIXBUGS,
     S_COUNT
 };
@@ -106,7 +128,7 @@ int *Settings_Slot(int s);
 // The presets: 0 Modern, 1 Classic.
 int Presets_Chosen();
 MenuText Presets_Name(int preset);
-bool Presets_Changed();  // the player's values differ from the chosen preset's
+bool Presets_Changed(); // the player's values differ from the chosen preset's
 // Keeps a settings backup first (Undo preset), then sets every value presets set.
 void Presets_Apply(int preset);
 // Every setting but the languages as a fresh install has it, every More options row, the
@@ -114,11 +136,12 @@ void Presets_Apply(int preset);
 void Settings_ResetAll();
 
 // The two settings backups and their undo rows: a preset's, and Reset settings'.
-enum { BACK_PRESET, BACK_RESET };
+enum { BACK_PRESET,
+       BACK_RESET };
 enum { BACKUP_DIFF_MAX = 1 + S_COUNT + 1 + TUNING_MAX };
 // What the undo would change, in the order its help names it (names holds BACKUP_DIFF_MAX),
 // in the Text language; 0: nothing, and its row is not offered.
 int Presets_UndoNames(int which, const char **names);
 bool Presets_UndoOffered(int which);
 void Presets_Undo(int which);
-void Presets_ForgetBackups();  // as a fresh start has it
+void Presets_ForgetBackups(); // as a fresh start has it

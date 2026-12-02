@@ -52,7 +52,7 @@ static Row s_rows[TUNING_MAX];
 // What the page brings the menu's loop (OPTIONS_PARTS.H): its view, voice, place and state,
 // Page Up and Page Down, and a value row's keys.
 static void TuningEnter(const Row &r) { MoreOptions_Enter(r.arg); }
-static void TuningKeys(const Row &r) { MoreOptions_Keys(r.arg); }  // Left, Right, and Del for the default
+static void TuningKeys(const Row &r) { MoreOptions_Keys(r.arg); } // Left, Right, and Del for the default
 static bool TuningValue(const Row &r, bool *enterSteps);
 static const RowKind kTuningKind = {TuningEnter, TuningKeys, NULL, TuningValue, NULL, NULL, NULL, NULL, NULL};
 static void PageKeys();
@@ -85,7 +85,7 @@ static int Cursor() {
     return Menu_TopRow();
 }
 
-static int g_visible;  // lines in the table's window at the last draw
+static int g_visible; // lines in the table's window at the last draw
 
 static bool Wide() { return Menu_Wide(); }
 
@@ -105,7 +105,7 @@ void MoreOptions_Enter(int i) {
         Tuning_Step(i, +1);
 }
 
-int MoreOptions_PageStep() { return g_visible > 3 ? g_visible - 2 : 1; }  // the group heads take lines too
+int MoreOptions_PageStep() { return g_visible > 3 ? g_visible - 2 : 1; } // the group heads take lines too
 
 // A long table: Page Up and Page Down, stopping at its ends.
 static void PageKeys() {
@@ -131,7 +131,7 @@ static const char *RowHelp(int i, char *buf, size_t n) {
     if (!Tuning_Row(i).experimental)
         return help;
     if (!strncmp(help, "Prototype: ", 11))
-        help += 11;  // the console's word for the same thing
+        help += 11; // the console's word for the same thing
     snprintf(buf, n, "Experimental: %s", help);
     return buf;
 }
@@ -146,8 +146,8 @@ void MoreOptions_Say() { Menu_Say(Tuning_Group(Tuning_Row(Cursor()).group).help)
 static MoreOptionsLine g_lines[64];
 static int g_lineCount;
 static char g_status[96];
-static char g_helpShown[320];  // the row's help in the status lines, for `state`
-static bool g_helpCut;         // it needed more lines than it had
+static char g_helpShown[320]; // the row's help in the status lines, for `state`
+static bool g_helpCut;        // it needed more lines than it had
 
 // Words of the 8x8 font wrapped into at most maxLines lines of width, 10 apart (at 1x).
 // Returns false when the text needed more lines.
@@ -178,7 +178,7 @@ static bool DrawSmallWrapped(S32 x, S32 y, S32 width, int maxLines, const char *
         Ui_Small(x, y + lines * 10 * s, line, INK_CONFIG_MENU, s);
     return true;
 }
-static int g_total;  // the table's lines, heads included
+static int g_total; // the table's lines, heads included
 static MoreOptionsTable g_table;
 static bool g_tableShown;
 
@@ -206,11 +206,11 @@ static int TableLines(int *line) {
 static void DrawTable(S32 px0, S32 px1, S32 py0, S32 py1) {
     const S32 s = kScale, pitch = 10 * s;
     int cursorRow = Cursor();
-    int &scroll = Menu_Scroll();  // in lines, the group heads counted
-    Ui_Panel(px0, py0, px1, py1, 15);  // as the band (decided 2026-11-03)
+    int &scroll = Menu_Scroll();      // in lines, the group heads counted
+    Ui_Panel(px0, py0, px1, py1, 15); // as the band (decided 2026-11-03)
 
     S32 nameX = px0 + 16;
-    S32 valueRight = px1 - 24 - 12 * s;  // the marks after it end 24 in
+    S32 valueRight = px1 - 24 - 12 * s; // the marks after it end 24 in
     // The status line at the foot, and above it the row's help on two lines.
     const int helpLines = 2;
     S32 statusTop = py1 - 16 * s - helpLines * 10 * s;
@@ -299,8 +299,10 @@ static void DrawTable(S32 px0, S32 px1, S32 py0, S32 py1) {
         char val[24];
         ValueText(i, val, sizeof val);
         S32 vx = valueRight + 1 - Ui_SmallWidth(val, s);
-        Ui_Small(vx, y, val, changed ? INK_COUNT : cursor ? INK_WHITE : INK_CONFIG_MENU, s);
-        S32 left = vx, right = vx + Ui_SmallWidth(val, s) - 1;  // what is drawn on the right, for the record
+        Ui_Small(vx, y, val, changed ? INK_COUNT : cursor ? INK_WHITE
+                                                          : INK_CONFIG_MENU,
+                 s);
+        S32 left = vx, right = vx + Ui_SmallWidth(val, s) - 1; // what is drawn on the right, for the record
         Menu_Point(POINT_ROW, d.x0, d.y0, d.x1, d.y1, P_MORE, i);
         if (cursor) {
             left = vx - 12 * s;
@@ -317,7 +319,7 @@ static void DrawTable(S32 px0, S32 px1, S32 py0, S32 py1) {
         d.first = line[k - 1] < 0;
         d.textRight = nameX + Ui_SmallWidth(Tuning_Row(i).name, s) - 1;
         S32 tx = tagX;
-        if (WhatsNew_TuningNew(i)) {  // What's new's dot after the name, in the 8x8 font's sizes
+        if (WhatsNew_TuningNew(i)) { // What's new's dot after the name, in the 8x8 font's sizes
             const S32 cx = d.textRight + 1 + 4 * s + 2 * s;
             Menu_NewDot(cx, y + 4 * s - 1, 2 * s);
             d.textRight = cx + 2 * s;

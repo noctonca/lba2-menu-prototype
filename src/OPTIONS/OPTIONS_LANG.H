@@ -5,7 +5,7 @@
 // stay English.
 #pragma once
 
-enum { LANG_COUNT = 6 };  // English, French, German, Spanish, Italian, Portuguese: the Text row's order
+enum { LANG_COUNT = 6 }; // English, French, German, Spanish, Italian, Portuguese: the Text row's order
 
 // The text in that language, CP850; the English itself when the table has no row for it.
 const char *Lang_Tr(const char *english, int lang);

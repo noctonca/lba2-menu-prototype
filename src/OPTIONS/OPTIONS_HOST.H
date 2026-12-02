@@ -5,15 +5,15 @@
 #include <SYSTEM/ADELINE_TYPES.H>
 
 struct HostConfig {
-    const char *dataDir;   // folder holding the game data or a disc image
-    U32 physW, physH;      // the screen the prototype pretends to run on
+    const char *dataDir; // folder holding the game data or a disc image
+    U32 physW, physH;    // the screen the prototype pretends to run on
 };
 
 // The UI is drawn on a logical canvas of W/scale x H/scale, scale a whole step.
 // Rule 0, the menu plan's: scale = max(1, floor(min(W/640, H/480))).
 // Rule 1: a screen 3:2 or wider takes the wide composition (960x540) at the
 // largest whole step it fits; any other takes rule 0's step and the one column.
-bool Host_RuleChoseWide();  // the wide composition for this screen
+bool Host_RuleChoseWide(); // the wide composition for this screen
 U32 Host_Scale(U32 physW, U32 physH);
 // The canvas at a proportional scale instead (prop_scale.h); 0 is whole steps only.
 void Host_SetPropScale(int mode);
@@ -73,11 +73,39 @@ U32 Host_TimeMs();
 
 // Keys pressed this frame (edge, with key repeat for held arrows).
 enum UiKey {
-    KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_ENTER, KEY_ESC, KEY_TAB, KEY_DEL,
-    KEY_F1, KEY_F2, KEY_F3, KEY_F4, KEY_F5, KEY_F6, KEY_F7, KEY_F8, KEY_F9, KEY_F10, KEY_F11, KEY_F12,
-    KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9,  // the prototype's composition switches
-    KEY_0, KEY_PGUP, KEY_PGDN,  // 0: More options' form; a window at a time (the pad's LB, RB)
-    KEY_MORE,                   // Space, the pad's Y: the help's next window
+    KEY_UP,
+    KEY_DOWN,
+    KEY_LEFT,
+    KEY_RIGHT,
+    KEY_ENTER,
+    KEY_ESC,
+    KEY_TAB,
+    KEY_DEL,
+    KEY_F1,
+    KEY_F2,
+    KEY_F3,
+    KEY_F4,
+    KEY_F5,
+    KEY_F6,
+    KEY_F7,
+    KEY_F8,
+    KEY_F9,
+    KEY_F10,
+    KEY_F11,
+    KEY_F12,
+    KEY_1,
+    KEY_2,
+    KEY_3,
+    KEY_4,
+    KEY_5,
+    KEY_6,
+    KEY_7,
+    KEY_8,
+    KEY_9, // the prototype's composition switches
+    KEY_0,
+    KEY_PGUP,
+    KEY_PGDN, // 0: More options' form; a window at a time (the pad's LB, RB)
+    KEY_MORE, // Space, the pad's Y: the help's next window
     KEY_COUNT
 };
 bool Host_Pressed(UiKey k);
@@ -86,17 +114,17 @@ void Host_Inject(UiKey k);
 bool Host_KeyByName(const char *name, UiKey *out);
 // A key pressed this frame, as if typed: what a click on the menu stands for.
 void Host_PressNow(UiKey k);
-void Host_Unpress(UiKey k);  // drops this frame's press of k
+void Host_Unpress(UiKey k); // drops this frame's press of k
 
 // The mouse (or a finger, which arrives as one), in the canvas's logical pixels, this frame.
 struct HostPointer {
     S32 x, y;
-    bool moved;         // it moved since the last frame
-    bool held;          // the left button is down
-    bool pressed;       // the left button went down this frame
-    bool released;      // and up
-    bool rightPressed;  // the right button went down this frame
-    S32 wheel;          // notches turned, up positive
+    bool moved;        // it moved since the last frame
+    bool held;         // the left button is down
+    bool pressed;      // the left button went down this frame
+    bool released;     // and up
+    bool rightPressed; // the right button went down this frame
+    S32 wheel;         // notches turned, up positive
 };
 void Host_Pointer(HostPointer *out);
 // Whether lba2cc's arrow is shown where the pointer is: a real mouse moved in the last 3 s.
@@ -115,7 +143,8 @@ const char *Host_KeyName(UiKey k);
 
 // Raw keys, for rebinding. A code is an SDL scancode (1..255) or
 // PAD_CODE_BASE + n, n in lba2cc's K_GAMEPAD_* order (KEYBOARD_KEYS.H).
-enum { PAD_CODE_BASE = 1024, PAD_CODE_COUNT = 25 };
+enum { PAD_CODE_BASE = 1024,
+       PAD_CODE_COUNT = 25 };
 // The first key or pad input that went down this frame, or 0.
 S32 Host_RawPressed();
 // The control channel: "J", "Left Alt", "Keypad 5" (SDL names) or "pad:<n|name>"
@@ -129,12 +158,14 @@ bool Host_LastInputWasPad();
 // What the player used last, if it was a pointer: POINTER_MOUSE after the mouse moved,
 // clicked or turned its wheel, POINTER_TOUCH after a finger; POINTER_NONE once a key or a
 // pad's button is pressed. The menu shows its pointer-only pieces (the corner Back) by it.
-enum { POINTER_NONE = 0, POINTER_MOUSE = 1, POINTER_TOUCH = 2 };
+enum { POINTER_NONE = 0,
+       POINTER_MOUSE = 1,
+       POINTER_TOUCH = 2 };
 int Host_LastPointer();
 // A keyboard is offered (the Keyboard view, Tab) only where there is one: always on a
 // desktop; on a console once a key has been typed on one.
 bool Host_KeyboardSeen();
-void Host_SetKeyboardSeen(bool seen);  // the "keyboard" switch: try a console's view on a desktop
+void Host_SetKeyboardSeen(bool seen); // the "keyboard" switch: try a console's view on a desktop
 // The dialogue's "more to read" arrow (sprites.hqr 6, MESSAGE.CPP AffFleche), its
 // 25x25 drawn with its bottom-right corner 2 inside (x1, y1). False when the
 // game data has no sprites.hqr.
@@ -170,4 +201,6 @@ void Host_UseMenuPalette();
 
 // The picture 1997 keeps with a save: 160x120, here in the menu palette, drawn by
 // game_scene.h. Islands: 0 Citadel, 1 Desert, 2 Emerald Moon, 3 Otringal, 4 Celebration.
-enum { SAVE_PICTURE_W = 160, SAVE_PICTURE_H = 120, SAVE_PICTURE_ISLANDS = 5 };
+enum { SAVE_PICTURE_W = 160,
+       SAVE_PICTURE_H = 120,
+       SAVE_PICTURE_ISLANDS = 5 };

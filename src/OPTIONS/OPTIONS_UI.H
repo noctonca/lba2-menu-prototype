@@ -4,7 +4,6 @@
 #include <SYSTEM/ADELINE_TYPES.H>
 #include <SVGA/CLIP.H>
 
-
 // Palette indices (design system tokens.json, lba2 theme).
 enum {
     INK_BLACK = 0,
@@ -16,29 +15,33 @@ enum {
     INK_CONFIG_HEAD = 45,       // 8x8 headers, status line
     INK_CONFIG_MENU = 174,      // 8x8 menu entries, legend
     INK_CONFIG_TEXT = 203,
-    DIALOGUE_HERO = 12          // hero bank: 192..204
+    DIALOGUE_HERO = 12 // hero bank: 192..204
 };
 
-enum RowFill { FILL_SHADE, FILL_CURSOR, FILL_CURRENT };
+enum RowFill { FILL_SHADE,
+               FILL_CURSOR,
+               FILL_CURRENT };
 
 // Menu row height and gap (GAMEMENU.CPP HAUTEUR_STANDARD, MENU_SPACE). A row spans
 // its centre +-25, so it is ROW_H + 1 pixels tall: y0 .. y0 + ROW_H.
-enum { ROW_H = 50, ROW_GAP = 6, ROW_PITCH = 56 };
+enum { ROW_H = 50,
+       ROW_GAP = 6,
+       ROW_PITCH = 56 };
 
 // The spacing the pages share, in logical pixels.
 enum {
-    TEXT_LINE_H = 38,     // a line of the game font (screen_font.cpp's cell): a title's line
-    ROW_TEXT_RISE = 18,   // a row's text line starts this far above the row's centre
-    ROW_TEXT_INSET = 16,  // a row's label from its left edge; its room ends as far from the right
-    VALUE_INSET = 24,     // wide: a value's right edge from the row's
-    MARK_ROOM = 17,       // wide: a change mark's room on each side of the value
-    SCROLL_BAR_GAP = 9,   // the scroll bar's left edge from the rows' right
-    ROWS_MARGIN = 16,     // rows from the screen's top (one column), and from the help under them
-    COLUMN_HALF_W = 275,  // the one column: 1997's LargeurMenu 550, centred
-    WIDE_INSET_X = 32,    // the wide frame's side margin: the band, the strip, the corner Back
-    WIDE_INSET_Y = 24,    // the wide frame's top and bottom margin
-    PANEL_PAD_X = 16,     // help and legend from a window's sides, and the help from the legend
-    PANEL_PAD_Y = 12      // help from the window's top (the wide band's two lines: 5)
+    TEXT_LINE_H = 38,    // a line of the game font (screen_font.cpp's cell): a title's line
+    ROW_TEXT_RISE = 18,  // a row's text line starts this far above the row's centre
+    ROW_TEXT_INSET = 16, // a row's label from its left edge; its room ends as far from the right
+    VALUE_INSET = 24,    // wide: a value's right edge from the row's
+    MARK_ROOM = 17,      // wide: a change mark's room on each side of the value
+    SCROLL_BAR_GAP = 9,  // the scroll bar's left edge from the rows' right
+    ROWS_MARGIN = 16,    // rows from the screen's top (one column), and from the help under them
+    COLUMN_HALF_W = 275, // the one column: 1997's LargeurMenu 550, centred
+    WIDE_INSET_X = 32,   // the wide frame's side margin: the band, the strip, the corner Back
+    WIDE_INSET_Y = 24,   // the wide frame's top and bottom margin
+    PANEL_PAD_X = 16,    // help and legend from a window's sides, and the help from the legend
+    PANEL_PAD_Y = 12     // help from the window's top (the wide band's two lines: 5)
 };
 
 void Ui_RowBackground(S32 x0, S32 y0, S32 x1, S32 y1, RowFill fill);
@@ -71,7 +74,7 @@ S32 Ui_TextWidth(const char *s);
 // The width of the ink alone: Ui_TextWidth less the spacing after the last letter.
 S32 Ui_TextInkWidth(const char *s);
 void Ui_Text(S32 x, S32 y, const char *s, U8 colour);
-void Ui_TextShadow(S32 x, S32 y, const char *s, U8 colour);  // dialogue shadow +2,+4
+void Ui_TextShadow(S32 x, S32 y, const char *s, U8 colour); // dialogue shadow +2,+4
 // A page title (the brand book's Title): white, the title shadow +4,+4, centred on
 // x0..x1, its text cell from y. Returns where the rows below may start.
 S32 Ui_Title(S32 x0, S32 x1, S32 y, const char *s, bool asIs = false);
@@ -104,7 +107,7 @@ void Ui_Word(S32 x, S32 y, const char *s, U8 colour, S32 scale);
 // A key of two keys, "<one>" CHIP_AND "<two>", is two chips side by side (the
 // legend's "<> / Enter Change": either changes the value).
 #define CHIP_AND "\x1f"
-enum { CHIP_AND_GAP = 3 };  // between the two chips, a step
+enum { CHIP_AND_GAP = 3 }; // between the two chips, a step
 // pad: the family whose button the chip names (1 Xbox, 2 PlayStation, 3 Nintendo), drawn
 // as the pad shows it (pad_icons.h); 0 for a key.
 S32 Ui_ChipWidth(const char *key, S32 scale, int pad = 0);
@@ -112,8 +115,10 @@ S32 Ui_ChipWidth(const char *key, S32 scale, int pad = 0);
 // first's in bits 0-1 and the second's in bits 2-3. With g_roleInk the letters take the
 // role's colour, as an Xbox pad prints A green and B red; a pad's button that has its own
 // colour keeps it.
-enum { CHIP_ROLE_NONE = 0, CHIP_ROLE_CONFIRM = 1, CHIP_ROLE_BACK = 2 };
-extern int g_roleInk;  // 1: legend keys in their role's colour; switch roleink, F10
+enum { CHIP_ROLE_NONE = 0,
+       CHIP_ROLE_CONFIRM = 1,
+       CHIP_ROLE_BACK = 2 };
+extern int g_roleInk; // 1: legend keys in their role's colour; switch roleink, F10
 S32 Ui_Chip(S32 x, S32 y, const char *key, S32 scale, bool lit = false, int pad = 0, int roles = 0);
 // A colour a role gives a chip's letters (the self test finds a chip's ink by colour).
 bool Ui_IsRoleInk(U8 c);
@@ -124,7 +129,7 @@ bool Ui_IsRoleInk(U8 c);
 struct ChipBox {
     S32 x0, y0, x1, y1, scale;
     bool plain, legend;
-    int pad;  // the pad family whose buttons key names, 0 for a key (pad_icons.h)
+    int pad; // the pad family whose buttons key names, 0 for a key (pad_icons.h)
     char key[32];
 };
 void Ui_BeginFrame();
@@ -134,7 +139,9 @@ int Ui_ChipBoxes(const ChipBox **out);
 // the current-value plasma while it waits for a key, or empty (a row of dots).
 // red: the alert pair, for a key on two actions. Returns false when the name
 // does not fit inside (it is clipped).
-enum ChipFill { CHIP_SHADE, CHIP_CURSOR, CHIP_WAITING };
+enum ChipFill { CHIP_SHADE,
+                CHIP_CURSOR,
+                CHIP_WAITING };
 bool Ui_KeyChip(S32 x, S32 y, S32 w, const char *name, S32 scale, ChipFill fill, bool red, int pad = 0);
 // The help window's legend fitted to its width (switch legendfit): a chip and a word at f
 // times their 1x size, f from 1 to 2; only where PropScale_CanFit().
@@ -146,9 +153,9 @@ S32 Ui_KeyChipHeight(S32 scale);
 // (MESSAGE.CPP AffAllCar). Wraps into at most maxLines of the game font.
 struct Voice {
     char text[512];
-    U32 start;   // when the text, or the window it turned to, began
-    bool typed;  // false: shown whole
-    S32 page;    // the window a player turned to (Voice_Turn)
+    U32 start;  // when the text, or the window it turned to, began
+    bool typed; // false: shown whole
+    S32 page;   // the window a player turned to (Voice_Turn)
 };
 void Voice_Say(Voice &v, const char *text, bool typed);
 // Help in more than one window: the player turns them with a key (Voice_Turn) and each

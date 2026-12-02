@@ -10,7 +10,7 @@ void Menu_SetSavesAtStart(int n);
 const char *Menu_PlayingWhat();
 // Everything back as a fresh start has it: switches, settings, bindings, pages.
 void Menu_Reset();
-void Menu_Update();  // reads this frame's keys
+void Menu_Update(); // reads this frame's keys
 void Menu_Draw();
 
 // The prototype's switches (every review switch was pruned 2026-11-12). Names are what
@@ -29,8 +29,8 @@ void Menu_NoteScreen();
 int Menu_GetSwitch(const char *name);
 // The Button names row: 0 Auto, 1 Xbox, 2 PlayStation, 3 Nintendo.
 int Menu_ButtonNames();
-bool Menu_Set(const char *setting, int value);  // a fake setting by name
-bool Menu_Open(const char *page);  // jump to a page by name (cursor on its first row)
+bool Menu_Set(const char *setting, int value); // a fake setting by name
+bool Menu_Open(const char *page);              // jump to a page by name (cursor on its first row)
 
 // Everything on screen and in the model, as one JSON object on one line.
 void Menu_WriteState(FILE *out);
