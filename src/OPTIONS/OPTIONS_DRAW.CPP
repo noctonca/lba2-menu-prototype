@@ -1,14 +1,14 @@
 // The view: draws the page the loop says is up, in the one column or wide, and records
 // what it drew (DrawnRow) and where the pointer can go (MenuPoint).
-#include "menu.h"
+#include "OPTIONS.H"
 
-#include "menu_internal.h"
+#include "OPTIONS_INTERNAL.H"
 
-#include "game_pieces.h"
-#include "bindings.h"
-#include "lang.h"
-#include "menu_look.h"
-#include "whats_new.h"
+#include "OPTIONS_PIECES.H"
+#include "OPTIONS_BINDINGS.H"
+#include "OPTIONS_LANG.H"
+#include "OPTIONS_LOOK.H"
+#include "OPTIONS_WHATSNEW.H"
 
 #include <SVGA/BOX.H>
 #include <SVGA/SCREEN.H>
@@ -75,7 +75,7 @@ void Menu_RowLabelCentred(S32 x0, S32 x1, S32 yc, const char *s, U8 colour, bool
     clip.Restore();
 }
 
-// What's new's dot (whats_new.h): after the row's name, a dot that draws the eye without
+// What's new's dot (OPTIONS_WHATSNEW.H): after the row's name, a dot that draws the eye without
 // alarm, in the menu palette's gold (247,199,111). Chosen in play over pale cyan, which went
 // into the cursor's plasma, and soft green, too near Enter's (the maintainer, 2026-11-18); not
 // red or orange (alarm, and Esc's), not the teal that says a value was changed.

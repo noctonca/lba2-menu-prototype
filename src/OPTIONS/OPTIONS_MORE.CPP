@@ -1,12 +1,12 @@
-#include "more_options.h"
+#include "OPTIONS_MORE.H"
 
-#include "game_pieces.h"
-#include "host.h"
-#include "menu.h"
-#include "menu_parts.h"
-#include "menu_settings.h"
-#include "ui.h"
-#include "whats_new.h"
+#include "OPTIONS_PIECES.H"
+#include "OPTIONS_HOST.H"
+#include "OPTIONS.H"
+#include "OPTIONS_PARTS.H"
+#include "OPTIONS_SETTINGS.H"
+#include "OPTIONS_UI.H"
+#include "OPTIONS_WHATSNEW.H"
 
 #include <SVGA/CLIP.H>
 #include <SVGA/FIL_LINE.H>
@@ -18,7 +18,7 @@
 // ───────────────────────────── The rows ─────────────────────────────
 
 // The rows, their values, steps and value names come through the settings door
-// (menu_settings.h): here a copy of lba2cc's settings tables, there the tables themselves.
+// (OPTIONS_SETTINGS.H): here a copy of lba2cc's settings tables, there the tables themselves.
 // This file draws the page and takes its keys.
 
 static const char *kTag = "experimental";
@@ -49,7 +49,7 @@ static void StatusText(int i, char *buf, size_t n, S32 width, S32 s) {
 // A row for each value, in the table's order: the cursor's row is the value's index.
 static Row s_rows[TUNING_MAX];
 
-// What the page brings the menu's loop (menu_parts.h): its view, voice, place and state,
+// What the page brings the menu's loop (OPTIONS_PARTS.H): its view, voice, place and state,
 // Page Up and Page Down, and a value row's keys.
 static void TuningEnter(const Row &r) { MoreOptions_Enter(r.arg); }
 static void TuningKeys(const Row &r) { MoreOptions_Keys(r.arg); }  // Left, Right, and Del for the default
@@ -70,7 +70,7 @@ void MoreOptions_Pages(Page *pages) {
     assert(Tuning_Count() <= TUNING_MAX);
     for (int i = 0; i < Tuning_Count(); i++) {
         assert((i == 0 || Tuning_Row(i).group >= Tuning_Row(i - 1).group) && "a group's rows are together");
-        // Still named by their English (menu_text.h TEXT_EN_*), until the page names ids.
+        // Still named by their English (OPTIONS_TEXT.H TEXT_EN_*), until the page names ids.
         const Row row = {R_TUNING, EN_LABEL(Tuning_Row(i).name), i, EN_HELP(Tuning_Row(i).help), NULL, NULL, NO_TEXT};
         s_rows[i] = row;
     }

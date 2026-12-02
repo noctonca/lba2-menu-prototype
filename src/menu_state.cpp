@@ -1,13 +1,13 @@
 // What the tests and scripts read and set: the switches, `set`, `open`, and `state`.
-#include "menu.h"
+#include "OPTIONS.H"
 
-#include "menu_internal.h"
+#include "OPTIONS_INTERNAL.H"
 
-#include "bindings.h"
-#include "trace.h"
+#include "OPTIONS_BINDINGS.H"
+#include "OPTIONS_TRACE.H"
 #include "video_logo.h"
 #include "pad_icons.h"
-#include "whats_new.h"
+#include "OPTIONS_WHATSNEW.H"
 
 #include <stdio.h>
 #include <string.h>
@@ -70,7 +70,7 @@ static const SwitchDef kSwitches[] = {
     {"opening", &sw_opening, 0, 1, 1},  // Resume game's opening, Shift+F10 (on again: from the build-in)
     {"logocc", &sw_logocc, 0, 1, 1},  // Shift+F9
     {"legendfit", &sw_legendfit, 0, 1, 1},  // the help window's legend fitted to its width, F8
-    // What a new build tells a player, a trial (whats_new.h): 1 the first run after an update
+    // What a new build tells a player, a trial (OPTIONS_WHATSNEW.H): 1 the first run after an update
     // from a pretend 0.13.2, 2 a later run of it, 3 a fresh install. Shift+F1.
     {"whatsnew", &sw_whatsnew, 0, 3, 0},
 };

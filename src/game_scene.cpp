@@ -1,8 +1,8 @@
 #include "game_scene.h"
 
-#include "host.h"
+#include "OPTIONS_HOST.H"
 #include "pad_icons.h"
-#include "ui.h"
+#include "OPTIONS_UI.H"
 
 #include <math.h>
 #include <string.h>

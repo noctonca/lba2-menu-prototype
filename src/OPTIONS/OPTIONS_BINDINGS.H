@@ -9,7 +9,7 @@
 //   devices   1 = one device per view, Tab switches (the review); 0 = Key 1, Key 2 and Gamepad side by side
 //   heads     wide: 1 = the column names inside the first row, above its chips; 0 = a line of heads above the rows
 
-// The page's place is on the menu's stack (menu_parts.h): the groups page, then a group's page
+// The page's place is on the menu's stack (OPTIONS_PARTS.H): the groups page, then a group's page
 // of binding rows, which the menu's loop walks, opens and leaves as any other page. What a
 // binding row has besides is here: the chip along it, the device shown, the wait for a key
 // and the question about a key another action has.

@@ -1,6 +1,6 @@
-#include "trace.h"
+#include "OPTIONS_TRACE.H"
 
-#include "host.h"
+#include "OPTIONS_HOST.H"
 
 #include <stdarg.h>
 #include <stdio.h>

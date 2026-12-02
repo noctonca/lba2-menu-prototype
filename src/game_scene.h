@@ -13,13 +13,10 @@
 // A spot is where the pretend game is: an island (the menu's island list), a scene on it and
 // the moment (clouds and waves move). Nothing here reads the game's files.
 
+#include "OPTIONS_GAME.H"  // GameSpot
+
 #include <SYSTEM/ADELINE_TYPES.H>
 
-struct GameSpot {
-    int island;  // 0..4: Citadel Island, Desert Island, Emerald Moon, Otringal, Celebration Island
-    int scene;   // a place on it; each draws its own hills
-    U32 t;       // milliseconds of play, for what moves
-};
 
 // The scene at w x h into dst (rows `pitch` bytes apart), in the menu palette. dim: the share
 // of each colour kept, 1 for none (behind the game menu: what SCREEN_SHADE_LVL keeps).

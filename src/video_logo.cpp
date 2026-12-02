@@ -1,6 +1,6 @@
 #include "video_logo.h"
 
-#include "host.h"
+#include "OPTIONS_HOST.H"
 #include "prop_scale.h"
 
 #include <SVGA/SCREEN.H>

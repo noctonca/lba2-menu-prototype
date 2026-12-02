@@ -1,23 +1,23 @@
-// What the menu's own files share: menu.cpp (the loop), menu_pages.cpp (the row tables),
-// menu_draw.cpp (the view) and menu_state.cpp (what scripts and tests read and set); and
+// What the menu's own files share: OPTIONS_MENU.CPP (the loop), menu_pages.cpp (the row tables),
+// OPTIONS_DRAW.CPP (the view) and menu_state.cpp (what scripts and tests read and set); and
 // whats_new.cpp, a trial that marks rows across every page.
 //
-// Not for a page's own file: bindings.cpp and more_options.cpp use menu_parts.h, as a page
+// Not for a page's own file: bindings.cpp and OPTIONS_MORE.CPP use OPTIONS_PARTS.H, as a page
 // added later does. Not for the settings or the game either: those are asked through
-// menu_settings.h and game.h.
+// OPTIONS_SETTINGS.H and OPTIONS_GAME.H.
 //
 // This list is the coupling between the four, so it is the thing to keep short: a name
 // added here is one more thing a change to one file can break in another. Each is under
 // the file that owns it. The others read it; where one writes it, the line says so.
 #pragma once
 
-#include "game.h"
-#include "host.h"
-#include "menu.h"
-#include "menu_parts.h"
-#include "menu_settings.h"
-#include "more_options.h"
-#include "ui.h"
+#include "OPTIONS_GAME.H"
+#include "OPTIONS_HOST.H"
+#include "OPTIONS.H"
+#include "OPTIONS_PARTS.H"
+#include "OPTIONS_SETTINGS.H"
+#include "OPTIONS_MORE.H"
+#include "OPTIONS_UI.H"
 
 #include <stddef.h>
 
@@ -29,7 +29,7 @@ enum { A_KEYS, A_RESET, A_EXP, A_CONSOLE, A_TRY, A_COUNT };  // R_ACTION: opens 
 enum { M_RESUME, M_NEW, M_LOAD, M_SAVE, M_OPTIONS, M_QUIT, M_COUNT };  // R_GAME (kGameDo)
 enum { PAGE_ROWS_MAX = TUNING_MAX };  // More options is the longest page
 
-extern Page g_pages[P_COUNT];  // bindings.cpp and more_options.cpp fill theirs in as the menu starts
+extern Page g_pages[P_COUNT];  // bindings.cpp and OPTIONS_MORE.CPP fill theirs in as the menu starts
 extern const Page kGamePages[3];
 // "Preset: Modern, changed", in that language (0 English, as `state` has it).
 const char *FormatPresetRow(char *buf, size_t n, int preset, bool changed, int lang);
@@ -37,7 +37,7 @@ extern const char *kVersion;
 extern const char *kVersionString;
 extern const char *kCommit;
 
-// ───────────────────────────── menu.cpp: the loop ─────────────────────────────
+// ───────────────────────────── OPTIONS_MENU.CPP: the loop ─────────────────────────────
 
 // Where the player is: one stack of pages, each with the row its cursor is on.
 struct Place {
@@ -70,13 +70,13 @@ const char *PresetRowLabel(char *buf, size_t n, int lang);
 int ShownRows(int page, int *out);
 int Position(int page, int row);
 
-// The question that is up, and its cursor (menu_parts.h Question).
+// The question that is up, and its cursor (OPTIONS_PARTS.H Question).
 extern const Question *g_asking;
 extern int g_answer;  // 0 No, the safe answer, where it starts; 1 Yes
 
 bool Wide();
 // The first shown row drawn. The loop starts it again on a new page; the view moves it to
-// keep the cursor in sight and for the wheel and the scroll bar (menu_draw.cpp writes it).
+// keep the cursor in sight and for the wheel and the scroll bar (OPTIONS_DRAW.CPP writes it).
 extern int g_scroll;
 extern int g_wheelView;  // notches turned this frame, for a page that scrolls (Menu_WheelView)
 extern int g_scrollTo;   // the first line the scroll bar asked for this frame; -1 none
@@ -85,8 +85,8 @@ extern int g_scrollTo;   // the first line the scroll bar asked for this frame; 
 typedef MenuPoint PointTarget;
 enum { POINT_MAX = 96 };
 extern PointTarget g_points[POINT_MAX];
-extern int g_pointCount;  // the view starts it again each frame (menu_draw.cpp writes it)
-extern ScrollBarInfo g_bar;  // the last draw's scroll bar (menu_draw.cpp writes it)
+extern int g_pointCount;  // the view starts it again each frame (OPTIONS_DRAW.CPP writes it)
+extern ScrollBarInfo g_bar;  // the last draw's scroll bar (OPTIONS_DRAW.CPP writes it)
 
 enum { CON_CLOSED, CON_FULL, CON_READONLY };
 extern int g_console;
@@ -97,7 +97,7 @@ extern U32 g_toastUntil;
 void Toast(const char *fmt, const char *a, int v);
 extern bool g_quit;  // Esc on the Quit screen: the prototype ends (a fullscreen window has no close box)
 
-// ───────────────────────────── menu_draw.cpp: the view ─────────────────────────────
+// ───────────────────────────── OPTIONS_DRAW.CPP: the view ─────────────────────────────
 
 // What was drawn last frame, for `state` and the tests.
 enum { DRAWN_MAX = 40 };  // the most rows a frame draws: a full wide screen is under 30

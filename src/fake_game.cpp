@@ -1,12 +1,12 @@
 // The game around the menu: a stand-in, as the settings are. No game runs and nothing is
 // written. lba2cc has the game and its saves; none of this file goes there.
-#include "menu.h"
+#include "OPTIONS.H"
 
-#include "game.h"
-#include "trace.h"
+#include "OPTIONS_GAME.H"
+#include "OPTIONS_TRACE.H"
 
-#include "host.h"
-#include "menu_settings.h"
+#include "OPTIONS_HOST.H"
+#include "OPTIONS_SETTINGS.H"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -171,7 +171,7 @@ static bool HaveSaves() { return g_saveCount > 0 || g_haveAutosave; }  // 1997 c
 void Menu_SetSavesAtStart(int n) { g_savesAtStart = n < 0 ? 0 : n; }
 const char *Menu_PlayingWhat() { return g_playingWhat; }
 
-// ───────────────────────────── What the menu asks (game.h) ─────────────────────────────
+// ───────────────────────────── What the menu asks (OPTIONS_GAME.H) ─────────────────────────────
 
 void Game_Start() {
     MakeSaves(g_savesAtStart);

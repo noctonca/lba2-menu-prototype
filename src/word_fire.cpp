@@ -1,6 +1,6 @@
 #include "word_fire.h"
 
-#include "host.h"
+#include "OPTIONS_HOST.H"
 #include "screen_font.h"
 
 #include <string.h>

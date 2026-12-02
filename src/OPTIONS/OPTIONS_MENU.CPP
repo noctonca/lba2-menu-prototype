@@ -1,19 +1,19 @@
 // The menu's loop: the stack of pages, the question, the kinds of row and what each does,
-// the pointer. It holds no pixel: menu_draw.cpp draws what this says is up.
-#include "menu.h"
+// the pointer. It holds no pixel: OPTIONS_DRAW.CPP draws what this says is up.
+#include "OPTIONS.H"
 
-#include "menu_internal.h"
+#include "OPTIONS_INTERNAL.H"
 
-#include "bindings.h"
-#include "trace.h"
-#include "lang.h"
-#include "whats_new.h"
+#include "OPTIONS_BINDINGS.H"
+#include "OPTIONS_TRACE.H"
+#include "OPTIONS_LANG.H"
+#include "OPTIONS_WHATSNEW.H"
 
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
 
-// The kinds of row (menu_parts.h RowKind). The menu's own are set as it starts (SetOwnKinds);
+// The kinds of row (OPTIONS_PARTS.H RowKind). The menu's own are set as it starts (SetOwnKinds);
 // Keys and buttons and More options set theirs as they make their pages.
 static const RowKind *g_kinds[R_COUNT];
 static const RowKind kPlainKind = {};
@@ -45,7 +45,7 @@ const char *PresetRowLabel(char *buf, size_t n, int lang) {
 Place g_stack[8];
 int g_depth;
 int g_scroll;       // the first shown row drawn: the view's, counted as its layout shows rows
-// The question that is up, if any (menu_parts.h Question), and its cursor. Every question the
+// The question that is up, if any (OPTIONS_PARTS.H Question), and its cursor. Every question the
 // menu asks goes through here, whichever page asks it.
 const Question *g_asking;
 int g_answer;        // 0 No, the safe answer, where it starts; 1 Yes
@@ -551,7 +551,7 @@ static void YesDelete() {
 }
 
 // ───────────────────────────── The kinds of row ─────────────────────────────
-// What each kind of row does under the cursor (menu_parts.h RowKind). The loop, the legend,
+// What each kind of row does under the cursor (OPTIONS_PARTS.H RowKind). The loop, the legend,
 // the help and the labels ask the kind; none of them names one.
 
 static void EnterReturn(const Row &) { Pop(); }
@@ -724,7 +724,7 @@ static void GameLegend(const Row &r, const char **keys, MenuText *words, int *n)
 static MenuText GameHelp(const Row &) {
     if (g_menuNote.from != TEXT_NONE)
         return g_menuNote;
-    // After an update, until What's new is opened (whats_new.h), on the first menu of the run,
+    // After an update, until What's new is opened (OPTIONS_WHATSNEW.H), on the first menu of the run,
     // before a game: in play the legend's Esc Resume leaves the strip 204 to 248 px at 640x480,
     // too little for it in five languages; the dots carry it there. It names the row by its own
     // name, short enough for the strip at 640x480 in every language (the sentence with a count
@@ -768,7 +768,7 @@ static void NewSaveLegend(const Row &, const char **keys, MenuText *words, int *
     keys[*n] = "Enter"; words[(*n)++] = LABEL(MENU_LABEL_SAVE);
 }
 
-// What each kind shows besides its label (menu_parts.h RowShow), for the views to draw.
+// What each kind shows besides its label (OPTIONS_PARTS.H RowShow), for the views to draw.
 void Menu_RowShow(const Row &r, int lang, RowShow *s) {
     memset(s, 0, sizeof *s);
     s->save = SHOW_NO_SAVE;

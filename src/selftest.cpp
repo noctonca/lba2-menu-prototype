@@ -6,16 +6,16 @@
 #include <cstdlib>
 #include "selftest.h"
 
-#include "bindings.h"
-#include "host.h"
-#include "more_options.h"
-#include "lang.h"
-#include "menu.h"
-#include "menu_parts.h"
-#include "menu_settings.h"
-#include "menu_text.h"
-#include "trace.h"
-#include "ui.h"
+#include "OPTIONS_BINDINGS.H"
+#include "OPTIONS_HOST.H"
+#include "OPTIONS_MORE.H"
+#include "OPTIONS_LANG.H"
+#include "OPTIONS.H"
+#include "OPTIONS_PARTS.H"
+#include "OPTIONS_SETTINGS.H"
+#include "OPTIONS_TEXT.H"
+#include "OPTIONS_TRACE.H"
+#include "OPTIONS_UI.H"
 #include "pad_icons.h"
 #include "screen_font.h"
 
@@ -33,7 +33,7 @@
 
 // The switch combinations tools/sweep.py runs, in its order: the pad's names of each
 // family (0 is the connected pad's, Xbox without one), and the green plasma on the chosen preset.
-// whatsnew=1: the What's new trial after an update (whats_new.h), its page and marks.
+// whatsnew=1: the What's new trial after an update (OPTIONS_WHATSNEW.H), its page and marks.
 static const char *kCombos[] = {"padnames=0", "padnames=2", "padnames=3", "greencurrent=1", "pointer=1", "pointer=2",
                                 "whatsnew=1"};
 
@@ -46,7 +46,7 @@ static const char *kGamePages[] = {"Game menu", "Load game", "Save game"};
 
 // Actions per group on the Controls page (bindings.cpp kActions).
 static const int kGroupSizes[] = {5, 6, 4, 7, 4, 4, 6};
-// Rows per group on the More options page (more_options.cpp kTuning).
+// Rows per group on the More options page (OPTIONS_MORE.CPP kTuning).
 static const int kExpGroups[] = {22, 9, 7, 3, 2};
 static const char *kExpPage = "More options";
 

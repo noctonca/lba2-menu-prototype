@@ -1,14 +1,14 @@
 // The prototype's settings and presets: example values held in memory, nothing written.
-// What the menu asks of them is in menu_settings.h; lba2cc answers the same calls from its
+// What the menu asks of them is in OPTIONS_SETTINGS.H; lba2cc answers the same calls from its
 // settings tables.
-#include "menu_settings.h"
+#include "OPTIONS_SETTINGS.H"
 
-#include "bindings.h"
-#include "host.h"
-#include "menu.h"
-#include "menu_parts.h"
-#include "trace.h"
-#include "ui.h"
+#include "OPTIONS_BINDINGS.H"
+#include "OPTIONS_HOST.H"
+#include "OPTIONS.H"
+#include "OPTIONS_PARTS.H"
+#include "OPTIONS_TRACE.H"
+#include "OPTIONS_UI.H"
 
 #include <stdio.h>
 #include <string.h>

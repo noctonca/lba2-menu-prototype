@@ -41,13 +41,13 @@
 //   open <page name>     jump to a page ("Display and graphics", "Keys and buttons", "original", ...)
 //   size <WxH>           another screen size, in place: the page, cursor and values stay
 //   quit
-#include "host.h"
-#include "menu.h"
+#include "OPTIONS_HOST.H"
+#include "OPTIONS.H"
 #include "selftest.h"
 #include "shot.h"
-#include "trace.h"
+#include "OPTIONS_TRACE.H"
 #include "video_logo.h"
-#include "ui.h"
+#include "OPTIONS_UI.H"
 
 #include <PLATFORM/PLATFORM.H>
 #include <SYSTEM/WINDOW.H>

@@ -111,16 +111,16 @@ add_executable(lba2menu
     src/video_logo.cpp
     ${EMBEDDED_LOGO_CPP}
     ${EMBEDDED_CC_CPP}
-    src/menu.cpp
+    src/OPTIONS/OPTIONS_MENU.CPP
     src/menu_pages.cpp
-    src/menu_draw.cpp
+    src/OPTIONS/OPTIONS_DRAW.CPP
     src/menu_look.cpp
     src/menu_state.cpp
     src/menu_settings.cpp
     src/whats_new.cpp
     src/fake_game.cpp
     src/bindings.cpp
-    src/more_options.cpp
+    src/OPTIONS/OPTIONS_MORE.CPP
     src/menu_tuning.cpp
     src/ui.cpp
     src/pad_icons.cpp
@@ -141,6 +141,7 @@ add_executable(lba2menu
 )
 target_include_directories(lba2menu PRIVATE
     ${MENU_TEXT_DIR}  # before lba2cc's SOURCES, which has a MENU_LABELS.H of its own
+    src/OPTIONS  # the menu's files lba2cc takes, as its SOURCES/OPTIONS holds them
     src
     third_party
     ${LBA2CC_DIR}/LIB386/H

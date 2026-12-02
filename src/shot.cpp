@@ -2,7 +2,7 @@
 // Uncompressed deflate blocks, so no zlib.
 #include "shot.h"
 
-#include "host.h"
+#include "OPTIONS_HOST.H"
 
 #include <SVGA/SCREEN.H>
 

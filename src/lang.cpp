@@ -1,4 +1,4 @@
-#include "lang.h"
+#include "OPTIONS_LANG.H"
 
 #include "MENU_HELP.H"
 #include "MENU_LABELS.H"

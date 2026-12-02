@@ -1,7 +1,7 @@
 #include "screen_font.h"
 
-#include "host.h"
-#include "ui.h"
+#include "OPTIONS_HOST.H"
+#include "OPTIONS_UI.H"
 #include "prop_scale.h"
 
 #include <SVGA/CLIP.H>

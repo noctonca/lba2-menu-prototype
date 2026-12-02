@@ -1,6 +1,6 @@
 #include "pad_icons.h"
 
-#include "ui.h"
+#include "OPTIONS_UI.H"
 
 #include <SVGA/CLIP.H>
 #include <SVGA/SCREEN.H>

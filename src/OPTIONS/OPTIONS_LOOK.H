@@ -1,7 +1,7 @@
 // How the menu looks beyond the game's own pieces: the face its text is drawn in, the game
 // menu's title and the save picture's place, and what is behind the menu in a game.
 //
-// The drawing (menu_draw.cpp) reaches these only through this door. Here they are the
+// The drawing (OPTIONS_DRAW.CPP) reaches these only through this door. Here they are the
 // prototype's: Zilla Slab beside the game font, the intro's logo with the cc and the
 // wordmark, the fire in it, the proportional scale, and a game drawn in code. lba2cc answers
 // the same calls with what it has: the game font, its own game behind the menu, and the logo
@@ -10,7 +10,7 @@
 
 #include <SYSTEM/ADELINE_TYPES.H>
 
-struct GameSpot;  // where a game is, game.h
+struct GameSpot;  // where a game is, OPTIONS_GAME.H
 
 // Once a frame, after the Text language is set and before anything is laid out: widths
 // follow the face.

@@ -43,7 +43,7 @@ GAME_PAGE_ROWS = 24
 # Actions per group on the Controls page (bindings.cpp kActions).
 CONTROL_GROUPS = [5, 6, 4, 7, 4, 4, 6]
 
-# Rows per group on the More options page (more_options.cpp kTuning).
+# Rows per group on the More options page (OPTIONS_MORE.CPP kTuning).
 MORE_OPTIONS_GROUPS = [22, 9, 7, 3, 2]
 MORE_OPTIONS_PAGE = "More options"
 

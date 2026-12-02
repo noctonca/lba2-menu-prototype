@@ -1,11 +1,11 @@
-// More options' rows and their values: the bench's answer to the door in menu_settings.h.
+// More options' rows and their values: the bench's answer to the door in OPTIONS_SETTINGS.H.
 //
 // A copy of lba2cc's settings tables at e3a3f847: every row with a console name and no row
 // in Options (cam_interior and Fix retail bugs have one), with its default, range and console
 // help as written. In lba2cc the door reads those tables themselves, through Settings_Apply.
-#include "menu_settings.h"
+#include "OPTIONS_SETTINGS.H"
 
-#include "trace.h"
+#include "OPTIONS_TRACE.H"
 
 #include <stdio.h>
 #include <string.h>

@@ -1,10 +1,10 @@
-// What a new build tells a player: a trial (whats_new.h). The builds and the things are
+// What a new build tells a player: a trial (OPTIONS_WHATSNEW.H). The builds and the things are
 // stand-ins; in lba2cc each setting's table row would carry its two builds, and lba2.cfg the
 // last build run and what was seen.
-#include "whats_new.h"
+#include "OPTIONS_WHATSNEW.H"
 
-#include "menu_internal.h"
-#include "trace.h"
+#include "OPTIONS_INTERNAL.H"
+#include "OPTIONS_TRACE.H"
 
 #include <assert.h>
 #include <stdio.h>
@@ -209,7 +209,7 @@ static void Opened() {
 // a row that Modern turned on is in Now on in Modern and nowhere else. The rows are the
 // settings themselves, so a player turns one off right there.
 template <int T, int G> static bool ThingIn() { return IsNew(T) && GroupOf(T) == G; }
-// Its texts are still named by their English (menu_text.h TEXT_EN_*), until the page names ids.
+// Its texts are still named by their English (OPTIONS_TEXT.H TEXT_EN_*), until the page names ids.
 #define THING_ROW(t, g)                                                                                       \
     {kThings[t].setting >= 0 ? R_SETTING : R_ACTION,                                                          \
      kThings[t].setting >= 0 ? NO_TEXT : EN_LABEL("Camera holds its direction"),                             \

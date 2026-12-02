@@ -36,11 +36,11 @@ The menu is in files with one job each, cut where the menu plan cuts lba2cc's
 
 | File | Holds | In lba2cc |
 |---|---|---|
-| `src/menu.cpp` | the loop: the stack of pages, the question, the kinds of row and what each does, the pointer | `OPTIONS_MENU.CPP` |
+| `src/OPTIONS/OPTIONS_MENU.CPP` | the loop: the stack of pages, the question, the kinds of row and what each does, the pointer | `OPTIONS_MENU.CPP` |
 | `src/menu_pages.cpp` | the row tables of the Options pages and of the game menu, Load game and Save game | `OPTIONS_PAGES.CPP` |
-| `src/menu_draw.cpp` | the view: both layouts, the draw record, the pointer's targets | `OPTIONS_DRAW.CPP` |
+| `src/OPTIONS/OPTIONS_DRAW.CPP` | the view: both layouts, the draw record, the pointer's targets | `OPTIONS_DRAW.CPP` |
 | `src/bindings.cpp` | Keys and buttons: its pages, its kind of row, its own view | `OPTIONS_KEYS.CPP` |
-| `src/more_options.cpp` | More options: its page, its kind of row, its own view | `OPTIONS_MORE.CPP` |
+| `src/OPTIONS/OPTIONS_MORE.CPP` | More options: its page, its kind of row, its own view | `OPTIONS_MORE.CPP` |
 | `src/menu_settings.cpp` | a stand-in: the example settings, and the presets, undo and reset over them | the presets go to `OPTIONS_PRESETS.CPP`; the values are lba2cc's settings tables |
 | `src/fake_game.cpp` | a stand-in: the saves and the game around the menu | none: lba2cc has the game |
 | `src/menu_state.cpp` | what scripts and tests read and set: the switches, `set`, `open`, `state` | the console's `ui` commands |
@@ -48,14 +48,14 @@ The menu is in files with one job each, cut where the menu plan cuts lba2cc's
 
 Three headers say what crosses between them:
 
-- `src/menu_parts.h` is what a page in its own file needs: the page model
+- `src/OPTIONS/OPTIONS_PARTS.H` is what a page in its own file needs: the page model
   (`Row`, `Page`), a kind of row's handlers (`RowKind`), a page's (`PageHooks`),
   the question (`Question`), the draw record and the pointer's targets. Keys
   and buttons and More options use nothing else of the menu.
-- `src/menu_settings.h` and `src/game.h` are the menu's two doors to what is
+- `src/OPTIONS/OPTIONS_SETTINGS.H` and `src/OPTIONS/OPTIONS_GAME.H` are the menu's two doors to what is
   not the menu: the settings and presets, and the game and its saves. The
   loop, the tables and the view read and change a value only through them.
-- `src/menu_internal.h` is what the menu's own four files share. It is the
+- `src/OPTIONS/OPTIONS_INTERNAL.H` is what the menu's own four files share. It is the
   coupling between them, kept as one list so that it can be seen and kept
   short.
 
@@ -300,7 +300,7 @@ own keys:
 | Key | What it does |
 | --- | --- |
 | F1 | these keys on one line in the top margin (switch `overlay`); a switch's note takes the line for 2 s |
-| Shift+F1 | a trial of what a new build tells a player (switch `whatsnew`, off at start; see `src/whats_new.h`): 1 the first run after an update from a pretend 0.13.2: a gold dot after each new row's name and on the path to it, until the cursor has been on the row and left it; "What's new: Options." on the start screen until What's new is opened; and What's new first on Options, in three groups (now on in Modern, new settings, to try), for the whole run, and gone from the next run that starts with everything on it seen; 2 a later run of that build (as is Quit and Enter in the prototype); 3 a fresh install, which sees none of it. The dot is gold, chosen over pale cyan and soft green |
+| Shift+F1 | a trial of what a new build tells a player (switch `whatsnew`, off at start; see `src/OPTIONS/OPTIONS_WHATSNEW.H`): 1 the first run after an update from a pretend 0.13.2: a gold dot after each new row's name and on the path to it, until the cursor has been on the row and left it; "What's new: Options." on the start screen until What's new is opened; and What's new first on Options, in three groups (now on in Modern, new settings, to try), for the whole run, and gone from the next run that starts with everything on it seen; 2 a later run of that build (as is Quit and Enter in the prototype); 3 a fresh install, which sees none of it. The dot is gold, chosen over pale cyan and soft green |
 | F2 | the next screen size; Shift+F2 the previous (see Screen sizes) |
 | F3 | the green current-value plasma on the chosen preset, besides its "(current)" (switch `greencurrent`, off at start) |
 | F4 | long help: a row's short line, then a second window on Space or Y saying when or why to change it (switch `longhelp`, on at start; off is the short help alone) |
@@ -382,7 +382,7 @@ shaped as lba2cc's `MENU_LABELS.H`, and refuses a short row, an id twice, an
 empty text or a language whose printf markers differ from the English. The
 tables are drawn in the game font's code page (CP850), converted with lba2cc's
 own `CopyUtf8ToCp850`. Rows, pages, settings, questions and the legend name
-their texts by id (`src/menu_text.h`: `LABEL(MENU_LABEL_...)`,
+their texts by id (`src/OPTIONS/OPTIONS_TEXT.H`: `LABEL(MENU_LABEL_...)`,
 `HELP(MENU_HELP_...)`), and a text built of parts ("Label: Value",
 "Modern (current)") is built from the parts in the one language. Each text is
 asked for in a language: English is what `state`, the trace and the scripts
@@ -475,7 +475,7 @@ is the place (the menu, Advanced options, a page), settings are the values
 chosen there (Reset settings).
 
 The settings tables have no field saying which rows are experimental yet; the plan's ring field would give it, and the hand list in
-`more_options.cpp` stands in for it.
+`OPTIONS_MORE.CPP` stands in for it.
 
 A fifth group, From 1997, holds two rows the 1997 Options had for the
 machines of the day: Detail level (each step down takes away animated water,

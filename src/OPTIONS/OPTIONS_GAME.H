@@ -7,7 +7,15 @@
 // is settled these calls are the list of what such pages would ask of the engine.
 #pragma once
 
-#include "game_scene.h"
+#include <SYSTEM/ADELINE_TYPES.H>
+
+// Where a game is: an island, a scene on it and the moment. The view asks for the picture of
+// one (OPTIONS_LOOK.H); the bench draws it in code (game_scene.h).
+struct GameSpot {
+    int island;  // 0..4: Citadel Island, Desert Island, Emerald Moon, Otringal, Celebration Island
+    int scene;   // a place on it; each draws its own hills
+    U32 t;       // milliseconds of play, for what moves
+};
 
 enum { SAVES_MAX = 32 };
 

@@ -1,11 +1,11 @@
-// What a page in its own file needs of the menu (bindings.cpp, more_options.cpp): the page
+// What a page in its own file needs of the menu (bindings.cpp, OPTIONS_MORE.CPP): the page
 // model, the row kinds' and pages' handlers, the question, the draw record and the pointer's
-// targets, the voice. A page added later uses this and nothing of menu_internal.h, which is
+// targets, the voice. A page added later uses this and nothing of OPTIONS_INTERNAL.H, which is
 // for the menu's own files.
 #pragma once
 
-#include "menu_text.h"
-#include "ui.h"
+#include "OPTIONS_TEXT.H"
+#include "OPTIONS_UI.H"
 
 #include <stdio.h>
 
@@ -148,13 +148,13 @@ void Menu_SyncView();
 
 // The pages: the Options pages, then Keys and buttons (its groups) and a page of each group's
 // actions, which bindings.cpp makes from its tables (Bindings_Pages), then More options, a row
-// for each of its values, which more_options.cpp makes from its table (MoreOptions_Pages), then
+// for each of its values, which OPTIONS_MORE.CPP makes from its table (MoreOptions_Pages), then
 // the game menu and its two save lists, then What's new (whats_new.cpp).
 enum { KEY_GROUPS = 7 };  // bindings.cpp kGroups
 enum {
     P_HUB, P_PRESET, P_LANG, P_DISPLAY, P_SOUND, P_CONTROLS, P_ADVANCED, P_ORIGINAL,
     P_KEYS, P_KEY_GROUP, P_MORE = P_KEY_GROUP + KEY_GROUPS, P_MAIN, P_LOAD, P_SAVE,
-    P_WHATSNEW,  // a trial (whats_new.h)
+    P_WHATSNEW,  // a trial (OPTIONS_WHATSNEW.H)
     P_COUNT
 };
 void Bindings_Pages(Page *pages);     // fills pages[P_KEYS] and pages[P_KEY_GROUP + group]
@@ -187,7 +187,7 @@ struct DrawnRow {
     const char *fill;
     int x0, y0, x1, y1;
     bool dim, changed, marks;
-    bool isNew;     // wears What's new's mark (whats_new.h)
+    bool isNew;     // wears What's new's mark (OPTIONS_WHATSNEW.H)
     bool setting;   // a setting row: it shows a value
     int textLeft;   // where the label starts
     int textRight;  // where the label (or value) ends; > x1 means it spills
@@ -218,7 +218,7 @@ struct MenuPoint {
 int Menu_Points(const MenuPoint **out);  // the last draw's, for the self test
 
 // Centred in the row; wider than the row, from its left (8 in) and, with cursor, swinging.
-// What's new's dot (whats_new.h), centred on cx, yc, of radius r, in the colour on trial.
+// What's new's dot (OPTIONS_WHATSNEW.H), centred on cx, yc, of radius r, in the colour on trial.
 void Menu_NewDot(S32 cx, S32 yc, S32 r);
 void Menu_RowLabelCentred(S32 x0, S32 x1, S32 yc, const char *s, U8 colour, bool asIs = false, bool cursor = false);
 void Menu_DrawScrollBar(S32 x0, S32 y0, S32 y1, int first, int visible, int total);

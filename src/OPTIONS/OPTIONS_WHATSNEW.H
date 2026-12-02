@@ -16,7 +16,7 @@
 // Quit and starting again in the prototype is a later run (WhatsNew_NextRun).
 #pragma once
 
-#include "menu_parts.h"
+#include "OPTIONS_PARTS.H"
 
 #include <stdio.h>
 

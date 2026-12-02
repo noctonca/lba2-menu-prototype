@@ -1,6 +1,6 @@
 #include "prop_scale.h"
 
-#include "host.h"
+#include "OPTIONS_HOST.H"
 #include "screen_picture.h"
 
 #include <SVGA/CLIP.H>

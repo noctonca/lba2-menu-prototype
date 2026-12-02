@@ -1,11 +1,11 @@
-// The bench's answer to the look door (menu_look.h): Zilla Slab and the game font, the intro's
+// The bench's answer to the look door (OPTIONS_LOOK.H): Zilla Slab and the game font, the intro's
 // logo with the cc, the wordmark and its fire, the proportional scale, the game drawn in code.
 // lba2cc does not take this file; it answers the same calls with what it has.
-#include "menu_look.h"
+#include "OPTIONS_LOOK.H"
 
-#include "menu_internal.h"
+#include "OPTIONS_INTERNAL.H"
 
-#include "game_pieces.h"
+#include "OPTIONS_PIECES.H"
 #include "game_scene.h"
 #include "prop_scale.h"
 #include "screen_font.h"

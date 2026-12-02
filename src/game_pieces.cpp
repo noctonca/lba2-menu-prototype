@@ -1,7 +1,7 @@
-#include "game_pieces.h"
+#include "OPTIONS_PIECES.H"
 
-#include "host.h"
-#include "ui.h"
+#include "OPTIONS_HOST.H"
+#include "OPTIONS_UI.H"
 #include "screen_picture.h"
 
 #include <POLYGON/POLY.H>

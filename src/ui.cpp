@@ -1,7 +1,7 @@
-#include "ui.h"
+#include "OPTIONS_UI.H"
 
-#include "game_pieces.h"
-#include "host.h"
+#include "OPTIONS_PIECES.H"
+#include "OPTIONS_HOST.H"
 #include "screen_font.h"
 #include "prop_scale.h"
 
@@ -13,7 +13,7 @@
 #include <SVGA/PLOT.H>
 #include <SVGA/SCREEN.H>
 
-#include "lang.h"
+#include "OPTIONS_LANG.H"
 #include "pad_icons.h"
 
 #include <iterator>

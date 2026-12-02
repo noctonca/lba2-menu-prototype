@@ -1,10 +1,10 @@
-#include "bindings.h"
+#include "OPTIONS_BINDINGS.H"
 
-#include "host.h"
-#include "menu.h"
-#include "menu_parts.h"
-#include "trace.h"
-#include "ui.h"
+#include "OPTIONS_HOST.H"
+#include "OPTIONS.H"
+#include "OPTIONS_PARTS.H"
+#include "OPTIONS_TRACE.H"
+#include "OPTIONS_UI.H"
 
 #include <SVGA/CLIP.H>
 #include <SYSTEM/KEYBOARD_KEYS.H>
@@ -295,7 +295,7 @@ static bool g_waiting;
 static U32 g_waitStart, g_waitFrame;
 static char g_lastBound[96];
 // A key another action has: the page asks before it moves it, as Options asks before Classic
-// or Reset settings (menu_parts.h Question): the voice says who has it, two answer rows take
+// or Reset settings (OPTIONS_PARTS.H Question): the voice says who has it, two answer rows take
 // the actions' place, No first. Yes swaps (the other action gets this chip's old key, or
 // nothing); No or Esc keeps both as they were. What the question is about:
 static struct {
@@ -363,7 +363,7 @@ static int GroupCount(int g) {
     return n;
 }
 
-static_assert(GROUP_COUNT == KEY_GROUPS, "menu_parts.h KEY_GROUPS counts kGroups");
+static_assert(GROUP_COUNT == KEY_GROUPS, "OPTIONS_PARTS.H KEY_GROUPS counts kGroups");
 
 static bool OnGroups() { return Menu_TopPage() == P_KEYS; }
 
@@ -382,7 +382,7 @@ static int CursorAction() { return OnGroups() ? -1 : GroupFirst(CurrentGroup()) 
 static Row s_groupRows[1 + GROUP_COUNT];
 static Row s_actionRows[ACTION_COUNT];
 
-// What the pages bring the menu's loop (menu_parts.h): their view, voice, place and state,
+// What the pages bring the menu's loop (OPTIONS_PARTS.H): their view, voice, place and state,
 // the wait and the question that take every key, and a binding row's keys. The groups page
 // also takes Del (the device's defaults); a group's page starts on its first chip.
 static void BindingKeys(const Row &);
@@ -410,7 +410,7 @@ static const PageHooks kGroupHooks = BINDINGS_HOOKS(Bindings_GroupOpened, NULL);
 
 void Bindings_Pages(Page *pages) {
     Menu_SetRowKind(R_BINDING, &kBindingKind);
-    // Its texts are still named by their English (menu_text.h TEXT_EN_*), until it names ids.
+    // Its texts are still named by their English (OPTIONS_TEXT.H TEXT_EN_*), until it names ids.
     s_groupRows[0] = {R_RETURN, HQR(26), 0, NO_TEXT, NULL, NULL, NO_TEXT};  // "Return to previous menu", TEXT.HQR
     for (int g = 0; g < GROUP_COUNT; g++)
         s_groupRows[1 + g] = {R_CATEGORY, EN_LABEL(kGroups[g].name), P_KEY_GROUP + g, EN_HELP(kGroups[g].help), NULL,

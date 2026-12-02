@@ -3,11 +3,11 @@
 // This is the menu's one door to the values. Here they are examples held in memory
 // (menu_settings.cpp); in lba2cc the same calls go to its settings tables, through
 // Settings_Apply, and to the menu's own table of ring, presets-set and switch fields
-// (docs/plan/MENU_PLAN.md). The loop, the rows and the drawing in menu.cpp read and change
+// (docs/plan/MENU_PLAN.md). The loop, the rows and the drawing in OPTIONS_MENU.CPP read and change
 // a setting only through these, so carrying them over changes this file's other side alone.
 #pragma once
 
-#include "menu_text.h"
+#include "OPTIONS_TEXT.H"
 
 #include <stddef.h>
 
@@ -15,7 +15,7 @@
 
 // Every setting More options lists, with its value. Here they are a copy of lba2cc's settings
 // tables held in memory (menu_tuning.cpp); in lba2cc the same calls read those tables, so
-// more_options.cpp, which draws the page and takes its keys, comes over unchanged.
+// OPTIONS_MORE.CPP, which draws the page and takes its keys, comes over unchanged.
 enum TuningKind { TUNING_TOGGLE, TUNING_CHOICE, TUNING_NUMBER };
 enum { TUNING_ANY = 99999 };  // no bound in the table (SETTING_MIN_NONE, SETTING_MAX_NONE)
 enum { TUNING_MAX = 48 };

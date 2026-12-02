@@ -1,8 +1,8 @@
 // The pages as data: the row tables of Options and of the game menu, Load game and Save game.
-#include "menu.h"
+#include "OPTIONS.H"
 
-#include "menu_internal.h"
-#include "whats_new.h"
+#include "OPTIONS_INTERNAL.H"
+#include "OPTIONS_WHATSNEW.H"
 
 #include <stdio.h>
 
@@ -34,7 +34,7 @@ static bool AutoCamera() { return Settings_Value(S_CAM_OUT) == 1; }  // Invert a
 
 static const Row kHubRows[] = {
     {R_RETURN, LABEL(MENU_LABEL_RETURN_GAME), 0, HELP(MENU_HELP_RETURN_GAME), NULL, NULL, NO_TEXT},
-    // A trial (whats_new.h): there while something on it is still unseen. First, so it is in
+    // A trial (OPTIONS_WHATSNEW.H): there while something on it is still unseen. First, so it is in
     // view where the game menu's line sends the player; Options still opens on the preset row
     // (OpeningRow), as it always has.
     {R_CATEGORY, LABEL(MENU_LABEL_WHATS_NEW), P_WHATSNEW, HELP(MENU_HELP_WHATS_NEW), WhatsNew_Offered, NULL, NO_TEXT},

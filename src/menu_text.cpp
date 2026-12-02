@@ -1,11 +1,11 @@
-// The bench's answer to the text door (menu_text.h): the generated tables, in CP850 (lang.cpp),
+// The bench's answer to the text door (OPTIONS_TEXT.H): the generated tables, in CP850 (lang.cpp),
 // and the game's own TEXT.HQR for the 1997 rows (host.cpp). In lba2cc the same call is
 // answered by its MENU_LABELS and MENU_HELP tables and GetMultiText.
-#include "menu_text.h"
+#include "OPTIONS_TEXT.H"
 
-#include "host.h"
-#include "lang.h"
-#include "ui.h"
+#include "OPTIONS_HOST.H"
+#include "OPTIONS_LANG.H"
+#include "OPTIONS_UI.H"
 
 #include <assert.h>
 

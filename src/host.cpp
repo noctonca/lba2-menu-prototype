@@ -1,4 +1,4 @@
-#include "host.h"
+#include "OPTIONS_HOST.H"
 #include "screen_font.h"
 #include "video_logo.h"
 
@@ -32,7 +32,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "game_pieces.h"
+#include "OPTIONS_PIECES.H"
 #include "screen_picture.h"
 #include "prop_scale.h"
 
