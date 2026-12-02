@@ -88,7 +88,7 @@ static bool RunCommand(Runner &r, const char *line) {
     int n = sscanf(line, "%31s %511s %63s", cmd, a, b);
     if (n <= 0 || cmd[0] == '#')
         return true;
-    Trace("cmd %s", line);
+    Menu_Trace("cmd %s", line);
     if (!strcmp(cmd, "key")) {
         UiKey k;
         if (!Host_KeyByName(a, &k)) {
@@ -450,7 +450,7 @@ int Lba2Main(int argc, char *argv[]) {
             return 2;
         }
         live = true;
-        Trace("control file %s", control);
+        Menu_Trace("control file %s", control);
     }
     std::string pending;
 
@@ -539,7 +539,7 @@ int Lba2Main(int argc, char *argv[]) {
         if (headless && !live && run.next >= run.lines.size() && run.waitFrames == 0)
             break;
     }
-    Trace("exit");
+    Menu_Trace("exit");
     Host_Shutdown();
     return 0;
 }

@@ -20,7 +20,7 @@
 void Look_BeginFrame() {
     ScreenFont_SetSubpixel(sw_zsub != 0);
     PropScale_BeginFrame();
-    ScreenFont_Set(Settings_Value(S_FONT));
+    ScreenFont_Set(MenuSettings_Value(S_FONT));
     ScreenFont_BeginFrame();
     VideoLogo_BeginFrame();
     VideoLogo_SetIdle(sw_videologo);
@@ -183,7 +183,7 @@ void Menu_ReplayOpening() { g_openingDue = true; }
 void Look_PictureBetween(const U8 *pic, S32 x, S32 above, S32 firstRow, bool beforeGame) {
     const S32 frameH = SAVE_PICTURE_H + 2, free = firstRow - above - 1 - frameH;
     const S32 y = above + 1 + free / 2 + 1;
-    const Row *r = CursorRow();
+    const Row *r = Menu_CursorRow();
     const bool onResume = r && r->type == R_GAME && r->arg == M_RESUME;
     if (pic && g_openingDue) {
         // Resume game's opening: the logo builds in and rests in the picture's place, then
@@ -203,7 +203,7 @@ void Look_PictureBetween(const U8 *pic, S32 x, S32 above, S32 firstRow, bool bef
             return;
         }
     }
-    if (!pic || (TopPage() == P_MAIN && !onResume)) {
+    if (!pic || (Menu_TopPage() == P_MAIN && !onResume)) {
         const MarkSize &m = kMarkPlace;
         if (LogoOn()) {  // the logo fills the picture's place, frame and all
             DrawLogoTitle(x - 1 + (SAVE_PICTURE_W + 2) / 2, y - 1, y - 1 + frameH - 1, m, false);

@@ -47,7 +47,7 @@ static bool IsNew(int t) {
     const char *last = LastRun();
     if (!last)
         return false;
-    const int was = Build(last), now = Build(kVersionString);
+    const int was = Build(last), now = Build(kMenuVersionString);
     const Thing &k = kThings[t];
     const bool arrived = Build(k.arrived) > was && Build(k.arrived) <= now;
     const bool turnedOn = k.onInModern && Build(k.onInModern) > was && Build(k.onInModern) <= now;
@@ -107,7 +107,7 @@ void WhatsNew_NextRun() {
         g_seen[g_on] = true;  // the cursor was on it when the run ended
     g_on = -1;
     StartRun();
-    Trace("whats new: a later run of this build");
+    Menu_Trace("whats new: a later run of this build");
 }
 
 static int TuningIndex(const char *name) {
@@ -166,7 +166,7 @@ bool WhatsNew_TuningNew(int i) {
 
 // A row on the page wears the mark (the hub's categories, a category's settings).
 static bool PageHasNew(int page) {
-    const Page &p = g_pages[page];
+    const Page &p = g_menuPages[page];
     for (int i = 0; i < p.count; i++) {
         const Row &r = p.rows[i];
         if (r.shown && !r.shown())
@@ -202,7 +202,7 @@ template <int T> static bool ThingShown() { return IsNew(T); }
 template <int G> static bool HeadShown() { return GroupShown(G); }
 static void Opened() {
     g_opened = true;
-    Trace("whats new opened");
+    Menu_Trace("whats new opened");
 }
 
 // Each thing's row under each group's head it can be in, shown in the one that holds:
@@ -248,7 +248,7 @@ void WhatsNew_WriteState(FILE *f) {
         if (!IsNew(t))
             continue;
         static const char *const kGroup[] = {"on in modern", "new", "try"};
-        const char *name = kThings[t].setting >= 0 ? Settings_Def(kThings[t].setting).id : kThings[t].more;
+        const char *name = kThings[t].setting >= 0 ? MenuSettings_Def(kThings[t].setting).id : kThings[t].more;
         fprintf(f, "%s{\"id\":\"%s\",\"group\":\"%s\",\"seen\":%s}", first ? "" : ",", name, kGroup[GroupOf(t)],
                 g_seen[t] ? "true" : "false");
         first = false;

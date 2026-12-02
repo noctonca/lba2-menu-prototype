@@ -380,7 +380,7 @@ S32 Ui_ChipWidth(const char *key, S32 scale, int pad) {
     return PadIcons_Width(key, scale, pad) + 8 * scale;
 }
 
-int g_roleInk = 1;
+int g_menuRoleInk = 1;
 
 // The Xbox pad's A green and B red (pad_icons.cpp), so a keyboard's Enter and Esc read as
 // the pad's A and B do.
@@ -467,9 +467,9 @@ static void ChipBody(S32 x, S32 y, S32 x1, S32 y1, bool cadre, bool lit) {
 }
 
 static U8 ChipInk(bool lit, int roles) {
-    if (!lit && g_roleInk && roles == CHIP_ROLE_CONFIRM)
+    if (!lit && g_menuRoleInk && roles == CHIP_ROLE_CONFIRM)
         return INK_ROLE_CONFIRM;
-    if (!lit && g_roleInk && roles == CHIP_ROLE_BACK)
+    if (!lit && g_menuRoleInk && roles == CHIP_ROLE_BACK)
         return INK_ROLE_BACK;
     return lit ? INK_WHITE : INK_CONFIG_MENU;
 }

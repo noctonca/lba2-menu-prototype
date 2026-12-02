@@ -326,11 +326,10 @@ static const Question kAskResetButtons = {"reset buttons", EN_LABEL("Confirm gam
 
 static bool g_bindingsReady;
 
-static bool Wide() { return Menu_Wide(); }
 
 // Wide, the column names sit inside the first row, so the actions start on the top margin
 // level with the groups. The one column keeps its heads above, as 1997's page.
-static bool HeadsInRow() { return Wide(); }
+static bool HeadsInRow() { return Menu_Wide(); }
 
 // The columns this view shows: 0 Key 1, 1 Key 2, 2 the pad. One device per view; Tab switches.
 static int Columns(int *out) {
@@ -445,7 +444,7 @@ void Bindings_Open() {
         ResetBindings();
         g_bindingsReady = true;
     }
-    Trace("bindings open device=%s", DeviceName(g_device));
+    Menu_Trace("bindings open device=%s", DeviceName(g_device));
 }
 
 // The page left by other means (`open` another page): nothing waits.
@@ -550,7 +549,7 @@ static void Bind(int action, int column, int code) {
         g_swap.action = action, g_swap.column = column, g_swap.code = code;
         g_swap.holder = holder, g_swap.slot = slot;
         Menu_Ask(column < 2 ? &kAskSwapKey : &kAskSwapButton);
-        Trace("bind asks action=\"%s\" column=\"%s\" key=\"%s\" holder=\"%s\"", kActions[action].name,
+        Menu_Trace("bind asks action=\"%s\" column=\"%s\" key=\"%s\" holder=\"%s\"", kActions[action].name,
               ColumnHead(column), name, kActions[holder].name);
         return;
     }
@@ -567,7 +566,7 @@ static void Bind(int action, int column, int code) {
         PadName(code, name, sizeof name);
     }
     int other = ConflictOf(action, column);
-    Trace("bind action=\"%s\" column=\"%s\" key=\"%s\" was=\"%s\"%s%s%s", kActions[action].name, ColumnHead(column),
+    Menu_Trace("bind action=\"%s\" column=\"%s\" key=\"%s\" was=\"%s\"%s%s%s", kActions[action].name, ColumnHead(column),
           name, was[0] ? was : "-", other >= 0 ? " conflict=\"" : "", other >= 0 ? kActions[other].name : "",
           other >= 0 ? "\"" : "");
     snprintf(g_lastBound, sizeof g_lastBound, "%s", name);
@@ -587,7 +586,7 @@ static void Swap() {
     if (old && g_bind[h][other] == old)
         g_bind[h][k] = 0;  // it had the old key already: one key in both slots says nothing
     Bind(a, c, g_swap.code);  // the holder no longer has it, so this goes in
-    Trace("swap action=\"%s\" key=\"%s\" holder=\"%s\" gets=\"%s\"", kActions[a].name, name, kActions[h].name,
+    Menu_Trace("swap action=\"%s\" key=\"%s\" holder=\"%s\" gets=\"%s\"", kActions[a].name, name, kActions[h].name,
           gave[0] ? gave : "-");
 }
 
@@ -619,7 +618,7 @@ static void StartWaiting() {
     g_waiting = true;
     g_waitStart = Host_TimeMs();
     g_waitFrame = Host_Frame();
-    Trace("bindings wait action=\"%s\" column=\"%s\"", kActions[CursorAction()].name, ColumnHead(CursorColumn()));
+    Menu_Trace("bindings wait action=\"%s\" column=\"%s\"", kActions[CursorAction()].name, ColumnHead(CursorColumn()));
 }
 
 static void UpdateWaiting() {
@@ -631,7 +630,7 @@ static void UpdateWaiting() {
     bool cancel = raw == K_ESC || (raw == 0 && Host_Pressed(KEY_ESC)) || (column >= 2 && raw == PAD_START);
     if (cancel) {
         g_waiting = false;
-        Trace("bindings wait cancelled");
+        Menu_Trace("bindings wait cancelled");
         return;
     }
     if (raw && ((column < 2) == (raw < PAD_CODE_BASE))) {
@@ -641,7 +640,7 @@ static void UpdateWaiting() {
     }
     if (Host_TimeMs() - g_waitStart > 5000) {
         g_waiting = false;
-        Trace("bindings wait timed out");
+        Menu_Trace("bindings wait timed out");
     }
 }
 
@@ -650,7 +649,7 @@ void Bindings_SwitchDevice() {
         return;
     g_device ^= 1;
     g_column = 0;
-    Trace("bindings device=%s", DeviceName(g_device));
+    Menu_Trace("bindings device=%s", DeviceName(g_device));
 }
 
 bool Bindings_StepColumn(int dir) {
@@ -666,7 +665,7 @@ bool Bindings_StepColumn(int dir) {
 static void BindingKeys(const Row &) {
     if (Host_Pressed(KEY_RIGHT))
         Bindings_StepColumn(+1);
-    if (Host_Pressed(KEY_LEFT) && !Bindings_StepColumn(-1) && Wide())
+    if (Host_Pressed(KEY_LEFT) && !Bindings_StepColumn(-1) && Menu_Wide())
         Menu_Back();
 }
 
@@ -680,7 +679,7 @@ static void ResetDevice(int device) {
             g_bind[a][3] = kActions[a].pad[1];
         }
     }
-    Trace("reset bindings device=%s", DeviceName(device));
+    Menu_Trace("reset bindings device=%s", DeviceName(device));
 }
 
 void Bindings_AskReset() {
@@ -691,7 +690,7 @@ static void ResetDeviceInView() { ResetDevice(g_device); }
 
 void Bindings_Enter() {
     if (FixedChip(CursorAction(), CursorColumn()))
-        Trace("fixed action=\"%s\"", kActions[CursorAction()].name);
+        Menu_Trace("fixed action=\"%s\"", kActions[CursorAction()].name);
     else
         StartWaiting();
 }
@@ -699,14 +698,14 @@ void Bindings_Enter() {
 void Bindings_Clear() {
     const int a = CursorAction(), c = CursorColumn();
     if (FixedChip(a, c)) {
-        Trace("fixed action=\"%s\"", kActions[a].name);
+        Menu_Trace("fixed action=\"%s\"", kActions[a].name);
         return;
     }
     if (c < 2)
         g_bind[a][c] = 0;
     else
         g_bind[a][2] = g_bind[a][3] = 0;
-    Trace("clear action=\"%s\" column=\"%s\"", kActions[a].name, ColumnHead(c));
+    Menu_Trace("clear action=\"%s\" column=\"%s\"", kActions[a].name, ColumnHead(c));
 }
 
 bool Bindings_Busy() { return g_waiting; }
@@ -715,7 +714,7 @@ void Bindings_PointChip(int chip) {
     int cols[3];
     if (chip >= 0 && chip < Columns(cols) && chip != g_column) {
         g_column = chip;
-        Trace("chip %s (pointer)", ColumnHead(cols[chip]));
+        Menu_Trace("chip %s (pointer)", ColumnHead(cols[chip]));
     }
 }
 
@@ -803,8 +802,8 @@ static void ChipLayout(S32 rowX1, const int *cols, int ncols, S32 *x0, S32 *w) {
     S32 s = ChipScale();
     // One column: 58 holds the same 6 letters of the 8x8 font as 60 (and the pad view's one
     // chip the same 14), and leaves "Behavior action" 8 clear of its chip (decided 2026-11-03).
-    S32 chipW = (Wide() ? 60 : 58) * s, step = chipW + 8;
-    S32 right = rowX1 - (Wide() ? 24 : 12);
+    S32 chipW = (Menu_Wide() ? 60 : 58) * s, step = chipW + 8;
+    S32 right = rowX1 - (Menu_Wide() ? 24 : 12);
     if (ncols == 1) {
         w[0] = 2 * chipW + 8;
         x0[0] = right - w[0] + 1;
@@ -932,7 +931,7 @@ static void Legend(const char **keys, MenuText *words, int *n) {
     }
     // The actions page too where the band's two columns have room: Esc goes back to the
     // groups. In the one column a fourth key would shrink the legend's line to 1x.
-    if (OnGroups() || Wide())
+    if (OnGroups() || Menu_Wide())
         keys[*n] = "Esc", words[(*n)++] = EN_LABEL("Back");
 }
 
@@ -942,7 +941,7 @@ static void DrawActions(S32 x0, S32 x1, S32 headsTop, S32 limit, const char *pan
     if (Menu_Asking()) {
         // A key in use asks: the two answers in place of the actions, as Options draws its
         // questions: wide, labels on the pane's label edge; one column, centred.
-        Menu_DrawAnswers(pane, x0, x1, headsTop, !Wide());
+        Menu_DrawAnswers(pane, x0, x1, headsTop, !Menu_Wide());
         return;
     }
     int cols[3];
@@ -1129,7 +1128,7 @@ static void DrawColumnControls() {
 
 void Bindings_Draw() {
     g_chipCount = g_headCount = 0;
-    if (Wide())
+    if (Menu_Wide())
         DrawWideControls();
     else
         DrawColumnControls();

@@ -285,7 +285,7 @@ static void ApplyPreset(int p) {
             g_val[s] = PresetValue(p, s);
     Tuning_PresetDefaults();  // the tuning values; the player's rows on More options stay
     SetScreenTo(PresetScreen(p));
-    Trace("apply preset=%s", MenuText_En(kPresetNames[p]));
+    Menu_Trace("apply preset=%s", MenuText_En(kPresetNames[p]));
 }
 
 // Every setting but the languages back as a fresh install has it, every More options row,
@@ -305,7 +305,7 @@ static void ResetSettings() {
     g_preset = 0;
     g_presetBackup.have = false;
     SetScreenTo(NativeScreen());
-    Trace("reset settings");
+    Menu_Trace("reset settings");
 }
 
 static const char *ValueText(int s, char *buf, size_t n, int lang) {
@@ -364,35 +364,35 @@ static void ChangeSetting(int s, int dir) {
     if (v != g_val[s]) {
         g_val[s] = v;
         char buf[32];
-        Trace("set %s=%s", st.id, ValueText(s, buf, sizeof buf, 0));
+        Menu_Trace("set %s=%s", st.id, ValueText(s, buf, sizeof buf, 0));
     }
 }
 
 // ───────────────────────────── What the menu asks ─────────────────────────────
 
-const Setting &Settings_Def(int s) { return kSettings[s]; }
-int Settings_Value(int s) { return g_val[s]; }
-bool Settings_Put(int s, int value) {
+const Setting &MenuSettings_Def(int s) { return kSettings[s]; }
+int MenuSettings_Value(int s) { return g_val[s]; }
+bool MenuSettings_Put(int s, int value) {
     if (value < 0 || value > kSettings[s].max)
         return false;
     g_val[s] = value;
     return true;
 }
-void Settings_Step(int s, int dir) { ChangeSetting(s, dir); }
-const char *Settings_ValueText(int s, char *buf, size_t n, int lang) { return ValueText(s, buf, n, lang); }
-bool Settings_Changed(int s) { return ValueChanged(s); }
-void Settings_Fresh() {
+void MenuSettings_Step(int s, int dir) { ChangeSetting(s, dir); }
+const char *MenuSettings_ValueText(int s, char *buf, size_t n, int lang) { return ValueText(s, buf, n, lang); }
+bool MenuSettings_Changed(int s) { return ValueChanged(s); }
+void MenuSettings_Fresh() {
     for (int s = 0; s < S_COUNT; s++)
         g_val[s] = FreshValue(s);
     g_preset = 0;
 }
-int *Settings_Slot(int s) { return &g_val[s]; }
+int *MenuSettings_Slot(int s) { return &g_val[s]; }
 
 int Presets_Chosen() { return g_preset; }
 MenuText Presets_Name(int preset) { return kPresetNames[preset]; }
 bool Presets_Changed() { return PresetChanged(); }
 void Presets_Apply(int preset) { ApplyPreset(preset); }
-void Settings_ResetAll() { ResetSettings(); }
+void MenuSettings_ResetAll() { ResetSettings(); }
 
 static Backup &BackupOf(int which) { return which == BACK_RESET ? g_resetBackup : g_presetBackup; }
 int Presets_UndoNames(int which, const char **names) { return BackupDiffers(BackupOf(which), names); }

@@ -155,12 +155,12 @@ static int SaveNow(int over) {
     }
     SortSaves();
     g_unsaved = false;
-    Trace("save %s", g_playingWhat);
+    Menu_Trace("save %s", g_playingWhat);
     return FindSave(g_playingWhat);
 }
 
 static void DeleteSave(int i) {
-    Trace("delete %s", g_saves[i]);
+    Menu_Trace("delete %s", g_saves[i]);
     for (; i + 1 < g_saveCount; i++)
         memcpy(g_saves[i], g_saves[i + 1], sizeof g_saves[i]);
     g_saveCount--;
@@ -197,7 +197,7 @@ void Game_New() {
     g_playingWhat[0] = 0;
     snprintf(g_island, sizeof g_island, "%s", kIslands[0]);  // a new game starts on Citadel Island
     g_spot = {0, 0, 0};
-    Trace("new game");
+    Menu_Trace("new game");
 }
 
 void Game_Load(int i) {
@@ -212,14 +212,14 @@ void Game_Load(int i) {
             *date = 0;
         g_spot = SpotOf(g_saves[i]);
     }
-    Trace("load %s", g_playingWhat);
+    Menu_Trace("load %s", g_playingWhat);
 }
 
 void Game_ResumeCurrent() {
     snprintf(g_playingWhat, sizeof g_playingWhat, "%s", g_currentWhat);
     snprintf(g_island, sizeof g_island, "%s", g_currentIsland);
     g_spot = g_currentSpot;
-    Trace("resume %s", g_playingWhat);
+    Menu_Trace("resume %s", g_playingWhat);
 }
 
 int Game_Save(int over) { return SaveNow(over); }
@@ -266,12 +266,12 @@ void Game_NextScene() {
     }
     g_autosaveSpot = g_spot;
     snprintf(g_autosaveIsland, sizeof g_autosaveIsland, "%s", g_island);
-    Trace("scene %s %d", g_island, g_spot.scene);
+    Menu_Trace("scene %s %d", g_island, g_spot.scene);
 }
 
 void Game_Quit() {
     g_quitShown = true;
-    Trace("quit chosen");
+    Menu_Trace("quit chosen");
 }
 bool Game_QuitShown() { return g_quitShown; }
 void Game_StartAgain() {

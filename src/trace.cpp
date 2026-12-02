@@ -18,7 +18,7 @@ void Trace_Open(const char *path) {
 
 void Trace_SetFrame(unsigned frame) { s_frame = frame; }
 
-void Trace(const char *fmt, ...) {
+void Menu_Trace(const char *fmt, ...) {
     if (s_quiet && !s_file)
         return;
     char msg[512];

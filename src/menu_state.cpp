@@ -13,10 +13,10 @@
 #include <string.h>
 
 // Switches (prototype aids; every review switch was pruned 2026-11-12, keeping what was decided).
-int sw_overlay = 0;
+int g_menuSwOverlay = 0;
 // Help typed on every cursor move (decided 2026-11-03); 1 shows it whole at once, for the self test.
-int sw_whole = 0;
-int sw_propscale = 5;  // proportional scale (prop_scale.h), mode 5 decided 2026-11-16
+int g_menuSwWhole = 0;
+int g_menuSwPropscale = 5;  // proportional scale (prop_scale.h), mode 5 decided 2026-11-16
 int sw_zsub = 0;       // Zilla Slab letters at quarter pixels
 // The intro's logo in the product name's place (a trial, 2026-11-17; video_logo.h): 0 the
 // wordmark; 1 the logo, its ripple every 30 seconds at half the video's height; 2 that
@@ -33,20 +33,20 @@ int sw_videologo = 1;
 int sw_opening = 1;
 int sw_logosub = 0;    // 1 = CLASSIC COMMUNITY kept under the logo in the picture's place
 int sw_logocc = 1;     // the cc under the logo's 2; 0 = the logo as the intro has it
-int sw_legendfit = 1;  // the help window's legend at the size that fits (EPmager, 2026-11-16)
+int g_menuSwLegendfit = 1;  // the help window's legend at the size that fits (EPmager, 2026-11-16)
 // The chosen preset: "(current)" after its name always; 1 also gives it the green
 // current-value plasma, as before (EPmager, 2026-11-11: green and the blue cursor read alike,
 // so he asked for the words alone). F3; off at start, to show his proposal.
-int sw_greencurrent = 0;
+int g_menuSwGreencurrent = 0;
 // Long help (asked for 2026-11-12, after the short help read as too short to be useful): a row's
 // help is its short line, then a second window saying when or why to change it, turned with
 // Space or the pad's Y ("More" in the legend); no 750 px cap. 0: the short help alone, as the
 // 2026-11-03 cap left it. F4.
-int sw_longhelp = 1;
+int g_menuSwLonghelp = 1;
 // The pointer used last, as the host has it, or fixed for a test: switch pointer, 1 the mouse,
 // 2 a finger (the self test's combos lay every screen out as each shows it).
 static int sw_pointer = 0;
-int LastPointer() { return sw_pointer ? sw_pointer : Host_LastPointer(); }
+int Menu_LastPointer() { return sw_pointer ? sw_pointer : Host_LastPointer(); }
 
 struct SwitchDef {
     const char *name;
@@ -55,21 +55,21 @@ struct SwitchDef {
     int start;  // the value a fresh start has
 };
 static const SwitchDef kSwitches[] = {
-    {"overlay", &sw_overlay, 0, 1, 0},
-    {"padnames", Settings_Slot(S_PADNAMES), 0, 3, 0},  // the Button names row
-    {"whole", &sw_whole, 0, 1, 0},
-    {"greencurrent", &sw_greencurrent, 0, 1, 0},
+    {"overlay", &g_menuSwOverlay, 0, 1, 0},
+    {"padnames", MenuSettings_Slot(S_PADNAMES), 0, 3, 0},  // the Button names row
+    {"whole", &g_menuSwWhole, 0, 1, 0},
+    {"greencurrent", &g_menuSwGreencurrent, 0, 1, 0},
     {"padicons", &g_padIcons, 0, 1, 1},  // shapes for the pad's buttons on chips
-    {"roleink", &g_roleInk, 0, 1, 1},    // Enter green, Esc red in the legend
-    {"longhelp", &sw_longhelp, 0, 1, 1},  // a second window of help, turned with Space or Y
+    {"roleink", &g_menuRoleInk, 0, 1, 1},    // Enter green, Esc red in the legend
+    {"longhelp", &g_menuSwLonghelp, 0, 1, 1},  // a second window of help, turned with Space or Y
     {"pointer", &sw_pointer, 0, 2, 0},   // for tests: as if the mouse (1) or a finger (2) was used last
-    {"propscale", &sw_propscale, 0, 6, 5},  // the menu at a proportional scale (5, decided 2026-11-16), F5
+    {"propscale", &g_menuSwPropscale, 0, 6, 5},  // the menu at a proportional scale (5, decided 2026-11-16), F5
     {"zsub", &sw_zsub, 0, 1, 0},  // Zilla Slab letters at quarter pixels, F6
     {"videologo", &sw_videologo, 0, 3, 1},  // the intro's logo for the wordmark, F9
     {"logosub", &sw_logosub, 0, 1, 0},
     {"opening", &sw_opening, 0, 1, 1},  // Resume game's opening, Shift+F10 (on again: from the build-in)
     {"logocc", &sw_logocc, 0, 1, 1},  // Shift+F9
-    {"legendfit", &sw_legendfit, 0, 1, 1},  // the help window's legend fitted to its width, F8
+    {"legendfit", &g_menuSwLegendfit, 0, 1, 1},  // the help window's legend fitted to its width, F8
     // What a new build tells a player, a trial (OPTIONS_WHATSNEW.H): 1 the first run after an update
     // from a pretend 0.13.2, 2 a later run of it, 3 a fresh install. Shift+F1.
     {"whatsnew", &sw_whatsnew, 0, 3, 0},
@@ -101,9 +101,9 @@ bool Menu_SetSwitch(const char *name, int v) {
         *s.value = v;
         if (s.value == &sw_whatsnew)
             WhatsNew_Reset();  // as the player starts the build: nothing seen yet
-        g_voice.text[0] = 0;  // say it again under the new rules
-        Toast("%s = %d", name, v);
-        Trace("switch %s=%d", name, v);
+        g_menuVoice.text[0] = 0;  // say it again under the new rules
+        Menu_ToastF("%s = %d", name, v);
+        Menu_Trace("switch %s=%d", name, v);
         return true;
     }
     return false;
@@ -120,65 +120,65 @@ bool Menu_Open(const char *name) {
     Menu_SyncView();
     if (!strcmp(name, "Keys and buttons")) {
         Menu_Open("Controls and camera");
-        PutCursorOn(R_ACTION, A_KEYS);  // as Enter on it leaves it
-        Activate(*CursorRow());
-        UpdateVoice();
+        Menu_PutCursorOn(R_ACTION, A_KEYS);  // as Enter on it leaves it
+        Menu_Activate(*Menu_CursorRow());
+        Menu_UpdateVoice();
         return true;
     }
     if (!strcmp(name, "More options")) {
         Menu_Open("Advanced and reset");
-        PutCursorOn(R_ACTION, A_EXP);  // as Enter on it leaves it
-        Activate(*CursorRow());
+        Menu_PutCursorOn(R_ACTION, A_EXP);  // as Enter on it leaves it
+        Menu_Activate(*Menu_CursorRow());
         return true;
     }
     if (!strcmp(name, "What's new")) {  // from the hub's row, as Enter on it leaves it
         if (!WhatsNew_Offered())
             return false;  // no row to open it from: everything on it was seen
         Menu_Open("Options");
-        PutCursorOn(R_CATEGORY, P_WHATSNEW);
-        Activate(*CursorRow());
+        Menu_PutCursorOn(R_CATEGORY, P_WHATSNEW);
+        Menu_Activate(*Menu_CursorRow());
         return true;
     }
     if (!strcmp(name, "Console")) {
         Menu_Open("Advanced and reset");
-        PutCursorOn(R_ACTION, A_CONSOLE);
-        g_console = Host_LastInputWasPad() ? CON_READONLY : CON_FULL;
+        Menu_PutCursorOn(R_ACTION, A_CONSOLE);
+        g_menuConsole = Host_LastInputWasPad() ? CON_READONLY : CON_FULL;
         return true;
     }
-    g_console = CON_CLOSED;
-    if (const PageHooks *h = TopHooks(); h && h->left)
+    g_menuConsole = CON_CLOSED;
+    if (const PageHooks *h = Menu_TopHooks(); h && h->left)
         h->left();
     for (int p = P_MAIN; p <= P_SAVE; p++) {  // the game menu, and its pages from their rows
-        if (strcmp(MenuText_En(g_pages[p].name), name) != 0)
+        if (strcmp(MenuText_En(g_menuPages[p].name), name) != 0)
             continue;
-        g_asking = NULL;
+        g_menuAsking = NULL;
         Game_UnderMenu(p == P_SAVE);  // Save game is there only in a game
-        OpenGameMenu();
+        Menu_OpenGameMenu();
         if (p != P_MAIN) {
-            PutCursorOn(R_GAME, p == P_LOAD ? M_LOAD : M_SAVE);
-            Activate(*CursorRow());
+            Menu_PutCursorOn(R_GAME, p == P_LOAD ? M_LOAD : M_SAVE);
+            Menu_Activate(*Menu_CursorRow());
         }
-        Trace("open page=%s (control)", name);
+        Menu_Trace("open page=%s (control)", name);
         return true;
     }
     for (int p = 0; p < P_KEYS; p++) {  // Keys and buttons opens from its row, above
-        if (strcmp(MenuText_En(g_pages[p].name), name) != 0)
+        if (strcmp(MenuText_En(g_menuPages[p].name), name) != 0)
             continue;
         // Esc comes back to the page's own row on the hub, as after Enter on it.
-        int hubRow = OpeningRow(P_HUB);
-        for (int i = 0; i < g_pages[P_HUB].count; i++)
-            if (g_pages[P_HUB].rows[i].type != R_RETURN && g_pages[P_HUB].rows[i].arg == p)
+        int hubRow = Menu_OpeningRow(P_HUB);
+        for (int i = 0; i < g_menuPages[P_HUB].count; i++)
+            if (g_menuPages[P_HUB].rows[i].type != R_RETURN && g_menuPages[P_HUB].rows[i].arg == p)
                 hubRow = i;
         // As the Options key opens them in play: Esc from the hub goes back to the game.
-        g_asking = NULL;
+        g_menuAsking = NULL;
         Game_UnderOptions();
-        g_depth = 1;
-        g_stack[0].page = P_HUB;
-        g_stack[0].row = hubRow;
+        g_menuDepth = 1;
+        g_menuStack[0].page = P_HUB;
+        g_menuStack[0].row = hubRow;
         if (p != P_HUB)
-            Push(p);
-        g_scroll = 0;
-        Trace("open page=%s (control)", name);
+            Menu_Push(p);
+        g_menuScroll = 0;
+        Menu_Trace("open page=%s (control)", name);
         return true;
     }
     return false;
@@ -186,11 +186,11 @@ bool Menu_Open(const char *name) {
 
 bool Menu_Set(const char *id, int value) {
     for (int s = 0; s < S_COUNT; s++) {
-        if (strcmp(Settings_Def(s).id, id) != 0)
+        if (strcmp(MenuSettings_Def(s).id, id) != 0)
             continue;
-        if (!Settings_Put(s, value))
+        if (!MenuSettings_Put(s, value))
             return false;
-        Trace("set %s=%d (control)", id, value);
+        Menu_Trace("set %s=%d (control)", id, value);
         return true;
     }
     return Tuning_Set(id, value);
@@ -203,106 +203,106 @@ void Menu_Reset() {
     VideoLogo_Restart();
     Bindings_Reset();
     Tuning_Defaults();
-    g_asking = NULL;
-    g_answer = 0;
-    g_console = CON_CLOSED;
+    g_menuAsking = NULL;
+    g_menuAnswer = 0;
+    g_menuConsole = CON_CLOSED;
     Presets_ForgetBackups();
     WhatsNew_Reset();
-    g_scroll = 0;
-    g_toast[0] = 0;
-    g_toastUntil = 0;
+    g_menuScroll = 0;
+    g_menuToast[0] = 0;
+    g_menuToastUntil = 0;
     Menu_Init();
 }
 
 int Menu_DrawnRows(const DrawnRow **rows) {
-    *rows = g_drawn;
-    return g_drawnCount;
+    *rows = g_menuDrawn;
+    return g_menuDrawnCount;
 }
 
 void Menu_Help(MenuHelp *h) {
-    h->where = g_helpBox.shown ? g_helpBox.kind : "none";
-    h->x0 = g_helpBox.x0;
-    h->y0 = g_helpBox.y0;
-    h->x1 = g_helpBox.x1;
-    h->y1 = g_helpBox.y1;
-    h->needed = g_voiceNeeded;
+    h->where = g_menuHelpBox.shown ? g_menuHelpBox.kind : "none";
+    h->x0 = g_menuHelpBox.x0;
+    h->y0 = g_menuHelpBox.y0;
+    h->x1 = g_menuHelpBox.x1;
+    h->y1 = g_menuHelpBox.y1;
+    h->needed = g_menuVoiceNeeded;
     S32 page, pages;
     Voice_LastPage(&page, &pages);
-    if (!g_helpBox.shown)
+    if (!g_menuHelpBox.shown)
         page = pages = 0;  // no help this frame: the count is the last one drawn, elsewhere
     h->page = page;
     h->pages = pages;
-    h->max = g_voiceMax;
-    h->width = g_voiceWidth;
-    h->text = g_voice.text;
-    h->legend = g_legendBox.shown;
-    h->lx0 = g_legendBox.x0, h->ly0 = g_legendBox.y0, h->lx1 = g_legendBox.x1, h->ly1 = g_legendBox.y1;
-    h->legendScale = g_legendBox.scale;
+    h->max = g_menuVoiceMax;
+    h->width = g_menuVoiceWidth;
+    h->text = g_menuVoice.text;
+    h->legend = g_menuLegendBox.shown;
+    h->lx0 = g_menuLegendBox.x0, h->ly0 = g_menuLegendBox.y0, h->lx1 = g_menuLegendBox.x1, h->ly1 = g_menuLegendBox.y1;
+    h->legendScale = g_menuLegendBox.scale;
 }
 
-bool Menu_WantsQuit() { return g_quit; }
+bool Menu_WantsQuit() { return g_menuQuit; }
 
 const char *Menu_Layout() {
-    return Game_Playing() ? "game" : Game_QuitShown() ? "quit" : Wide() ? "wide" : "column";
+    return Game_Playing() ? "game" : Game_QuitShown() ? "quit" : Menu_Wide() ? "wide" : "column";
 }
 
 const char *Menu_PageName() {
-    return MenuText_En(g_pages[Top().page].name);
+    return MenuText_En(g_menuPages[Menu_Top().page].name);
 }
 
 // One for the hub; each page opened and a question add one.
 static int Depth() {
-    return g_depth + (g_asking ? 1 : 0);
+    return g_menuDepth + (g_menuAsking ? 1 : 0);
 }
 
 const char *Menu_CursorLabel() {
     static char buf[160];
-    const Row *r = MenuClosed() ? NULL : CursorRow();
+    const Row *r = Menu_Closed() ? NULL : Menu_CursorRow();
     if (!r || r->type == R_TUNING)  // More options' rows are named by its own getters
         return "";
-    return r->type == R_PRESET_ROW ? PresetRowLabel(buf, sizeof buf, 0) : RowLabel(*r, 0);
+    return r->type == R_PRESET_ROW ? Menu_PresetRowLabel(buf, sizeof buf, 0) : Menu_RowLabel(*r, 0);
 }
 
 int Menu_Where(char *buf, size_t n) {
-    if (MenuClosed()) {
+    if (Menu_Closed()) {
         snprintf(buf, n, "%s", Game_Playing() ? "game" : "quit");
         return 0;
     }
-    if (const PageHooks *h = TopHooks(); h && h->where)
+    if (const PageHooks *h = Menu_TopHooks(); h && h->where)
         return Depth() + h->where(buf, n);  // a page with its own view says where its cursor is
-    if (g_console) {
+    if (g_menuConsole) {
         snprintf(buf, n, "%s | %s | console", Menu_PageName(), Menu_CursorLabel());
         return Depth() + 1;
     }
-    if (g_asking)
-        snprintf(buf, n, "%s | %s | confirm", Menu_PageName(), g_answer ? "Yes" : "No");
+    if (g_menuAsking)
+        snprintf(buf, n, "%s | %s | confirm", Menu_PageName(), g_menuAnswer ? "Yes" : "No");
     else
         snprintf(buf, n, "%s | %s", Menu_PageName(), Menu_CursorLabel());
     return Depth();
 }
 
 bool Menu_CursorSetting(bool *active) {
-    const Row *r = MenuClosed() ? NULL : CursorRow();
+    const Row *r = Menu_Closed() ? NULL : Menu_CursorRow();
     if (!r || r->type != R_SETTING)
         return false;
-    *active = RowActive(*r);
+    *active = Menu_RowActive(*r);
     return true;
 }
 
 const char *Menu_CursorValue() {
-    for (int i = 0; i < g_drawnCount; i++)
-        if (!strcmp(g_drawn[i].fill, "cursor"))
-            return g_drawn[i].value;
+    for (int i = 0; i < g_menuDrawnCount; i++)
+        if (!strcmp(g_menuDrawn[i].fill, "cursor"))
+            return g_menuDrawn[i].value;
     return "";
 }
 
 const char *Menu_ConsoleMode() {
-    return g_console == CON_FULL ? "full" : g_console == CON_READONLY ? "read-only" : "closed";
+    return g_menuConsole == CON_FULL ? "full" : g_menuConsole == CON_READONLY ? "read-only" : "closed";
 }
 
 const char *Menu_PresetLabel() {
     static char buf[160];
-    return PresetRowLabel(buf, sizeof buf, 0);
+    return Menu_PresetRowLabel(buf, sizeof buf, 0);
 }
 
 void Menu_JsonString(FILE *f, const char *s) {
@@ -324,7 +324,7 @@ void Menu_JsonString(FILE *f, const char *s) {
 void Menu_WriteMeasure(FILE *f) {
     fprintf(f, "{\"settings\":[");
     for (int s = 0; s < S_COUNT; s++) {
-        const Setting &st = Settings_Def(s);
+        const Setting &st = MenuSettings_Def(s);
         S32 vmax = 0;
         if (st.kind == K_CHOICE || st.kind == K_TOGGLE) {
             for (int v = 0; v <= st.max; v++) {
@@ -344,15 +344,15 @@ void Menu_WriteMeasure(FILE *f) {
                 Ui_TextWidthAsIs(MenuText_In(st.help, Ui_Lang())));
     }
     fprintf(f, "],\"hub\":[");
-    for (int i = 0; i < g_pages[P_HUB].count; i++) {
-        const Row &r = g_pages[P_HUB].rows[i];
+    for (int i = 0; i < g_menuPages[P_HUB].count; i++) {
+        const Row &r = g_menuPages[P_HUB].rows[i];
         char label[160], shown[160];
         if (r.type == R_PRESET_ROW) {
-            FormatPresetRow(label, sizeof label, 1, true, 0);  // the widest: "Preset: Classic, changed"
-            FormatPresetRow(shown, sizeof shown, 1, true, Ui_Lang());
+            Menu_FormatPresetRow(label, sizeof label, 1, true, 0);  // the widest: "Preset: Classic, changed"
+            Menu_FormatPresetRow(shown, sizeof shown, 1, true, Ui_Lang());
         } else {
-            snprintf(label, sizeof label, "%s", RowLabel(r, 0));
-            snprintf(shown, sizeof shown, "%s", RowLabel(r, Ui_Lang()));
+            snprintf(label, sizeof label, "%s", Menu_RowLabel(r, 0));
+            snprintf(shown, sizeof shown, "%s", Menu_RowLabel(r, Ui_Lang()));
         }
         fprintf(f, "%s{\"label\":\"%s\",\"w\":%d,\"help_w\":%d}", i ? "," : "", label, Ui_TextWidthAsIs(shown),
                 Ui_TextWidthAsIs(MenuText_In(r.help, Ui_Lang())));
@@ -370,28 +370,28 @@ void Menu_WriteState(FILE *f) {
     Menu_JsonString(f, Menu_Layout());
     fprintf(f, ",\"page\":");
     Menu_JsonString(f, Menu_PageName());
-    const Place &top = Top();
+    const Place &top = Menu_Top();
     fprintf(f, ",\"stack\":[");
-    for (int i = 0; i < g_depth; i++) {
-        const Row &r = g_pages[g_stack[i].page].rows[g_stack[i].row];
+    for (int i = 0; i < g_menuDepth; i++) {
+        const Row &r = g_menuPages[g_menuStack[i].page].rows[g_menuStack[i].row];
         fprintf(f, "%s{\"page\":", i ? "," : "");
-        Menu_JsonString(f, MenuText_En(g_pages[g_stack[i].page].name));
+        Menu_JsonString(f, MenuText_En(g_menuPages[g_menuStack[i].page].name));
         fprintf(f, ",\"row\":");
-        Menu_JsonString(f, r.type == R_PRESET_ROW ? PresetRowLabel(buf, sizeof buf, 0) : RowLabel(r, 0));
+        Menu_JsonString(f, r.type == R_PRESET_ROW ? Menu_PresetRowLabel(buf, sizeof buf, 0) : Menu_RowLabel(r, 0));
         fprintf(f, "}");
     }
-    fprintf(f, "],\"cursor\":%d,\"scroll\":%d,\"confirm\":%s", Position(top.page, top.row), g_scroll,
-            g_asking ? "true" : "false");
-    const Row *r = CursorRow();
+    fprintf(f, "],\"cursor\":%d,\"scroll\":%d,\"confirm\":%s", Menu_Position(top.page, top.row), g_menuScroll,
+            g_menuAsking ? "true" : "false");
+    const Row *r = Menu_CursorRow();
     fprintf(f, ",\"cursor_row\":");
-    Menu_JsonString(f, r ? (r->type == R_PRESET_ROW ? PresetRowLabel(buf, sizeof buf, 0) : RowLabel(*r, 0)) : "");
+    Menu_JsonString(f, r ? (r->type == R_PRESET_ROW ? Menu_PresetRowLabel(buf, sizeof buf, 0) : Menu_RowLabel(*r, 0)) : "");
     fprintf(f, ",\"preset\":\"%s\",\"preset_changed\":%s,\"preset_row\":", MenuText_En(Presets_Name(Presets_Chosen())),
             Presets_Changed() ? "true" : "false");
-    Menu_JsonString(f, PresetRowLabel(buf, sizeof buf, 0));
+    Menu_JsonString(f, Menu_PresetRowLabel(buf, sizeof buf, 0));
 
     fprintf(f, ",\"rows\":[");
-    for (int i = 0; i < g_drawnCount; i++) {
-        const DrawnRow &d = g_drawn[i];
+    for (int i = 0; i < g_menuDrawnCount; i++) {
+        const DrawnRow &d = g_menuDrawn[i];
         fprintf(f, "%s{\"pane\":\"%s\",\"label\":", i ? "," : "", d.pane);
         Menu_JsonString(f, d.label);
         fprintf(f, ",\"value\":");
@@ -404,26 +404,26 @@ void Menu_WriteState(FILE *f) {
     }
     fprintf(f, "]");
 
-    int total = (int)strlen(g_voice.text);
-    int shown = g_voice.typed ? (int)((Host_TimeMs() - g_voice.start) / 20) : total;
+    int total = (int)strlen(g_menuVoice.text);
+    int shown = g_menuVoice.typed ? (int)((Host_TimeMs() - g_menuVoice.start) / 20) : total;
     if (shown > total)
         shown = total;
     fprintf(f, ",\"voice\":{\"text\":");
-    Menu_JsonString(f, g_voice.text);
-    fprintf(f, ",\"typed\":%s,\"letters_shown\":%d,\"letters\":%d,\"where\":", g_voice.typed ? "true" : "false",
+    Menu_JsonString(f, g_menuVoice.text);
+    fprintf(f, ",\"typed\":%s,\"letters_shown\":%d,\"letters\":%d,\"where\":", g_menuVoice.typed ? "true" : "false",
             shown, total);
-    Menu_JsonString(f, g_helpBox.shown ? g_helpBox.kind : "none");
+    Menu_JsonString(f, g_menuHelpBox.shown ? g_menuHelpBox.kind : "none");
     S32 page, pages;
     Voice_LastPage(&page, &pages);
     // Help longer than its window pages on; it is cut off only past what the voice wraps.
     fprintf(f, ",\"lines\":%d,\"lines_needed\":%d,\"max_lines\":%d,\"width\":%d,\"page\":%d,\"pages\":%d,\"cut_off\":%s",
-            g_voiceLines, g_voiceNeeded, g_voiceMax, g_voiceWidth, (int)page, (int)pages,
-            g_voiceNeeded >= VOICE_MAX_LINES ? "true" : "false");
+            g_menuVoiceLines, g_menuVoiceNeeded, g_menuVoiceMax, g_menuVoiceWidth, (int)page, (int)pages,
+            g_menuVoiceNeeded >= VOICE_MAX_LINES ? "true" : "false");
     fprintf(f, ",\"page_mark\":");
-    Menu_JsonString(f, g_pageMark);
-    fprintf(f, ",\"rect\":[%d,%d,%d,%d]}", g_helpBox.x0, g_helpBox.y0, g_helpBox.x1, g_helpBox.y1);
+    Menu_JsonString(f, g_menuPageMark);
+    fprintf(f, ",\"rect\":[%d,%d,%d,%d]}", g_menuHelpBox.x0, g_menuHelpBox.y0, g_menuHelpBox.x1, g_menuHelpBox.y1);
     fprintf(f, ",\"legend\":");
-    Menu_JsonString(f, g_legend);
+    Menu_JsonString(f, g_menuLegend);
     {
         bool isValue;
         const bool steps = Menu_CursorEnterSteps(&isValue);
@@ -433,25 +433,25 @@ void Menu_WriteState(FILE *f) {
     // What the pointer can point at, as the last draw placed it: [kind, x0, y0, x1, y1, a, b].
     static const char *const kPointKinds[] = {"row", "chip", "answer", "step", "slider", "key", "scroll"};
     static_assert(sizeof kPointKinds / sizeof kPointKinds[0] == POINT_SCROLL + 1, "a name for every PointKind");
-    fprintf(f, ",\"pointer\":\"%s\"", LastPointer() == POINTER_TOUCH ? "touch" : LastPointer() == POINTER_MOUSE ? "mouse" : "none");
-    if (g_backBox.shown)
-        fprintf(f, ",\"back\":[%d,%d,%d,%d]", (int)g_backBox.x0, (int)g_backBox.y0, (int)g_backBox.x1, (int)g_backBox.y1);
+    fprintf(f, ",\"pointer\":\"%s\"", Menu_LastPointer() == POINTER_TOUCH ? "touch" : Menu_LastPointer() == POINTER_MOUSE ? "mouse" : "none");
+    if (g_menuBackBox.shown)
+        fprintf(f, ",\"back\":[%d,%d,%d,%d]", (int)g_menuBackBox.x0, (int)g_menuBackBox.y0, (int)g_menuBackBox.x1, (int)g_menuBackBox.y1);
     fprintf(f, ",\"points\":[");
-    for (int i = 0; i < g_pointCount; i++) {
-        const PointTarget &p = g_points[i];
+    for (int i = 0; i < g_menuPointCount; i++) {
+        const PointTarget &p = g_menuPoints[i];
         fprintf(f, "%s[\"%s\",%d,%d,%d,%d,%d,%d]", i ? "," : "", kPointKinds[p.kind], (int)p.x0, (int)p.y0, (int)p.x1,
                 (int)p.y1, p.a, p.b);
     }
     fprintf(f, "]");
-    if (g_bar.shown)  // groove, thumb, and the view it shows
+    if (g_menuBar.shown)  // groove, thumb, and the view it shows
         fprintf(f, ",\"scrollbar\":{\"groove\":[%d,%d,%d,%d],\"thumb\":[%d,%d],\"first\":%d,\"visible\":%d,\"total\":%d}",
-                (int)g_bar.x0, (int)g_bar.y0, (int)g_bar.x1, (int)g_bar.y1, (int)g_bar.ty0, (int)g_bar.ty1, g_bar.first,
-                g_bar.visible, g_bar.total);
-    fprintf(f, ",\"console\":\"%s\",\"console_bottom\":%d,\"version\":", g_console == CON_FULL ? "full" : g_console == CON_READONLY ? "read-only" : "closed",
-            g_console ? (int)g_consoleBottom : -1);
-    Menu_JsonString(f, kVersion);
+                (int)g_menuBar.x0, (int)g_menuBar.y0, (int)g_menuBar.x1, (int)g_menuBar.y1, (int)g_menuBar.ty0, (int)g_menuBar.ty1, g_menuBar.first,
+                g_menuBar.visible, g_menuBar.total);
+    fprintf(f, ",\"console\":\"%s\",\"console_bottom\":%d,\"version\":", g_menuConsole == CON_FULL ? "full" : g_menuConsole == CON_READONLY ? "read-only" : "closed",
+            g_menuConsole ? (int)g_menuConsoleBottom : -1);
+    Menu_JsonString(f, kMenuVersion);
 
-    if (const PageHooks *h = TopHooks(); h && h->writeState) {
+    if (const PageHooks *h = Menu_TopHooks(); h && h->writeState) {
         fprintf(f, ",\"%s\":", h->stateName);
         h->writeState(f);
     }
@@ -464,7 +464,7 @@ void Menu_WriteState(FILE *f) {
         fprintf(f, "%s\"%s\":%d", i ? "," : "", kSwitches[i].name, *kSwitches[i].value);
     fprintf(f, "},\"settings\":{");
     for (int s = 0; s < S_COUNT; s++)
-        fprintf(f, "%s\"%s\":%d", s ? "," : "", Settings_Def(s).id, Settings_Value(s));
+        fprintf(f, "%s\"%s\":%d", s ? "," : "", MenuSettings_Def(s).id, MenuSettings_Value(s));
     fprintf(f, "}}\n");
     fflush(f);
 }

@@ -152,7 +152,7 @@ void Tuning_Step(int i, int dir) {
     if (v != g_val[i]) {
         g_val[i] = v;
         char buf[24];
-        Trace("set %s=%s", t.name, Tuning_ValueText(i, v, buf, sizeof buf));
+        Menu_Trace("set %s=%s", t.name, Tuning_ValueText(i, v, buf, sizeof buf));
     }
 }
 
@@ -161,7 +161,7 @@ void Tuning_Default(int i) {
         return;
     g_val[i] = kRows[i].def;
     char buf[24];
-    Trace("default %s=%s", kRows[i].name, Tuning_ValueText(i, g_val[i], buf, sizeof buf));
+    Menu_Trace("default %s=%s", kRows[i].name, Tuning_ValueText(i, g_val[i], buf, sizeof buf));
 }
 
 bool Tuning_Set(const char *name, int value) {
@@ -171,7 +171,7 @@ bool Tuning_Set(const char *name, int value) {
         if (value < kRows[i].min || value > kRows[i].max)
             return false;
         g_val[i] = value;
-        Trace("set %s=%d (control)", name, value);
+        Menu_Trace("set %s=%d (control)", name, value);
         return true;
     }
     return false;

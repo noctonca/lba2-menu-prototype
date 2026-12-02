@@ -8,13 +8,13 @@
 
 // What a build off main says: lba2cc's LBA2_VERSION_STRING and the commit's first 7. A release
 // says its number alone. An example; the prototype has no build of its own to name.
-const char *kVersion = "0.13.3-dev 011394f";
-const char *kVersionString = "0.13.3-dev";  // LBA2_VERSION_STRING alone, as the log's first line has it
-const char *kCommit = "011394fbc247";
+const char *kMenuVersion = "0.13.3-dev 011394f";
+const char *kMenuVersionString = "0.13.3-dev";  // LBA2_VERSION_STRING alone, as the log's first line has it
+const char *kMenuCommit = "011394fbc247";
 
 // The preset row: "Preset: Modern", the page's own name (2026-11-11, after playing on the
 // Xbox: "Modern settings" read as a page of settings, not the preset).
-const char *FormatPresetRow(char *buf, size_t n, int preset, bool changed, int lang) {
+const char *Menu_FormatPresetRow(char *buf, size_t n, int preset, bool changed, int lang) {
     static const MenuText kNames[2][2] = {{LABEL(MENU_LABEL_MODERN), LABEL(MENU_LABEL_MODERN_CHANGED)},
                                           {LABEL(MENU_LABEL_CLASSIC), LABEL(MENU_LABEL_CLASSIC_CHANGED)}};
     snprintf(buf, n, "%s: %s", MenuText_In(LABEL(MENU_LABEL_PRESET), lang),
@@ -24,8 +24,8 @@ const char *FormatPresetRow(char *buf, size_t n, int preset, bool changed, int l
 
 static bool UndoPresetOffered() { return Presets_UndoOffered(BACK_PRESET); }
 static bool UndoResetOffered() { return Presets_UndoOffered(BACK_RESET); }
-int Menu_ButtonNames() { return Settings_Value(S_PADNAMES); }
-static bool AutoCamera() { return Settings_Value(S_CAM_OUT) == 1; }  // Invert and speed only mean something with it
+int Menu_ButtonNames() { return MenuSettings_Value(S_PADNAMES); }
+static bool AutoCamera() { return MenuSettings_Value(S_CAM_OUT) == 1; }  // Invert and speed only mean something with it
 
 #define SETTING_ROW(s) {R_SETTING, NO_TEXT, s, NO_TEXT, NULL, NULL, NO_TEXT}
 #define AUTO_CAMERA_ROW(s) {R_SETTING, NO_TEXT, s, NO_TEXT, NULL, AutoCamera, HELP(MENU_HELP_NEEDS_AUTO_CAMERA)}
@@ -130,7 +130,7 @@ static_assert(sizeof kLoadRows / sizeof kLoadRows[0] == SAVES_MAX + 1, "a row fo
 
 // The Options pages; Keys and buttons and its groups are filled in from bindings.cpp's tables.
 #define PAGE(name, rows) {name, rows, (int)(sizeof rows / sizeof rows[0])}
-Page g_pages[P_COUNT] = {
+Page g_menuPages[P_COUNT] = {
     PAGE(LABEL(MENU_LABEL_OPTIONS), kHubRows),
     PAGE(LABEL(MENU_LABEL_PRESET), kPresetRows),
     PAGE(LABEL(MENU_LABEL_LANGUAGE_INTERFACE), kLangRows),
@@ -140,7 +140,7 @@ Page g_pages[P_COUNT] = {
     PAGE(LABEL(MENU_LABEL_ADVANCED_RESET), kAdvancedRows),
     {RAW("original"), kOriginalRows, (int)(sizeof kOriginalRows / sizeof kOriginalRows[0]), NULL, true},
 };
-const Page kGamePages[3] = {PAGE(LABEL(MENU_LABEL_GAME_MENU), kMainRows), PAGE(LABEL(MENU_LABEL_LOAD_GAME), kLoadRows),
+const Page kMenuGamePages[3] = {PAGE(LABEL(MENU_LABEL_GAME_MENU), kMainRows), PAGE(LABEL(MENU_LABEL_LOAD_GAME), kLoadRows),
                             PAGE(LABEL(MENU_LABEL_SAVE_GAME), kSaveRows)};
 #undef PAGE
 

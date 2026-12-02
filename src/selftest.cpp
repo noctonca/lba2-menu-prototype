@@ -42,7 +42,7 @@ static const char *kPages[] = {
     "Controls and camera", "Advanced and reset",
 };
 // The game menu and its save lists (reached from the game menu, not from Options).
-static const char *kGamePages[] = {"Game menu", "Load game", "Save game"};
+static const char *kMenuGamePages[] = {"Game menu", "Load game", "Save game"};
 
 // Actions per group on the Controls page (bindings.cpp kActions).
 static const int kGroupSizes[] = {5, 6, 4, 7, 4, 4, 6};
@@ -820,9 +820,9 @@ struct Walker {
     // and the first game menu, with the picture, went unchecked: 2026-11-14); then the game
     // menu in play, from Save game.
     void GamePages() {
-        for (size_t p = 0; p <= sizeof kGamePages / sizeof kGamePages[0]; p++) {
-            const bool inPlay = p == sizeof kGamePages / sizeof kGamePages[0];
-            const char *page = inPlay ? kGamePages[0] : kGamePages[p];
+        for (size_t p = 0; p <= sizeof kMenuGamePages / sizeof kMenuGamePages[0]; p++) {
+            const bool inPlay = p == sizeof kMenuGamePages / sizeof kMenuGamePages[0];
+            const char *page = inPlay ? kMenuGamePages[0] : kMenuGamePages[p];
             if (!Wanted(page))
                 continue;
             Start();
