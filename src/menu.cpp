@@ -751,24 +751,106 @@ static void NewSaveLegend(const Row &, const char **keys, MenuText *words, int *
     keys[*n] = "Enter"; words[(*n)++] = LABEL(MENU_LABEL_SAVE);
 }
 
-// enter, keys, del, value, legend, label, help, shown, more
+// What each kind shows besides its label (menu_parts.h RowShow), for the views to draw.
+void Menu_RowShow(const Row &r, int lang, RowShow *s) {
+    memset(s, 0, sizeof *s);
+    s->save = SHOW_NO_SAVE;
+    if (KindOf(r).show)
+        KindOf(r).show(r, lang, s);
+}
+
+static void HeadingShow(const Row &, int, RowShow *s) { s->heading = true; }
+
+// A setting: a slider is its bar, steps their steps, the rest the value's name, which the
+// one column joins to the label. Under the cursor all but the bar take the change marks.
+static void SettingShow(const Row &r, int lang, RowShow *s) {
+    const Setting &st = Settings_Def(r.arg);
+    s->setting = true;
+    s->changed = Settings_Changed(r.arg);
+    s->ink = s->changed ? SHOW_INK_CHANGED : SHOW_INK_PLAIN;
+    Settings_ValueText(r.arg, s->columnEn, sizeof s->columnEn, 0);
+    if (st.kind == K_SLIDER) {
+        s->value = SHOW_BAR;
+        s->at = Settings_Value(r.arg), s->max = st.max;
+        snprintf(s->wideEn, sizeof s->wideEn, "%d", Settings_Value(r.arg));  // the bar is the value
+        return;
+    }
+    s->value = st.kind == K_STEPS ? SHOW_STEPS : SHOW_TEXT;
+    s->at = Settings_Value(r.arg), s->max = st.max;
+    Settings_ValueText(r.arg, s->text, sizeof s->text, lang);
+    if (st.kind == K_STEPS)
+        snprintf(s->wideEn, sizeof s->wideEn, "%d/%d", Settings_Value(r.arg), st.max);
+    else
+        Settings_ValueText(r.arg, s->wideEn, sizeof s->wideEn, 0);
+    s->inColumn = true;
+    s->marks = true;
+}
+
+// The preset row: "Preset" with the preset where a value goes, "Modern, changed" once a
+// setting presets set has moved.
+static void PresetRowShow(const Row &, int lang, RowShow *s) {
+    static const MenuText kNames[2][2] = {{LABEL(MENU_LABEL_MODERN), LABEL(MENU_LABEL_MODERN_CHANGED)},
+                                          {LABEL(MENU_LABEL_CLASSIC), LABEL(MENU_LABEL_CLASSIC_CHANGED)}};
+    const MenuText value = kNames[Presets_Chosen()][Presets_Changed() ? 1 : 0];
+    s->label = MenuText_In(LABEL(MENU_LABEL_PRESET), lang);
+    s->value = SHOW_TEXT;
+    snprintf(s->text, sizeof s->text, "%s", MenuText_In(value, lang));
+    snprintf(s->wideEn, sizeof s->wideEn, "%s", MenuText_En(value));
+    s->ink = Presets_Changed() ? SHOW_INK_CHANGED : SHOW_INK_PLAIN;
+    s->inColumn = true;
+}
+
+// A preset on the preset page: the chosen one wears the current-value plasma, and "Changed"
+// where a value goes once a setting it sets has moved (the wide list).
+static void PresetChoiceShow(const Row &r, int lang, RowShow *s) {
+    s->current = r.arg == Presets_Chosen();
+    if (!s->current || !Presets_Changed())
+        return;
+    s->value = SHOW_TEXT;
+    snprintf(s->text, sizeof s->text, "%s", MenuText_In(LABEL(MENU_LABEL_CHANGED), lang));
+    snprintf(s->wideEn, sizeof s->wideEn, "%s", MenuText_En(LABEL(MENU_LABEL_CHANGED)));
+    s->ink = SHOW_INK_CHANGED;
+}
+
+// The Console row's value is the version, so a bug report can name the build from the menu:
+// in the dimmed grey, it reads, it does not change.
+static void ActionShow(const Row &r, int, RowShow *s) {
+    if (r.arg != A_CONSOLE)
+        return;
+    s->value = SHOW_TEXT;
+    snprintf(s->text, sizeof s->text, "%s", kVersion);
+    snprintf(s->wideEn, sizeof s->wideEn, "%s", kVersion);
+    snprintf(s->columnEn, sizeof s->columnEn, "%s", kVersion);
+    s->ink = SHOW_INK_READS;
+    s->inColumn = true;
+}
+
+// On Load game, the save under the cursor's picture.
+static void SaveShow(const Row &r, int, RowShow *s) { s->save = r.arg; }
+static void AutosaveShow(const Row &, int, RowShow *s) { s->save = -1; }
+
+// enter, keys, del, value, legend, label, help, shown, more, show
 static const RowKind kReturnKind = {EnterReturn, NULL, NULL, NULL, NULL, NULL, NULL, NULL};
 static const RowKind kPageRowKind = {EnterPage, PageRowKeys, NULL, NULL, LegendOpen, NULL, NULL, NULL};
+static const RowKind kPresetRowKind = {EnterPage, PageRowKeys, NULL, NULL, LegendOpen, NULL, NULL, NULL, NULL,
+                                       PresetRowShow};
 static const RowKind kSettingKind = {EnterSetting, SettingKeys, NULL, SettingValue, SettingLegend, SettingLabel,
-                                     SettingHelp, NULL, SettingMore};
+                                     SettingHelp, NULL, SettingMore, SettingShow};
 static const RowKind kPresetChoiceKind = {EnterPresetChoice, NULL, NULL, NULL, PresetChoiceLegend, PresetChoiceLabel,
-                                          PresetChoiceHelp, NULL};
+                                          PresetChoiceHelp, NULL, NULL, PresetChoiceShow};
 static const RowKind kUndoKind = {EnterUndo, NULL, NULL, NULL, NULL, NULL, UndoHelp, NULL};
-static const RowKind kActionKind = {EnterAction, NULL, NULL, NULL, ActionLegend, NULL, NULL, NULL};
+static const RowKind kActionKind = {EnterAction, NULL, NULL, NULL, ActionLegend, NULL, NULL, NULL, NULL, ActionShow};
 static const RowKind kGameKind = {EnterGame, NULL, NULL, NULL, GameLegend, NULL, GameHelp, NULL};
-static const RowKind kSaveKind = {EnterSave, NULL, SaveDel, NULL, SaveLegend, SaveLabel, NULL, SaveShown};
+static const RowKind kSaveKind = {EnterSave, NULL, SaveDel, NULL, SaveLegend, SaveLabel, NULL, SaveShown, NULL, SaveShow};
 static const RowKind kNewSaveKind = {EnterNewSave, NULL, NULL, NULL, NewSaveLegend, NULL, NULL, NULL};
-static const RowKind kAutosaveKind = {EnterSave, NULL, NULL, NULL, AutosaveLegend, AutosaveLabel, NULL, NULL};
+static const RowKind kAutosaveKind = {EnterSave, NULL, NULL, NULL, AutosaveLegend, AutosaveLabel, NULL, NULL, NULL,
+                                      AutosaveShow};
+static const RowKind kHeadingKind = {NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, HeadingShow};
 
 static void SetOwnKinds() {
     Menu_SetRowKind(R_RETURN, &kReturnKind);
     Menu_SetRowKind(R_CATEGORY, &kPageRowKind);
-    Menu_SetRowKind(R_PRESET_ROW, &kPageRowKind);
+    Menu_SetRowKind(R_PRESET_ROW, &kPresetRowKind);
     Menu_SetRowKind(R_SETTING, &kSettingKind);
     Menu_SetRowKind(R_PRESET_CHOICE, &kPresetChoiceKind);
     Menu_SetRowKind(R_BACK_TO_MINE, &kUndoKind);
@@ -777,6 +859,7 @@ static void SetOwnKinds() {
     Menu_SetRowKind(R_SAVE, &kSaveKind);
     Menu_SetRowKind(R_NEW_SAVE, &kNewSaveKind);
     Menu_SetRowKind(R_AUTOSAVE, &kAutosaveKind);
+    Menu_SetRowKind(R_HEADING, &kHeadingKind);
 }
 
 // Enter (or a click) on a row: its kind's.

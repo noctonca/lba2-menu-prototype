@@ -68,6 +68,35 @@ struct Page {
     bool keepsReturn;        // it shows its Return row (the "original" fixture alone)
 };
 
+// What a row shows besides its label, for the views to draw: a kind says what it shows, and
+// the one column and the wide list draw that without asking what kind of row it is.
+enum ShowValue {
+    SHOW_NONE,
+    SHOW_TEXT,   // text where a value goes
+    SHOW_BAR,    // a slider: the cursor's row is the bar
+    SHOW_STEPS,  // framed steps, lit up to the value
+};
+enum ShowInk { SHOW_INK_PLAIN, SHOW_INK_CHANGED, SHOW_INK_READS };  // white, changed, the dimmed grey
+enum { SHOW_NO_SAVE = -2 };
+struct RowShow {
+    bool heading;       // a group's head, drawn in the heads' colour
+    const char *label;  // in place of the row's own label, in that language; NULL: its own
+    ShowValue value;
+    char text[48];      // SHOW_TEXT, SHOW_STEPS: the value, in that language
+    int at, max;        // SHOW_BAR, SHOW_STEPS: the value, of max
+    ShowInk ink;        // the value's colour, while its row is active
+    bool inColumn;      // the one column shows "Label: text" in one string
+    bool marks;         // under the cursor, the change marks and their arrows
+    bool setting;       // a setting row, as `state` says
+    bool changed;       // as `state` records it
+    bool current;       // off the cursor, the current-value plasma (switch greencurrent)
+    // The value as `state` records it, in English: in the wide list, and in the one column.
+    char wideEn[48], columnEn[48];
+    int save;           // the save whose picture the page shows on it, -1 the autosave; SHOW_NO_SAVE
+};
+// What r shows in that language (0 English): its kind's show, or its label alone.
+void Menu_RowShow(const Row &r, int lang, RowShow *s);
+
 // What a kind of row does (the same section of the plan). The loop calls the handlers of the
 // row under the cursor; a kind that lacks one takes no such key. A file that brings a kind
 // of its own (a binding, a More options value) sets it with Menu_SetRowKind before the menu
@@ -85,6 +114,7 @@ struct RowKind {
     MenuText (*help)(const Row &r);  // NULL, or NO_TEXT returned: the row's own
     bool (*shown)(const Row &r);     // besides the row's "shown when"
     MenuText (*more)(const Row &r);  // long help's second window; NULL or NO_TEXT: none
+    void (*show)(const Row &r, int lang, RowShow *s);  // what it shows (s comes cleared); NULL: its label
 };
 void Menu_SetRowKind(RowType type, const RowKind *kind);
 

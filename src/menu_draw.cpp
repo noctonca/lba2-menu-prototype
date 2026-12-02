@@ -112,58 +112,71 @@ static void DrawHeading(const char *pane, const Row &r, S32 x0, S32 y0, S32 x1, 
     d.textRight = x + w;
 }
 
+// The colour a row's value takes (RowShow).
+static U8 ValueInk(const RowShow &s, bool active) {
+    if (!active || s.ink == SHOW_INK_READS)
+        return INK_DISABLED;
+    return s.ink == SHOW_INK_CHANGED ? INK_COUNT : INK_WHITE;
+}
+
+// GAMEMENU.CPP DrawOneChoice's slider: under the cursor the whole row is the slider plasma up
+// to the value, fill-selected after it, the label on it.
+static void DrawBar(S32 x0, S32 y0, S32 x1, S32 y1, int at, int max) {
+    S32 x2 = x0 + (x1 - x0) * at / max;
+    GamePieces_BackupCorners(x0, y0, x1, y1);
+    GamePieces_FireBar(x0, y0, x1, y1, PLASMA_SLIDER);
+    if (x2 < x1)
+        Box(x2, y0, x1, y1, FILL_SELECTED);
+    GamePieces_Frame(x0, y0, x1, y1);
+}
+
+static bool RowIsCurrent(const Row &r) {
+    RowShow s;
+    Menu_RowShow(r, 0, &s);
+    return s.current;
+}
+
 // One column: the 1997 row, "Label: Value" in one string, sliders as fills.
 static void DrawColumnRow(const Row &r, int row, S32 x0, S32 y0, S32 x1, S32 y1, bool cursor) {
-    if (r.type == R_HEADING) {
+    RowShow s, en;
+    Menu_RowShow(r, Ui_Lang(), &s);
+    Menu_RowShow(r, 0, &en);
+    if (s.heading) {
         DrawHeading("column", r, x0, y0, x1, y1, true);
         return;
     }
     S32 yc = (y0 + y1) / 2;
-    char text[160], val[48];
+    char text[160];
     RowFill fill = cursor ? FILL_CURSOR : FILL_SHADE;
     bool active = RowActive(r);
 
-    if (sw_greencurrent && r.type == R_PRESET_CHOICE && r.arg == Presets_Chosen() && !cursor)
+    if (sw_greencurrent && s.current && !cursor)
         fill = FILL_CURRENT;  // the chosen preset wears the current-value plasma
 
-    bool slider = r.type == R_SETTING && (Settings_Def(r.arg).kind == K_SLIDER || Settings_Def(r.arg).kind == K_STEPS);
-    if (slider && cursor && active) {
-        // GAMEMENU.CPP: the slider plasma up to the value, fill-selected after it.
-        const Setting &st = Settings_Def(r.arg);
-        S32 x2 = x0 + (x1 - x0) * Settings_Value(r.arg) / st.max;
-        GamePieces_BackupCorners(x0, y0, x1, y1);
-        GamePieces_FireBar(x0, y0, x1, y1, PLASMA_SLIDER);
-        if (x2 < x1)
-            Box(x2, y0, x1, y1, FILL_SELECTED);
-        GamePieces_Frame(x0, y0, x1, y1);
-    } else {
+    // Steps are a bar here too: the one column has no room for them beside the label.
+    const bool bar = s.value == SHOW_BAR || s.value == SHOW_STEPS;
+    if (bar && cursor && active)
+        DrawBar(x0, y0, x1, y1, s.at, s.max);
+    else
         Ui_RowBackground(x0, y0, x1, y1, fill);
-    }
 
     char shown[160];
     for (int pass = 0; pass < 2; pass++) {  // as recorded (English), then as drawn
-        const int lang = pass ? Ui_Lang() : 0;
+        const RowShow &w = pass ? s : en;
+        const char *label = w.label ? w.label : RowLabel(r, pass ? Ui_Lang() : 0);
         char *out = pass ? shown : text;
         const size_t n = sizeof text;
-        if (r.type == R_PRESET_ROW)
-            PresetRowLabel(out, n, lang);
-        else if (r.type == R_SETTING && Settings_Def(r.arg).kind != K_SLIDER)
-            snprintf(out, n, "%s: %s", RowLabel(r, lang), Settings_ValueText(r.arg, val, sizeof val, lang));
-        else if (r.type == R_ACTION && r.arg == A_CONSOLE)
-            snprintf(out, n, "%s: %s", RowLabel(r, lang), kVersion);
+        if (w.inColumn)
+            snprintf(out, n, "%s: %s", label, w.text);
         else
-            snprintf(out, n, "%s", RowLabel(r, lang));
+            snprintf(out, n, "%s", label);
     }
     const S32 textW = Ui_TextWidthAsIs(shown);
     Menu_RowLabelCentred(x0, x1, yc, shown, active ? INK_WHITE : INK_DISABLED, true, cursor);
 
-    DrawnRow &d = Menu_Record("column", text,
-                              r.type == R_SETTING                         ? Settings_ValueText(r.arg, val, sizeof val)
-                              : r.type == R_ACTION && r.arg == A_CONSOLE ? kVersion
-                                                                          : "",
-                              fill, x0, y0, x1, y1);
+    DrawnRow &d = Menu_Record("column", text, en.columnEn, fill, x0, y0, x1, y1);
     d.dim = !active;
-    d.setting = r.type == R_SETTING;
+    d.setting = s.setting;
     d.textLeft = (x0 + x1) / 2 - textW / 2;
     d.textRight = (x0 + x1) / 2 + textW / 2 + 8;  // 8: the original's side padding
     if (WhatsNew_RowNew(r)) {  // after the text; its right edge is the text's, for the fit checks
@@ -172,113 +185,66 @@ static void DrawColumnRow(const Row &r, int row, S32 x0, S32 y0, S32 x1, S32 y1,
         d.isNew = true;
     }
     Menu_Point(POINT_ROW, x0, y0, x1, y1, TopPage(), row);
-    if (slider && cursor && active && Settings_Def(r.arg).kind == K_SLIDER)
+    if (s.value == SHOW_BAR && cursor && active)
         Menu_Point(POINT_SLIDER, x0, y0, x1, y1, r.arg, row);
 }
 
 // Wide: label at the pane's one edge, value in a column on the right.
 static void DrawWideRow(const char *pane, const Row &r, int row, S32 x0, S32 y0, S32 x1, S32 y1, RowFill fill) {
-    if (r.type == R_HEADING) {
+    const int lang = Ui_Lang();
+    RowShow s, en;
+    Menu_RowShow(r, lang, &s);
+    Menu_RowShow(r, 0, &en);
+    if (s.heading) {
         DrawHeading(pane, r, x0, y0, x1, y1, false);
         return;
     }
     S32 yc = (y0 + y1) / 2;
-    char label[160], val[48];
+    char label[160];
     bool active = RowActive(r);
-    // The 1997 slider (GAMEMENU.CPP DrawOneChoice): under the cursor the whole row is the
-    // slider plasma up to the value, fill-selected after it, the label on it.
-    const bool barRow = r.type == R_SETTING && Settings_Def(r.arg).kind == K_SLIDER;
-    if (barRow && fill == FILL_CURSOR && active) {
-        S32 x2 = x0 + (x1 - x0) * Settings_Value(r.arg) / Settings_Def(r.arg).max;
-        GamePieces_BackupCorners(x0, y0, x1, y1);
-        GamePieces_FireBar(x0, y0, x1, y1, PLASMA_SLIDER);
-        if (x2 < x1)
-            Box(x2, y0, x1, y1, FILL_SELECTED);
-        GamePieces_Frame(x0, y0, x1, y1);
-    } else {
+    const bool barRow = s.value == SHOW_BAR && fill == FILL_CURSOR && active;
+    if (barRow)
+        DrawBar(x0, y0, x1, y1, s.at, s.max);
+    else
         Ui_RowBackground(x0, y0, x1, y1, fill);
-    }
 
-    // The preset row: "Preset" at the label's edge, the preset where a value goes.
-    const int lang = Ui_Lang();
     char shown[160];
-    const char *presetValue = NULL, *presetValueEn = NULL;
-    if (r.type == R_PRESET_ROW) {
-        static const MenuText kNames[2][2] = {{LABEL(MENU_LABEL_MODERN), LABEL(MENU_LABEL_MODERN_CHANGED)},
-                                              {LABEL(MENU_LABEL_CLASSIC), LABEL(MENU_LABEL_CLASSIC_CHANGED)}};
-        const MenuText value = kNames[Presets_Chosen()][Presets_Changed() ? 1 : 0];
-        snprintf(label, sizeof label, "%s", MenuText_En(LABEL(MENU_LABEL_PRESET)));
-        snprintf(shown, sizeof shown, "%s", MenuText_In(LABEL(MENU_LABEL_PRESET), lang));
-        presetValue = MenuText_In(value, lang);
-        presetValueEn = MenuText_En(value);
-    } else {
-        snprintf(label, sizeof label, "%s", RowLabel(r, 0));
-        snprintf(shown, sizeof shown, "%s", RowLabel(r, lang));
-    }
+    snprintf(label, sizeof label, "%s", en.label ? en.label : RowLabel(r, 0));
+    snprintf(shown, sizeof shown, "%s", s.label ? s.label : RowLabel(r, lang));
 
     DrawnRow &d = Menu_Record(pane, label, "", fill, x0, y0, x1, y1);
     d.dim = !active;
-    d.setting = r.type == R_SETTING;
+    d.setting = s.setting;
     d.textLeft = x0 + ROW_TEXT_INSET;
     d.textRight = x0 + ROW_TEXT_INSET + Ui_TextWidthAsIs(shown);
     Menu_Point(POINT_ROW, x0, y0, x1, y1, TopPage(), row);
-    if (barRow && fill == FILL_CURSOR && active)
+    if (barRow)
         Menu_Point(POINT_SLIDER, x0, y0, x1, y1, r.arg, row);
 
     const S32 valueRight = x1 - VALUE_INSET;
     S32 valueLeft = 0;  // where a value starts: the label's room ends 8 before its marks
-    if (r.type == R_SETTING) {
-        const Setting &st = Settings_Def(r.arg);
-        bool changed = Settings_Changed(r.arg);
+    if (s.value != SHOW_NONE) {
         S32 left = valueRight;
-        if (st.kind == K_STEPS) {
-            Ui_Steps(valueRight, yc, st.max, Settings_Value(r.arg), &left);
-            snprintf(d.value, sizeof d.value, "%d/%d", Settings_Value(r.arg), st.max);
+        if (s.value == SHOW_STEPS) {
+            Ui_Steps(valueRight, yc, s.max, s.at, &left);
             valueLeft = left;
-        } else if (st.kind == K_SLIDER) {
-            snprintf(d.value, sizeof d.value, "%d", Settings_Value(r.arg));  // the bar is the value
-        } else {
-            char valShown[48];
-            Settings_ValueText(r.arg, valShown, sizeof valShown, lang);
-            left = valueRight + 1 - Ui_TextInkWidthAsIs(valShown);  // the ink ends on the value edge
+        } else if (s.value == SHOW_TEXT) {
+            left = valueRight + 1 - Ui_TextInkWidthAsIs(s.text);  // the ink ends on the value edge
             if (d.textRight + 8 > left - MARK_ROOM)
                 d.textRight = x1 + (d.textRight + 8 - (left - MARK_ROOM));  // label runs into the value
-            Ui_TextAsIs(left, yc - ROW_TEXT_RISE, valShown, !active ? INK_DISABLED : changed ? INK_COUNT : INK_WHITE);
-            snprintf(d.value, sizeof d.value, "%s", Settings_ValueText(r.arg, val, sizeof val, 0));
+            Ui_TextAsIs(left, yc - ROW_TEXT_RISE, s.text, ValueInk(s, active));
             valueLeft = left;
         }
-        d.changed = changed;
+        snprintf(d.value, sizeof d.value, "%s", en.wideEn);
+        d.changed = s.changed;
         d.valueRight = valueRight;
-        if (fill == FILL_CURSOR && active && st.kind != K_SLIDER) {
+        if (s.marks && fill == FILL_CURSOR && active) {
             Ui_ChangeMarks(left - MARK_ROOM, valueRight + MARK_ROOM, yc);  // in the padding: the value never moves
             d.marks = true;
             // Each arrow and the padding around it (Triangle: 10 wide from its tip).
             Menu_Point(POINT_STEP, left - MARK_ROOM - 6, y0, left - 3, y1, -1, row);
             Menu_Point(POINT_STEP, valueRight + 3, y0, valueRight + MARK_ROOM + 6, y1, +1, row);
         }
-    } else if (r.type == R_ACTION && r.arg == A_CONSOLE) {
-        // The version where a value goes, in the dimmed grey: it reads, it does not change.
-        S32 left = valueRight + 1 - Ui_TextInkWidthAsIs(kVersion);
-        if (d.textRight + 8 > left - MARK_ROOM)
-            d.textRight = x1 + (d.textRight + 8 - (left - MARK_ROOM));
-        Ui_TextAsIs(left, yc - ROW_TEXT_RISE, kVersion, INK_DISABLED);
-        snprintf(d.value, sizeof d.value, "%s", kVersion);
-        d.valueRight = valueRight;
-        valueLeft = left;
-    } else if (presetValue) {
-        S32 left = valueRight + 1 - Ui_TextInkWidthAsIs(presetValue);
-        if (d.textRight + 8 > left - MARK_ROOM)
-            d.textRight = x1 + (d.textRight + 8 - (left - MARK_ROOM));
-        Ui_TextAsIs(left, yc - ROW_TEXT_RISE, presetValue, Presets_Changed() ? INK_COUNT : INK_WHITE);
-        snprintf(d.value, sizeof d.value, "%s", presetValueEn);
-        d.valueRight = valueRight;
-        valueLeft = left;
-    } else if (r.type == R_PRESET_CHOICE && r.arg == Presets_Chosen() && Presets_Changed()) {
-        const char *changed = MenuText_In(LABEL(MENU_LABEL_CHANGED), lang);
-        valueLeft = valueRight + 1 - Ui_TextInkWidthAsIs(changed);
-        Ui_TextAsIs(valueLeft, yc - ROW_TEXT_RISE, changed, INK_COUNT);
-        snprintf(d.value, sizeof d.value, "%s", MenuText_En(LABEL(MENU_LABEL_CHANGED)));
-        d.valueRight = valueRight;
     }
     if (WhatsNew_RowNew(r)) {
         // After the name, in the room the value leaves; past it, the record says it spills.
@@ -731,10 +697,11 @@ static const U8 *PagePicture() {
         return !Game_InProgress() && Game_HaveCurrent() ? Look_SavePicture(Game_CurrentSpot()) : NULL;
     if (TopPage() == P_LOAD) {
         const Row *r = CursorRow();
-        if (r && r->type == R_SAVE)
-            return Look_SavePicture(Game_SaveSpot(r->arg));
-        if (r && r->type == R_AUTOSAVE)
-            return Look_SavePicture(Game_SaveSpot(-1));
+        RowShow show;
+        if (r)
+            Menu_RowShow(*r, 0, &show);
+        if (r && show.save != SHOW_NO_SAVE)
+            return Look_SavePicture(Game_SaveSpot(show.save));
     }
     return NULL;
 }
@@ -934,7 +901,7 @@ static void DrawWide() {
             RowFill fill = FILL_SHADE;
             if (i == cursor && Menu_CursorLit())
                 fill = FILL_CURSOR;
-            else if (sw_greencurrent && row.type == R_PRESET_CHOICE && row.arg == Presets_Chosen())
+            else if (sw_greencurrent && RowIsCurrent(row))
                 fill = FILL_CURRENT;  // the chosen preset wears the current-value plasma, as in the column
             DrawWideRow("wide", row, shown[i], x0, y, x1, y + ROW_H, fill);
             y += ROW_PITCH;
