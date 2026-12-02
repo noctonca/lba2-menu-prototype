@@ -193,7 +193,7 @@ bool Menu_Set(const char *id, int value) {
         Trace("set %s=%d (control)", id, value);
         return true;
     }
-    return MoreOptions_Set(id, value);
+    return Tuning_Set(id, value);
 }
 
 void Menu_Reset() {
@@ -202,7 +202,7 @@ void Menu_Reset() {
     Host_ResetInput();
     VideoLogo_Restart();
     Bindings_Reset();
-    MoreOptions_Defaults();
+    Tuning_Defaults();
     g_asking = NULL;
     g_answer = 0;
     g_console = CON_CLOSED;

@@ -4,7 +4,7 @@
 #include "host.h"
 #include "menu.h"
 #include "menu_parts.h"
-#include "trace.h"
+#include "menu_settings.h"
 #include "ui.h"
 #include "whats_new.h"
 
@@ -15,221 +15,27 @@
 #include <stdio.h>
 #include <string.h>
 
-// ───────────────────────────── The tuning rows ─────────────────────────────
+// ───────────────────────────── The rows ─────────────────────────────
 
-// lba2cc's settings tables at e3a3f847: every row with a console name and no row
-// in Options (cam_interior and Fix retail bugs have one), with its default, range
-// and console help as written. The groups are where a row is declared; naming
-// them needs a field those tables do not have yet.
+// The rows, their values, steps and value names come through the settings door
+// (menu_settings.h): here a copy of lba2cc's settings tables, there the tables themselves.
+// This file draws the page and takes its keys.
 
-struct Group {
-    const char *name;
-    const char *help;
-    // The player's settings, which no preset changes (the menu plan's "What a preset leaves
-    // alone": how the mouse and pad feel, the filters, the 1997 rows). The other rows are
-    // tuning values, which a preset puts back to their defaults. A field, not the page: every
-    // row here is on More options, and that says nothing about what a preset does to it.
-    bool player;
-};
-
-static const Group kGroups[] = {
-    {"Auto camera", "The Auto camera's timings, zones and HD framing.", false},
-    {"Mouse", "How the mouse turns the camera.", true},
-    {"Gamepad", "The right stick's camera and the stick deadzone.", true},
-    {"Graphics", "Shading, and the filters on the picture.", true},
-    {"From 1997", "For the machines of 1997. Today's machines play best as they are.", true},
-};
-enum { GROUP_COUNT = sizeof kGroups / sizeof kGroups[0] };
-
-enum TKind { T_TOGGLE, T_CHOICE, T_NUM };
-enum { ANY = 99999 };  // no bound in the table (SETTING_MIN_NONE, SETTING_MAX_NONE)
-
-struct Tuning {
-    int group;
-    const char *name;  // console name
-    const char *key;   // lba2.cfg key
-    TKind kind;
-    int def, min, max, step;
-    const char *names[4];
-    const char *help;  // the console help
-};
-
-static const Tuning kTuning[] = {
-    // FOLLOWCAM.CPP FollowCamSettings
-    {0, "cam_recenter_delay", "FollowCamReengageFrames", T_NUM, 60, 0, 600, 5, {0},
-     "Frames before auto-cam re-centers after a manual pan"},
-    {0, "cam_recenter_drift", "FollowCamDriftDivisor", T_NUM, 24, 1, 200, 1, {0},
-     "Auto-cam re-center drift divisor (higher = gentler)"},
-    {0, "cam_scene_carry", "FollowCamSceneCarry", T_TOGGLE, 1, 0, 1, 1, {0},
-     "Auto cam: start behind the hero in a new outdoor scene, pitch kept"},
-    {0, "cam_zone_skip", "FollowCamZoneSkip", T_TOGGLE, 1, 0, 1, 1, {0},
-     "Auto cam: leave scripted shots that only latch unfired while steering"},
-    {0, "cam_obstruct", "FollowCamObstruct", T_TOGGLE, 1, 0, 1, 1, {0},
-     "Auto cam: eased obstruction clearance in place of the classic search"},
-    {0, "cam_obstruct_hurry", "FollowCamObstructHurryDivisor", T_NUM, 10, 1, 10, 1, {0},
-     "cam_obstruct: ease divisor while the hero is hidden (1 = cut, 10 = no hurry)"},
-    {0, "cam_hd", "FollowCamHDRecompose", T_TOGGLE, 1, 0, 1, 1, {0},
-     "Auto cam HD recompose: pull in + steepen at tall render heights"},
-    {0, "cam_hd_cap", "FollowCamHDExcessCap", T_NUM, 0, 0, ANY, 5, {0},
-     "Cap on recompose strength so tall res converges (0 = pure linear; 70 ~= 816p)"},
-    {0, "cam_hd_pitch", "FollowCamHDPitchGain", T_NUM, 180, -ANY, ANY, 5, {0},
-     "HD recompose pitch gain (AlphaCam units per 1.0 of k-1)"},
-    {0, "cam_hd_dist", "FollowCamHDDistGain", T_NUM, 27, -ANY, ANY, 1, {0},
-     "HD recompose distance pull (% of boom per 1.0 of k-1)"},
-    {0, "cam_hd_lean", "FollowCamHDLeanGain", T_NUM, 45, -ANY, ANY, 1, {0},
-     "HD recompose forward-lean cut (% per 1.0 of k-1)"},
-    {0, "cam_ground", "FollowCamGround", T_TOGGLE, 1, 0, 1, 1, {0}, "Auto cam: smooth terrain ground-clearance lift"},
-    {0, "cam_ground_clear", "FollowCamGroundClearance", T_NUM, 600, 0, 20000, 50, {0},
-     "Ground clearance: keep the eye this far above the ground under it"},
-    {0, "cam_manual_hold", "FollowCamManualHoldFrames", T_NUM, 45, 0, 600, 5, {0},
-     "Frames the pitch/distance auto-assist yields after a manual camera nudge"},
-    {0, "cam_hold_angle", "FollowCamHoldAngle", T_TOGGLE, 1, 0, 1, 1, {0},
-     "Hold the manual camera rotation (free-camera); off = classic auto-recenter drift"},
-    {0, "cam_zone_return", "FollowCamZoneReturn", T_TOGGLE, 1, 0, 1, 1, {0},
-     "Auto cam: give a scripted shot's yaw and pitch back when the hero leaves its box"},
-    {0, "cam_zone_anchor", "FollowCamZoneAnchor", T_TOGGLE, 0, 0, 1, 1, {0},
-     "Prototype: hold a latching shot's world yaw while the hero is inside its box"},
-    {0, "cam_world_anchor", "FollowCamWorldAnchor", T_TOGGLE, 0, 0, 1, 1, {0},
-     "Prototype: hold the camera's world direction while the hero turns (off = it turns with him)"},
-    {0, "cam_world_return", "FollowCamWorldReturn", T_NUM, 700, 0, 20000, 50, {0},
-     "cam_world_anchor with cam_hold_angle 0: units walked forward that pace the return behind the hero (0 = none)"},
-    {0, "cam_ease_ms", "FollowCamEaseMs", T_NUM, 300, 0, 5000, 50, {0},
-     "Auto cam: time constant of the turn behind the hero, ms (0 = per-frame lerp, 300 = retail, 600 = the lerp at "
-     "60 fps)"},
-    {0, "cam_target_ms", "FollowCamTargetMs", T_NUM, 300, 0, 5000, 50, {0},
-     "Auto cam: time constant of the look-at point trailing the hero, ms (0 = pinned to him, 300 = retail)"},
-    {0, "cam_shot_blend_ms", "FollowCamShotBlendMs", T_NUM, 600, 0, 5000, 50, {0},
-     "Auto cam and interior follow: blend into and out of a scripted shot or camera zone over this many ms (0 = cut)"},
-    // CONFIG_FILE.CPP MouseSettings
-    {1, "mouse_confine", "MouseConfine", T_CHOICE, 1, 0, 2, 1, {"Never", "Fullscreen", "Always"},
-     "Keep the cursor in the window: 0 never, 1 fullscreen, 2 always"},
-    {1, "cam_mouse", "MouseCamera", T_TOGGLE, 1, 0, 1, 1, {0}, "Mouse camera enable"},
-    {1, "cam_mouse_drag", "MouseCameraDrag", T_CHOICE, 1, 0, 1, 1, {"Free orbit", "Right-drag"},
-     "Mouse camera: 1=right-drag, 0=free orbit"},
-    {1, "cam_mouse_x", "MouseSensitivityX", T_NUM, 4, 1, 10, 1, {0}, "Mouse orbit sensitivity (1-10)"},
-    {1, "cam_mouse_y", "MouseSensitivityY", T_NUM, 4, 1, 10, 1, {0}, "Mouse elevation sensitivity (1-10)"},
-    {1, "cam_mouse_invert", "MouseInvertY", T_TOGGLE, 0, 0, 1, 1, {0}, "Invert mouse elevation"},
-    {1, "cam_mouse_div", "MouseCameraDivisor", T_NUM, 4, 1, 16, 1, {0},
-     "Mouse pixel-to-angle divisor (1-16, lower = faster)"},
-    {1, "cam_smooth", "ManualCameraSmoothing", T_NUM, 2, 1, 16, 1, {0},
-     "Manual orbit lerp divisor (1 = snap, higher = laggier)"},
-    {1, "cam_glide", "FollowCamOrbitGlide", T_NUM, 75, 0, 95, 5, {0},
-     "Orbit follow-through: % of orbit speed kept per frame after release (0 = stop dead)"},
-    // CONFIG_FILE.CPP GamepadSettings
-    {2, "pad_deadzone", "GamepadDeadzone", T_NUM, 8000, 0, 32767, 500, {0}, "Gamepad stick deadzone (SDL units 0-32767)"},
-    {2, "cam_stick_analog", "GamepadCameraAnalog", T_TOGGLE, 1, 0, 1, 1, {0}, "Analog right-stick camera in Auto cam"},
-    {2, "cam_stick_x", "GamepadCameraSensX", T_NUM, 5, 1, 10, 1, {0}, "Right-stick orbit sensitivity (1-10)"},
-    {2, "cam_stick_y", "GamepadCameraSensY", T_NUM, 5, 1, 10, 1, {0}, "Right-stick elevation sensitivity (1-10)"},
-    {2, "cam_stick_invert", "GamepadCameraInvertY", T_TOGGLE, 0, 0, 1, 1, {0}, "Invert right-stick elevation"},
-    {2, "cam_stick_max_x", "GamepadCamMaxBeta", T_NUM, 36, 1, 200, 1, {0},
-     "Right-stick orbit speed ceiling (units/frame at sens 10)"},
-    {2, "cam_stick_max_y", "GamepadCamMaxAlpha", T_NUM, 10, 1, 100, 1, {0},
-     "Right-stick elevation speed ceiling (units/frame at sens 10)"},
-    // CONFIG_FILE.CPP BootSettings
-    {3, "gfx_dither", "DitherShading", T_TOGGLE, 0, 0, 1, 1, {0},
-     "Ordered dither on Gouraud shade rows (softens 16-step banding)"},
-    {3, "gfx_texfilter", "TextureFilter", T_CHOICE, 0, 0, 2, 1, {"Off", "Horizontal", "Bilinear"},
-     "Texture filtering: 0 off, 1 horizontal, 2 bilinear"},
-    {3, "gfx_presentfilter", "PresentFilter", T_CHOICE, 0, 0, 2, 1, {"Nearest", "Linear", "Pixel art"},
-     "Filter stretching the frame to the window: 0 nearest, 1 linear, 2 pixelart"},
-    // Rows the 1997 Options had for the machines of the day, moved off the Modern pages
-    // (decided 2026-11-11). They have no console name: they keep their game labels, and the
-    // 1997 Options page (the plan's step 10) keeps them where they were.
-    {4, "Detail level", "DetailLevel", T_CHOICE, 3, 0, 3, 1, {"Low", "Medium", "High", "Full"},
-     "For slow machines: each step down takes away animated water, rain, the far scenery, then shadows."},
-    // Named as lba2cc's glossary names it: "Movies at original size / Movies fit to screen".
-    {4, "Movies", "FullScreen", T_CHOICE, 1, 0, 1, 1, {"At original size", "Fit to screen"},
-     "For slow CD drives: the movies fit to the screen, or play at their original size."},
-};
-enum { TUNING_COUNT = sizeof kTuning / sizeof kTuning[0] };
-static_assert(TUNING_COUNT <= MORE_OPTIONS_MAX, "MORE_OPTIONS_MAX holds every tuning row");
-
-// The rows lba2cc calls experimental (docs/CAMERA.md marks them so, CHANGELOG "experimental
-// and off by default"). The rest tune finished features. The settings tables have no field
-// for it yet: the menu plan's ring field would give it.
-static const char *const kExperimental[] = {"cam_zone_anchor", "cam_world_anchor"};
-
-static bool IsExperimental(int i) {
-    for (size_t k = 0; k < sizeof kExperimental / sizeof kExperimental[0]; k++)
-        if (!strcmp(kTuning[i].name, kExperimental[k]))
-            return true;
-    return false;
-}
 static const char *kTag = "experimental";
 
-static int g_val[TUNING_COUNT];
-// The defaults from the start: filled on first use, the table drew zeros, every row
-// "changed", when it was the first thing to read them.
-static const bool s_valsSet = (MoreOptions_Defaults(), true);
-
-int MoreOptions_Count() { return TUNING_COUNT; }
-const char *MoreOptions_Name(int i) { return kTuning[i].name; }
-void MoreOptions_Get(int *out) {
-    memcpy(out, g_val, sizeof g_val);
-}
-void MoreOptions_Put(const int *in) {
-    memcpy(g_val, in, sizeof g_val);
-}
-bool MoreOptions_PresetsSet(int i) { return !kGroups[kTuning[i].group].player; }
-void MoreOptions_Defaults() {
-    for (int i = 0; i < TUNING_COUNT; i++)
-        g_val[i] = kTuning[i].def;
-}
-void MoreOptions_PresetDefaults() {
-    for (int i = 0; i < TUNING_COUNT; i++)
-        if (MoreOptions_PresetsSet(i))
-            g_val[i] = kTuning[i].def;
-}
-bool MoreOptions_AnyChanged() {
-    for (int i = 0; i < TUNING_COUNT; i++)
-        if (g_val[i] != kTuning[i].def)
-            return true;
-    return false;
-}
-bool MoreOptions_PresetChanged() {
-    for (int i = 0; i < TUNING_COUNT; i++)
-        if (MoreOptions_PresetsSet(i) && g_val[i] != kTuning[i].def)
-            return true;
-    return false;
-}
-
-bool MoreOptions_Set(const char *name, int value) {
-    for (int i = 0; i < TUNING_COUNT; i++) {
-        if (strcmp(kTuning[i].name, name) != 0)
-            continue;
-        if (value < kTuning[i].min || value > kTuning[i].max)
-            return false;
-        g_val[i] = value;
-        Trace("set %s=%d (control)", name, value);
-        return true;
-    }
-    return false;
-}
-
-static const char *ValueOf(int i, int v, char *buf, size_t n) {
-    const Tuning &t = kTuning[i];
-    if (t.kind == T_TOGGLE)
-        snprintf(buf, n, "%s", v ? "On" : "Off");
-    else if (t.kind == T_CHOICE)
-        snprintf(buf, n, "%s", t.names[v]);
-    else
-        snprintf(buf, n, "%d", v);
-    return buf;
-}
-
-static const char *ValueText(int i, char *buf, size_t n) { return ValueOf(i, g_val[i], buf, n); }
+static const char *ValueText(int i, char *buf, size_t n) { return Tuning_ValueText(i, Tuning_Value(i), buf, n); }
 
 // Default and range, then the cfg key when the line holds it: the 1997 binding
 // screen's status line.
 static void StatusText(int i, char *buf, size_t n, S32 width, S32 s) {
-    const Tuning &t = kTuning[i];
+    const TuningRow &t = Tuning_Row(i);
     char def[24], range[40];
-    ValueOf(i, t.def, def, sizeof def);
-    if (t.kind != T_NUM)
+    Tuning_ValueText(i, t.def, def, sizeof def);
+    if (t.kind != TUNING_NUMBER)
         range[0] = 0;
-    else if (t.min == -ANY && t.max == ANY)
+    else if (t.min == -TUNING_ANY && t.max == TUNING_ANY)
         snprintf(range, sizeof range, ", any value");
-    else if (t.max == ANY)
+    else if (t.max == TUNING_ANY)
         snprintf(range, sizeof range, ", %d or more", t.min);
     else
         snprintf(range, sizeof range, ", %d to %d", t.min, t.max);
@@ -241,7 +47,7 @@ static void StatusText(int i, char *buf, size_t n, S32 width, S32 s) {
 // ───────────────────────────── The page ─────────────────────────────
 
 // A row for each value, in the table's order: the cursor's row is the value's index.
-static Row s_rows[TUNING_COUNT];
+static Row s_rows[TUNING_MAX];
 
 // What the page brings the menu's loop (menu_parts.h): its view, voice, place and state,
 // Page Up and Page Down, and a value row's keys.
@@ -261,12 +67,13 @@ static const PageHooks kHooks = {NULL, MoreOptions_Draw, MoreOptions_Say, NULL, 
 
 void MoreOptions_Pages(Page *pages) {
     Menu_SetRowKind(R_TUNING, &kTuningKind);
-    for (int i = 0; i < TUNING_COUNT; i++) {
-        assert((i == 0 || kTuning[i].group >= kTuning[i - 1].group) && "a group's rows are together");
+    assert(Tuning_Count() <= TUNING_MAX);
+    for (int i = 0; i < Tuning_Count(); i++) {
+        assert((i == 0 || Tuning_Row(i).group >= Tuning_Row(i - 1).group) && "a group's rows are together");
         // Still named by their English (menu_text.h TEXT_EN_*), until the page names ids.
-        s_rows[i] = {R_TUNING, EN_LABEL(kTuning[i].name), i, EN_HELP(kTuning[i].help), NULL, NULL, NO_TEXT};
+        s_rows[i] = {R_TUNING, EN_LABEL(Tuning_Row(i).name), i, EN_HELP(Tuning_Row(i).help), NULL, NULL, NO_TEXT};
     }
-    pages[P_MORE] = {LABEL(MENU_LABEL_MORE_OPTIONS), s_rows, TUNING_COUNT, &kHooks, false};
+    pages[P_MORE] = {LABEL(MENU_LABEL_MORE_OPTIONS), s_rows, Tuning_Count(), &kHooks, false};
 }
 
 bool MoreOptions_Active() { return Menu_TopPage() == P_MORE; }
@@ -282,52 +89,25 @@ static bool Wide() { return Menu_Wide(); }
 
 // ───────────────────────────── Input ─────────────────────────────
 
-static void Change(int i, int dir) {
-    const Tuning &t = kTuning[i];
-    int v = g_val[i];
-    if (t.kind == T_NUM) {
-        v += dir * t.step;
-        if (v < t.min)
-            v = t.min;
-        if (v > t.max)
-            v = t.max;
-    } else {
-        v = (v + dir + t.max + 1) % (t.max + 1);
-    }
-    if (v != g_val[i]) {
-        g_val[i] = v;
-        char buf[24];
-        Trace("set %s=%s", t.name, ValueText(i, buf, sizeof buf));
-    }
-}
-
-static void Default(int i) {
-    if (g_val[i] == kTuning[i].def)
-        return;
-    g_val[i] = kTuning[i].def;
-    char buf[24];
-    Trace("default %s=%s", kTuning[i].name, ValueText(i, buf, sizeof buf));
-}
-
 void MoreOptions_Keys(int i) {
     if (Host_Pressed(KEY_LEFT))
-        Change(i, -1);
+        Tuning_Step(i, -1);
     if (Host_Pressed(KEY_RIGHT))
-        Change(i, +1);
+        Tuning_Step(i, +1);
     if (Host_Pressed(KEY_DEL))
-        Default(i);
+        Tuning_Default(i);
 }
 
 void MoreOptions_Enter(int i) {
-    if (kTuning[i].kind != T_NUM)
-        Change(i, +1);
+    if (Tuning_Row(i).kind != TUNING_NUMBER)
+        Tuning_Step(i, +1);
 }
 
 int MoreOptions_PageStep() { return g_visible > 3 ? g_visible - 2 : 1; }  // the group heads take lines too
 
 // A long table: Page Up and Page Down, stopping at its ends.
 static void PageKeys() {
-    const int step = MoreOptions_PageStep(), last = TUNING_COUNT - 1;
+    const int step = MoreOptions_PageStep(), last = Tuning_Count() - 1;
     int row = Menu_TopRow();
     if (Host_Pressed(KEY_PGUP))
         row = row > step ? row - step : 0;
@@ -338,15 +118,15 @@ static void PageKeys() {
 
 // Enter steps a switch or a choice and leaves a number.
 static bool TuningValue(const Row &r, bool *enterSteps) {
-    *enterSteps = kTuning[r.arg].kind != T_NUM;
+    *enterSteps = Tuning_Row(r.arg).kind != TUNING_NUMBER;
     return true;
 }
 
 // The row's help as the table shows it: the console's words, "Experimental: " before an
 // experimental row's.
 static const char *RowHelp(int i, char *buf, size_t n) {
-    const char *help = kTuning[i].help;
-    if (!IsExperimental(i))
+    const char *help = Tuning_Row(i).help;
+    if (!Tuning_Row(i).experimental)
         return help;
     if (!strncmp(help, "Prototype: ", 11))
         help += 11;  // the console's word for the same thing
@@ -356,7 +136,7 @@ static const char *RowHelp(int i, char *buf, size_t n) {
 
 // The row's help is in the table's own status lines, in the 8x8 font (decided 2026-11-12):
 // the console's English, whole, never paged. The voice says the row's group.
-void MoreOptions_Say() { Menu_Say(kGroups[kTuning[Cursor()].group].help); }
+void MoreOptions_Say() { Menu_Say(Tuning_Group(Tuning_Row(Cursor()).group).help); }
 
 // ───────────────────────────── Drawing ─────────────────────────────
 
@@ -408,10 +188,10 @@ static const S32 kScale = 1;
 // count; line[k] is -1 - group for a head, else the row.
 static int TableLines(int *line) {
     int n = 0;
-    for (int g = 0; g < GROUP_COUNT; g++) {
+    for (int g = 0; g < Tuning_GroupCount(); g++) {
         line[n++] = -1 - g;
-        for (int i = 0; i < TUNING_COUNT; i++)
-            if (kTuning[i].group == g)
+        for (int i = 0; i < Tuning_Count(); i++)
+            if (Tuning_Row(i).group == g)
                 line[n++] = i;
     }
     return n;
@@ -485,8 +265,8 @@ static void DrawTable(S32 px0, S32 px1, S32 py0, S32 py1) {
     g_table.scroll = scroll;
     // The tags line up, two letters clear of the longest name.
     S32 tagX = 0;
-    for (int i = 0; i < TUNING_COUNT; i++) {
-        S32 w = Ui_SmallWidth(kTuning[i].name, s);
+    for (int i = 0; i < Tuning_Count(); i++) {
+        S32 w = Ui_SmallWidth(Tuning_Row(i).name, s);
         if (w > tagX)
             tagX = w;
     }
@@ -500,7 +280,7 @@ static void DrawTable(S32 px0, S32 px1, S32 py0, S32 py1) {
         d.x0 = px0 + 8, d.x1 = px1 - 8, d.y0 = y - s, d.y1 = y + 9 * s - 1;
         d.textLeft = nameX;
         if (line[k] < 0) {
-            const char *name = kGroups[-1 - line[k]].name;
+            const char *name = Tuning_Group(-1 - line[k]).name;
             Ui_Small(nameX, y, name, INK_CONFIG_HEAD, s);
             snprintf(d.text, sizeof d.text, "%s", name);
             d.head = true;
@@ -509,10 +289,10 @@ static void DrawTable(S32 px0, S32 px1, S32 py0, S32 py1) {
         }
         int i = line[k];
         bool cursor = i == cursorRow && Menu_CursorLit();
-        bool changed = g_val[i] != kTuning[i].def;
+        bool changed = Tuning_Value(i) != Tuning_Row(i).def;
         if (cursor)
             Ui_RowBackground(d.x0, d.y0, d.x1, d.y1, FILL_CURSOR);
-        Ui_Small(nameX, y, kTuning[i].name, cursor ? INK_WHITE : INK_CONFIG_MENU, s);
+        Ui_Small(nameX, y, Tuning_Row(i).name, cursor ? INK_WHITE : INK_CONFIG_MENU, s);
         char val[24];
         ValueText(i, val, sizeof val);
         S32 vx = valueRight + 1 - Ui_SmallWidth(val, s);
@@ -527,19 +307,19 @@ static void DrawTable(S32 px0, S32 px1, S32 py0, S32 py1) {
             Menu_Point(POINT_STEP, right + 1 + 3 * s, d.y0, right + 14 * s, d.y1, +1, i);
             right += 12 * s;
         }
-        snprintf(d.text, sizeof d.text, "%s", kTuning[i].name);
+        snprintf(d.text, sizeof d.text, "%s", Tuning_Row(i).name);
         snprintf(d.value, sizeof d.value, "%s", val);
         d.cursor = cursor;
         d.changed = changed;
         d.first = line[k - 1] < 0;
-        d.textRight = nameX + Ui_SmallWidth(kTuning[i].name, s) - 1;
+        d.textRight = nameX + Ui_SmallWidth(Tuning_Row(i).name, s) - 1;
         S32 tx = tagX;
         if (WhatsNew_TuningNew(i)) {  // What's new's dot after the name, in the 8x8 font's sizes
             const S32 cx = d.textRight + 1 + 4 * s + 2 * s;
             Menu_NewDot(cx, y + 4 * s - 1, 2 * s);
             d.textRight = cx + 2 * s;
         }
-        if (IsExperimental(i) && tx + Ui_SmallWidth(kTag, s) - 1 + 8 * s < left) {
+        if (Tuning_Row(i).experimental && tx + Ui_SmallWidth(kTag, s) - 1 + 8 * s < left) {
             // The tag after the name, in the heads' colour, two letters clear of it; where it
             // does not fit (the 2x font in the one column), the voice still says it.
             Ui_Small(tx, y, kTag, INK_CONFIG_HEAD, s);
@@ -555,7 +335,7 @@ static void DrawTable(S32 px0, S32 px1, S32 py0, S32 py1) {
     Line(px0 + 8, statusTop + 1, px1 - 8, statusTop + 1, COUL_UP_BLUE);
     g_helpCut = false;
     g_helpShown[0] = 0;
-    if (cursorRow >= 0 && cursorRow < TUNING_COUNT) {
+    if (cursorRow >= 0 && cursorRow < Tuning_Count()) {
         char hb[320];
         const char *help = RowHelp(cursorRow, hb, sizeof hb);
         snprintf(g_helpShown, sizeof g_helpShown, "%s", help);
@@ -580,7 +360,7 @@ static void DrawTable(S32 px0, S32 px1, S32 py0, S32 py1) {
 static void Legend(const char **keys, MenuText *words, int *n) {
     *n = 0;
     // Enter steps a switch or a choice and leaves a number, so only those name it.
-    keys[*n] = kTuning[Cursor()].kind == T_NUM ? "\x11\x10" : "\x11\x10" CHIP_AND "Enter", words[(*n)++] = EN_LABEL("Change");
+    keys[*n] = Tuning_Row(Cursor()).kind == TUNING_NUMBER ? "\x11\x10" : "\x11\x10" CHIP_AND "Enter", words[(*n)++] = EN_LABEL("Change");
     keys[*n] = "Del", words[(*n)++] = EN_LABEL("Default");
     keys[*n] = "Esc", words[(*n)++] = EN_LABEL("Back");
 }
@@ -638,12 +418,12 @@ bool MoreOptions_Table(MoreOptionsTable *out) {
     return true;
 }
 
-const char *MoreOptions_CursorGroupHelp() { return kGroups[kTuning[Cursor()].group].help; }
+const char *MoreOptions_CursorGroupHelp() { return Tuning_Group(Tuning_Row(Cursor()).group).help; }
 
-const char *MoreOptions_CursorName() { return kTuning[Cursor()].name; }
+const char *MoreOptions_CursorName() { return Tuning_Row(Cursor()).name; }
 
-bool MoreOptions_CursorIsNumber() { return kTuning[Cursor()].kind == T_NUM; }
-bool MoreOptions_CursorPresetsSet() { return MoreOptions_PresetsSet(Cursor()); }
+bool MoreOptions_CursorIsNumber() { return Tuning_Row(Cursor()).kind == TUNING_NUMBER; }
+bool MoreOptions_CursorPresetsSet() { return Tuning_PresetsSet(Cursor()); }
 
 const char *MoreOptions_CursorValue() {
     static char buf[24];
@@ -654,15 +434,15 @@ void MoreOptions_Where(char *buf, size_t n) {
     const int i = Cursor();
     char val[24];
     ValueText(i, val, sizeof val);
-    snprintf(buf, n, "%s | %s | %s", kGroups[kTuning[i].group].name, kTuning[i].name, val);
+    snprintf(buf, n, "%s | %s | %s", Tuning_Group(Tuning_Row(i).group).name, Tuning_Row(i).name, val);
 }
 
 void MoreOptions_WriteState(FILE *f) {
     const int i = Cursor();
     fprintf(f, "{\"group\":");
-    Menu_JsonString(f, kGroups[kTuning[i].group].name);
+    Menu_JsonString(f, Tuning_Group(Tuning_Row(i).group).name);
     fprintf(f, ",\"row\":");
-    Menu_JsonString(f, kTuning[i].name);
+    Menu_JsonString(f, Tuning_Row(i).name);
     fprintf(f, ",\"scroll\":%d,\"visible\":%d,\"total\":%d,\"status\":", Menu_Scroll(), g_visible, g_total);
     Menu_JsonString(f, g_status);
     fprintf(f, ",\"row_help\":");
@@ -687,7 +467,7 @@ void MoreOptions_WriteState(FILE *f) {
                 d.y1, d.textLeft, d.textRight, d.valueLeft, d.valueRight);
     }
     fprintf(f, "],\"values\":{");
-    for (int k = 0; k < TUNING_COUNT; k++)
-        fprintf(f, "%s\"%s\":%d", k ? "," : "", kTuning[k].name, g_val[k]);
+    for (int k = 0; k < Tuning_Count(); k++)
+        fprintf(f, "%s\"%s\":%d", k ? "," : "", Tuning_Row(k).name, Tuning_Value(k));
     fprintf(f, "}}");
 }

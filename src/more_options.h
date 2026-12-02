@@ -52,19 +52,3 @@ bool MoreOptions_CursorPresetsSet();  // the cursor's row is a tuning value, whi
 
 // Where the cursor is ("Auto camera | cam_ease_ms | 300").
 void MoreOptions_Where(char *buf, size_t n);
-
-// The values, for the presets, Reset settings and their undo. Two kinds of row: tuning
-// values (the Auto camera's), which a preset puts back to their defaults and which mark
-// the preset changed; and the player's settings (mouse, pad, filters, From 1997), which
-// no preset touches. Reset settings puts both back.
-enum { MORE_OPTIONS_MAX = 48 };
-int MoreOptions_Count();
-const char *MoreOptions_Name(int i);  // the console name
-bool MoreOptions_PresetsSet(int i);   // a tuning value: presets put it back to its default
-void MoreOptions_Get(int *out);
-void MoreOptions_Put(const int *in);
-void MoreOptions_Defaults();          // every row, as Reset settings does
-void MoreOptions_PresetDefaults();    // the tuning values only, as choosing a preset does
-bool MoreOptions_AnyChanged();        // a value differs from its default
-bool MoreOptions_PresetChanged();     // a tuning value differs from its default
-bool MoreOptions_Set(const char *name, int value);  // `set cam_ease_ms 450`

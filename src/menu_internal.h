@@ -27,7 +27,7 @@
 enum { A_KEYS, A_RESET, A_EXP, A_CONSOLE, A_TRY, A_COUNT };  // R_ACTION: opens Keys and buttons, asks to reset,
     // opens More options, opens the console, opens More options on What's new's To try row (kActionDo)
 enum { M_RESUME, M_NEW, M_LOAD, M_SAVE, M_OPTIONS, M_QUIT, M_COUNT };  // R_GAME (kGameDo)
-enum { PAGE_ROWS_MAX = MORE_OPTIONS_MAX };  // More options is the longest page
+enum { PAGE_ROWS_MAX = TUNING_MAX };  // More options is the longest page
 
 extern Page g_pages[P_COUNT];  // bindings.cpp and more_options.cpp fill theirs in as the menu starts
 extern const Page kGamePages[3];

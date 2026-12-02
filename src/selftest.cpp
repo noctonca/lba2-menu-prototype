@@ -12,6 +12,7 @@
 #include "lang.h"
 #include "menu.h"
 #include "menu_parts.h"
+#include "menu_settings.h"
 #include "menu_text.h"
 #include "trace.h"
 #include "ui.h"
@@ -807,7 +808,7 @@ struct Walker {
             return;
         Open(kExpPage);
         Check(kExpPage);
-        for (int i = 0; i < MoreOptions_Count(); i++) {
+        for (int i = 0; i < Tuning_Count(); i++) {
             Key("down");
             Check();
         }
@@ -1300,10 +1301,10 @@ struct Walker {
         // The ends, a window at a time.
         Key("pgdn");
         std::string one = MoreOptions_CursorName();
-        Expect(one != first && Where().find(MoreOptions_Name(1)) == std::string::npos,
+        Expect(one != first && Where().find(Tuning_Row(1).name) == std::string::npos,
                Fmt("more_options: Page Down moves to %s, not a window on", one.c_str()));
         Key("pgdn", 10);
-        Expect(!strcmp(MoreOptions_CursorName(), MoreOptions_Name(MoreOptions_Count() - 1)),
+        Expect(!strcmp(MoreOptions_CursorName(), Tuning_Row(Tuning_Count() - 1).name),
                Fmt("more_options: Page Down stops at %s, not the last row", MoreOptions_CursorName()));
         Key("pgup", 10);
         Expect(MoreOptions_CursorName() == first, Fmt("more_options: Page Up stops at %s, not the first row", MoreOptions_CursorName()));

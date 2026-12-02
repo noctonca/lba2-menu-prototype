@@ -25,7 +25,7 @@
 //     "AUTOSAVE" (its player name), never in Save game's list and never deleted.
 // Enough named saves that the lists scroll.
 
-static_assert(SAVES_MAX + 1 <= MORE_OPTIONS_MAX, "Save game's rows fit PAGE_ROWS_MAX");
+static_assert(SAVES_MAX + 1 <= TUNING_MAX, "Save game's rows fit PAGE_ROWS_MAX");
 static char g_saves[SAVES_MAX][64];
 static int g_saveCount;
 static int g_savesAtStart = 0;  // --saves N; 0, a fresh install, at start: no Resume game, no Load game

@@ -186,7 +186,7 @@ static bool PresetChanged() {
     for (int s = 0; s < S_COUNT; s++)
         if (PresetSets(s) && g_val[s] != PresetValue(g_preset, s))
             return true;
-    return MoreOptions_PresetChanged();
+    return Tuning_PresetChanged();
 }
 
 // A settings backup, taken before a preset or Reset settings changes anything, which its
@@ -202,7 +202,7 @@ struct Backup {
     bool have;
     bool reset;
     int val[S_COUNT];
-    int exp[MORE_OPTIONS_MAX];
+    int exp[TUNING_MAX];
     int binds[BINDINGS_MAX];
     int preset;
     ScreenSize screen;
@@ -211,13 +211,13 @@ static Backup g_presetBackup;  // the preset page's Undo preset
 static Backup g_resetBackup;   // the Advanced page's Undo reset
 
 static bool CoversSetting(const Backup &b, int s) { return b.reset ? !IsLanguage(s) : PresetSets(s); }
-static bool CoversExp(const Backup &b, int i) { return b.reset || MoreOptions_PresetsSet(i); }
+static bool CoversExp(const Backup &b, int i) { return b.reset || Tuning_PresetsSet(i); }
 
 static void TakeBackup(Backup &b, bool reset) {
     b.have = true;
     b.reset = reset;
     memcpy(b.val, g_val, sizeof g_val);
-    MoreOptions_Get(b.exp);
+    Tuning_Get(b.exp);
     Bindings_Get(b.binds);
     b.preset = g_preset;
     b.screen = ScreenNow();
@@ -246,11 +246,11 @@ static int BackupDiffers(const Backup &b, const char **names) {
         if (memcmp(b.binds, now, sizeof(int) * Bindings_Count()) != 0)
             names[n++] = MenuText_In(LABEL(MENU_LABEL_KEYS_BUTTONS), Ui_Lang());
     }
-    int now[MORE_OPTIONS_MAX];
-    MoreOptions_Get(now);
-    for (int i = 0; i < MoreOptions_Count(); i++)
+    int now[TUNING_MAX];
+    Tuning_Get(now);
+    for (int i = 0; i < Tuning_Count(); i++)
         if (CoversExp(b, i) && b.exp[i] != now[i])
-            names[n++] = MoreOptions_Name(i);
+            names[n++] = Tuning_Row(i).name;
     return n;
 }
 
@@ -263,12 +263,12 @@ static void RestoreBackup(Backup &b) {
     for (int s = 0; s < S_COUNT; s++)
         if (CoversSetting(b, s))
             g_val[s] = b.val[s];
-    int exp[MORE_OPTIONS_MAX];
-    MoreOptions_Get(exp);
-    for (int i = 0; i < MoreOptions_Count(); i++)
+    int exp[TUNING_MAX];
+    Tuning_Get(exp);
+    for (int i = 0; i < Tuning_Count(); i++)
         if (CoversExp(b, i))
             exp[i] = b.exp[i];
-    MoreOptions_Put(exp);
+    Tuning_Put(exp);
     if (b.reset)
         Bindings_Put(b.binds);
     g_preset = b.preset;
@@ -283,7 +283,7 @@ static void ApplyPreset(int p) {
     for (int s = 0; s < S_COUNT; s++)
         if (PresetSets(s))
             g_val[s] = PresetValue(p, s);
-    MoreOptions_PresetDefaults();  // the tuning values; the player's rows on More options stay
+    Tuning_PresetDefaults();  // the tuning values; the player's rows on More options stay
     SetScreenTo(PresetScreen(p));
     Trace("apply preset=%s", MenuText_En(kPresetNames[p]));
 }
@@ -291,7 +291,7 @@ static void ApplyPreset(int p) {
 // Every setting but the languages back as a fresh install has it, every More options row,
 // the bindings and the preset (the menu plan's Reset settings).
 static void ResetSettings() {
-    bool fresh = g_preset == 0 && !MoreOptions_AnyChanged() && Bindings_AreDefault();
+    bool fresh = g_preset == 0 && !Tuning_AnyChanged() && Bindings_AreDefault();
     for (int s = 0; s < S_COUNT; s++)
         fresh = fresh && (IsLanguage(s) || g_val[s] == FreshValue(s));
     fresh = fresh && SameScreen(ScreenNow(), NativeScreen());
@@ -300,7 +300,7 @@ static void ResetSettings() {
     for (int s = 0; s < S_COUNT; s++)
         if (!IsLanguage(s))
             g_val[s] = FreshValue(s);
-    MoreOptions_Defaults();
+    Tuning_Defaults();
     Bindings_PutDefaults();
     g_preset = 0;
     g_presetBackup.have = false;

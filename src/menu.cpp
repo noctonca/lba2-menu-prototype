@@ -665,8 +665,8 @@ static void OpenConsole() {
 // What's new's To try row: More options, on the row it names.
 static void OpenTry() {
     Push(P_MORE);
-    for (int i = 0; i < MoreOptions_Count(); i++)
-        if (!strcmp(MoreOptions_Name(i), "cam_world_anchor"))
+    for (int i = 0; i < Tuning_Count(); i++)
+        if (!strcmp(Tuning_Row(i).name, "cam_world_anchor"))
             PutCursorOn(R_TUNING, i);
 }
 static const RowDo kActionDo[] = {{OpenKeys, true}, {AskReset, false}, {OpenMore, true}, {OpenConsole, true},

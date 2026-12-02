@@ -120,6 +120,7 @@ add_executable(lba2menu
     src/fake_game.cpp
     src/bindings.cpp
     src/more_options.cpp
+    src/menu_tuning.cpp
     src/ui.cpp
     src/pad_icons.cpp
     src/trace.cpp

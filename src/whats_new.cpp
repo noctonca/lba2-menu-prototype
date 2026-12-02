@@ -111,8 +111,8 @@ void WhatsNew_NextRun() {
 }
 
 static int TuningIndex(const char *name) {
-    for (int i = 0; i < MoreOptions_Count(); i++)
-        if (!strcmp(MoreOptions_Name(i), name))
+    for (int i = 0; i < Tuning_Count(); i++)
+        if (!strcmp(Tuning_Row(i).name, name))
             return i;
     return -1;
 }
