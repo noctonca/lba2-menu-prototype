@@ -114,6 +114,7 @@ add_executable(lba2menu
     src/menu.cpp
     src/menu_pages.cpp
     src/menu_draw.cpp
+    src/menu_look.cpp
     src/menu_state.cpp
     src/menu_settings.cpp
     src/whats_new.cpp
