@@ -21,6 +21,7 @@ static const TuningGroup kGroups[] = {
     {"From 1997", "For the machines of 1997. Today's machines play best as they are.", true},
 };
 enum { GROUP_COUNT = sizeof kGroups / sizeof kGroups[0] };
+static_assert(GROUP_COUNT <= TUNING_GROUP_MAX, "More options sizes its lines by TUNING_GROUP_MAX");
 
 // The rows lba2cc calls experimental (docs/CAMERA.md marks them so, CHANGELOG "experimental
 // and off by default") say so; the rest tune finished features. The settings tables have no
