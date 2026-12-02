@@ -2440,10 +2440,10 @@ int Selftest_Run(const SelftestOptions &opt, const char *self) {
         if (!opt.layoutOnly)
             w.Behavior();
     }
-    for (std::set<std::string>::const_iterator it = Ui_Missed().begin(); it != Ui_Missed().end(); ++it)
-        w.problems[Fmt("lang/menu.tsv has no row for %s", Repr(it->c_str()).c_str())] = "add a row for it, with an id";
-    for (std::set<std::string>::const_iterator it = Menu_VoiceMissed().begin(); it != Menu_VoiceMissed().end(); ++it)
-        w.problems[Fmt("lang/help.tsv has no row for %s", Repr(it->c_str()).c_str())] = "add a row for it, with an id";
+    for (int i = 0; i < Ui_MissedCount(); i++)
+        w.problems[Fmt("lang/menu.tsv has no row for %s", Repr(Ui_MissedAt(i)).c_str())] = "add a row for it, with an id";
+    for (int i = 0; i < Menu_VoiceMissedCount(); i++)
+        w.problems[Fmt("lang/help.tsv has no row for %s", Repr(Menu_VoiceMissedAt(i)).c_str())] = "add a row for it, with an id";
     for (std::map<std::string, std::string>::const_iterator it = w.problems.begin(); it != w.problems.end(); ++it) {
         printf("%s\n", it->first.c_str());
         if (opt.again)

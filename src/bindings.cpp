@@ -13,6 +13,7 @@
 #include <ctype.h>
 #include <stdio.h>
 #include <string.h>
+#include <string>  // until Keys and buttons moves (M6): C++98 and no STL there too
 
 
 // ───────────────────────────── The actions ─────────────────────────────

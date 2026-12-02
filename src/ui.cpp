@@ -16,6 +16,7 @@
 #include "lang.h"
 #include "pad_icons.h"
 
+#include <iterator>
 #include <set>
 #include <string>
 #include <math.h>
@@ -106,7 +107,12 @@ const char *Ui_Tr(const char *s) {
     return out;
 }
 
-const std::set<std::string> &Ui_Missed() { return s_missed; }
+int Ui_MissedCount() { return (int)s_missed.size(); }
+const char *Ui_MissedAt(int i) {
+    std::set<std::string>::const_iterator it = s_missed.begin();
+    std::advance(it, i);
+    return it->c_str();
+}
 void Ui_ClearMissed() { s_missed.clear(); }
 
 S32 Ui_TextWidthAsIs(const char *s) { return ScreenFont_On() ? ScreenFont_Width(s) : SizeFont((char *)s); }

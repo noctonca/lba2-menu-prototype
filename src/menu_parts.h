@@ -8,8 +8,6 @@
 #include "ui.h"
 
 #include <stdio.h>
-#include <set>
-#include <string>
 
 // ── The page model (docs/plan/MENU_PLAN.md, "The page model") ──
 
@@ -74,7 +72,7 @@ enum ShowValue {
     SHOW_NONE,
     SHOW_TEXT,   // text where a value goes
     SHOW_BAR,    // a slider: the cursor's row is the bar
-    SHOW_STEPS,  // framed steps, lit up to the value
+    SHOW_STEPS   // framed steps, lit up to the value
 };
 enum ShowInk { SHOW_INK_PLAIN, SHOW_INK_CHANGED, SHOW_INK_READS };  // white, changed, the dimmed grey
 enum { SHOW_NO_SAVE = -2 };
@@ -271,7 +269,8 @@ void Menu_Say(const char *text);
 // Say a line as it is: a format already filled in the Text language, or the console's
 // help, English by design.
 void Menu_SayAsIs(const char *text);
-const std::set<std::string> &Menu_VoiceMissed();
+int Menu_VoiceMissedCount();
+const char *Menu_VoiceMissedAt(int i);  // in sorted order
 // A voice text or format in the Text language (lang/help.tsv); English when it has none.
 const char *Menu_Tr(const char *english);
 

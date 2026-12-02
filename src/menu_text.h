@@ -12,6 +12,8 @@
 #include "MENU_HELP.H"
 #include "MENU_LABELS.H"
 
+#include <stddef.h>
+
 enum MenuTextFrom {
     TEXT_NONE,
     TEXT_LABEL,  // a MENU_LABEL_* id
@@ -21,7 +23,7 @@ enum MenuTextFrom {
     // English for a page not yet moved to ids (Keys and buttons, More options, What's new),
     // looked up by its English as before. Goes when the last of them names ids.
     TEXT_EN_LABEL,
-    TEXT_EN_HELP,
+    TEXT_EN_HELP
 };
 
 struct MenuText {
@@ -30,13 +32,22 @@ struct MenuText {
     const char *s;  // TEXT_RAW and TEXT_EN_*: the text
 };
 
-#define LABEL(i) (MenuText{TEXT_LABEL, (unsigned short)(i), nullptr})
-#define HELP(i) (MenuText{TEXT_HELP, (unsigned short)(i), nullptr})
-#define HQR(n) (MenuText{TEXT_HQR, (unsigned short)(n), nullptr})
-#define RAW(text) (MenuText{TEXT_RAW, 0, (text)})
-#define EN_LABEL(text) (MenuText{TEXT_EN_LABEL, 0, (text)})
-#define EN_HELP(text) (MenuText{TEXT_EN_HELP, 0, (text)})
-#define NO_TEXT (MenuText{TEXT_NONE, 0, nullptr})
+// C++98, as lba2cc's engine is: a function makes a text, so the same macro serves in a table
+// and in an expression.
+inline MenuText MenuText_Make(unsigned char from, unsigned short id, const char *s) {
+    MenuText t;
+    t.from = from;
+    t.id = id;
+    t.s = s;
+    return t;
+}
+#define LABEL(i) MenuText_Make(TEXT_LABEL, (unsigned short)(i), NULL)
+#define HELP(i) MenuText_Make(TEXT_HELP, (unsigned short)(i), NULL)
+#define HQR(n) MenuText_Make(TEXT_HQR, (unsigned short)(n), NULL)
+#define RAW(text) MenuText_Make(TEXT_RAW, 0, (text))
+#define EN_LABEL(text) MenuText_Make(TEXT_EN_LABEL, 0, (text))
+#define EN_HELP(text) MenuText_Make(TEXT_EN_HELP, 0, (text))
+#define NO_TEXT MenuText_Make(TEXT_NONE, 0, NULL)
 
 // The text in that language (0 English), CP850 as the game font draws it; "" for none.
 const char *MenuText_In(MenuText t, int lang);

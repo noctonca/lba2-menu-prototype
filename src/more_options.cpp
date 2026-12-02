@@ -71,9 +71,11 @@ void MoreOptions_Pages(Page *pages) {
     for (int i = 0; i < Tuning_Count(); i++) {
         assert((i == 0 || Tuning_Row(i).group >= Tuning_Row(i - 1).group) && "a group's rows are together");
         // Still named by their English (menu_text.h TEXT_EN_*), until the page names ids.
-        s_rows[i] = {R_TUNING, EN_LABEL(Tuning_Row(i).name), i, EN_HELP(Tuning_Row(i).help), NULL, NULL, NO_TEXT};
+        const Row row = {R_TUNING, EN_LABEL(Tuning_Row(i).name), i, EN_HELP(Tuning_Row(i).help), NULL, NULL, NO_TEXT};
+        s_rows[i] = row;
     }
-    pages[P_MORE] = {LABEL(MENU_LABEL_MORE_OPTIONS), s_rows, Tuning_Count(), &kHooks, false};
+    const Page page = {LABEL(MENU_LABEL_MORE_OPTIONS), s_rows, Tuning_Count(), &kHooks, false};
+    pages[P_MORE] = page;
 }
 
 bool MoreOptions_Active() { return Menu_TopPage() == P_MORE; }
@@ -222,20 +224,21 @@ static void DrawTable(S32 px0, S32 px1, S32 py0, S32 py1) {
     for (int k = 0; k < total; k++)
         if (line[k] == cursorRow)
             cl = k;
-    if (int want = Menu_WheelView(scroll, visible < total ? visible : total, total, cl); want != cl) {
+    int wheel = Menu_WheelView(scroll, visible < total ? visible : total, total, cl);
+    if (wheel != cl) {
         // On a row, not a head, and one whose head (when it is its group's first) is in view
         // too, or the rule below would turn the view back.
         const int last = scroll + (visible < total ? visible : total) - 1;
-        if (want <= scroll)
-            while (want < last && (line[want] < 0 || (want > 0 && line[want - 1] < 0 && want - 1 < scroll)))
-                want++;
+        if (wheel <= scroll)
+            while (wheel < last && (line[wheel] < 0 || (wheel > 0 && line[wheel - 1] < 0 && wheel - 1 < scroll)))
+                wheel++;
         else
-            while (want > scroll && line[want] < 0)
-                want--;
-        if (line[want] >= 0 && line[want] != cursorRow) {
-            Menu_CursorTo(line[want]);
-            cursorRow = line[want];
-            cl = want;
+            while (wheel > scroll && line[wheel] < 0)
+                wheel--;
+        if (line[wheel] >= 0 && line[wheel] != cursorRow) {
+            Menu_CursorTo(line[wheel]);
+            cursorRow = line[wheel];
+            cl = wheel;
         }
     }
     // Keep the cursor in view, and its group's head when it is the group's first row and

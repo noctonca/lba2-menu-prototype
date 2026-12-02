@@ -4,8 +4,6 @@
 #include <SYSTEM/ADELINE_TYPES.H>
 #include <SVGA/CLIP.H>
 
-#include <set>
-#include <string>
 
 // Palette indices (design system tokens.json, lba2 theme).
 enum {
@@ -18,7 +16,7 @@ enum {
     INK_CONFIG_HEAD = 45,       // 8x8 headers, status line
     INK_CONFIG_MENU = 174,      // 8x8 menu entries, legend
     INK_CONFIG_TEXT = 203,
-    DIALOGUE_HERO = 12,         // hero bank: 192..204
+    DIALOGUE_HERO = 12          // hero bank: 192..204
 };
 
 enum RowFill { FILL_SHADE, FILL_CURSOR, FILL_CURRENT };
@@ -40,7 +38,7 @@ enum {
     WIDE_INSET_X = 32,    // the wide frame's side margin: the band, the strip, the corner Back
     WIDE_INSET_Y = 24,    // the wide frame's top and bottom margin
     PANEL_PAD_X = 16,     // help and legend from a window's sides, and the help from the legend
-    PANEL_PAD_Y = 12,     // help from the window's top (the wide band's two lines: 5)
+    PANEL_PAD_Y = 12      // help from the window's top (the wide band's two lines: 5)
 };
 
 void Ui_RowBackground(S32 x0, S32 y0, S32 x1, S32 y1, RowFill fill);
@@ -57,7 +55,9 @@ void Ui_Panel(S32 x0, S32 y0, S32 x1, S32 y1, S32 level);
 void Ui_SetLang(int lang);
 int Ui_Lang();
 const char *Ui_Tr(const char *s);
-const std::set<std::string> &Ui_Missed();
+// The texts drawn this run that the table lacks, in sorted order.
+int Ui_MissedCount();
+const char *Ui_MissedAt(int i);
 void Ui_ClearMissed();
 S32 Ui_TextWidthAsIs(const char *s);
 S32 Ui_TextInkWidthAsIs(const char *s);
@@ -177,6 +177,7 @@ void Voice_LastPage(S32 *page, S32 *pages);
 // row's clip stayed on: a German answer too wide for its row hid everything drawn after it
 // (2026-11-11). Each pair keeps its own here.
 struct ClipSave {
-    S32 x0 = ClipXMin, y0 = ClipYMin, x1 = ClipXMax, y1 = ClipYMax;
+    S32 x0, y0, x1, y1;
+    ClipSave() : x0(ClipXMin), y0(ClipYMin), x1(ClipXMax), y1(ClipYMax) {}
     void Restore() const { SetClip(x0, y0, x1, y1); }
 };

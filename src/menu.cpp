@@ -271,8 +271,23 @@ static const char *MoreHelp(const char *shortLine) {
 
 const char *Menu_Tr(const char *english) { return Lang_Tr(english, Settings_Value(S_TEXT_LANG)); }
 
-static std::set<std::string> s_voiceMissed;
-const std::set<std::string> &Menu_VoiceMissed() { return s_voiceMissed; }
+// The voice texts said that lang/help.tsv lacks, each once, in sorted order (a fixed list:
+// C++98 and no STL, as lba2cc's engine; past its room a text is not noted).
+enum { VOICE_MISSED_MAX = 64, VOICE_MISSED_LEN = 512 };
+static char s_voiceMissed[VOICE_MISSED_MAX][VOICE_MISSED_LEN];
+static int s_voiceMissedCount;
+static void NoteVoiceMissed(const char *text) {
+    int at = 0;
+    while (at < s_voiceMissedCount && strcmp(s_voiceMissed[at], text) < 0)
+        at++;
+    if ((at < s_voiceMissedCount && !strcmp(s_voiceMissed[at], text)) || s_voiceMissedCount == VOICE_MISSED_MAX)
+        return;
+    memmove(s_voiceMissed[at + 1], s_voiceMissed[at], (size_t)(s_voiceMissedCount - at) * VOICE_MISSED_LEN);
+    snprintf(s_voiceMissed[at], VOICE_MISSED_LEN, "%s", text);
+    s_voiceMissedCount++;
+}
+int Menu_VoiceMissedCount() { return s_voiceMissedCount; }
+const char *Menu_VoiceMissedAt(int i) { return s_voiceMissed[i]; }
 
 static void Say(const char *text, bool translate) {
     if (translate) {
@@ -281,9 +296,9 @@ static void Say(const char *text, bool translate) {
                 text = kShortHelp[i][1];
         const char *more = sw_longhelp ? MoreHelp(text) : NULL;
         if (Settings_Value(S_TEXT_LANG) > 0 && text[0] && !Lang_Find(text, Settings_Value(S_TEXT_LANG)))
-            s_voiceMissed.insert(text);
+            NoteVoiceMissed(text);
         if (more && Settings_Value(S_TEXT_LANG) > 0 && !Lang_Find(more, Settings_Value(S_TEXT_LANG)))
-            s_voiceMissed.insert(more);
+            NoteVoiceMissed(more);
         text = Lang_Tr(text, Settings_Value(S_TEXT_LANG));  // the voice speaks the Text language
         if (more) {  // the short line, then the second window (@P ends a window, as in TEXT.HQR)
             static char both[512];
@@ -350,8 +365,8 @@ void UpdateVoice() {
         }
         return;
     }
-    if (const PageHooks *h = TopHooks(); h && h->say) {
-        h->say();
+    if (TopHooks() && TopHooks()->say) {
+        TopHooks()->say();
         return;
     }
     if (!Menu_CursorLit()) {  // on Back: no row to speak of
@@ -378,8 +393,8 @@ void Push(int page) {
     g_stack[g_depth].row = OpeningRow(page);  // the first row shown: 1997's sub-menus open on their Return row
     g_depth++;
     g_scroll = 0;
-    if (const PageHooks *h = g_pages[page].hooks; h && h->opened)
-        h->opened();
+    if (g_pages[page].hooks && g_pages[page].hooks->opened)
+        g_pages[page].hooks->opened();
     Trace("open page=%s", MenuText_En(g_pages[page].name));
 }
 
@@ -671,7 +686,8 @@ static void OpenTry() {
 }
 static const RowDo kActionDo[] = {{OpenKeys, true}, {AskReset, false}, {OpenMore, true}, {OpenConsole, true},
                                   {OpenTry, true}};
-static_assert(sizeof kActionDo / sizeof kActionDo[0] == A_COUNT, "what Enter does for every A_ action");
+// What Enter does for every A_ action (C++98: an array of size -1 when it does not).
+typedef char kActionDoCoversEveryAction[sizeof kActionDo / sizeof kActionDo[0] == A_COUNT ? 1 : -1];
 
 static void GameResume() {
     if (!Game_InProgress())  // at the start: the current save
@@ -691,7 +707,8 @@ static void GameOptions() { Push(P_HUB); }
 static void GameQuit() { Game_Quit(); }
 static const RowDo kGameDo[] = {{GameResume, false}, {GameNew, false}, {GameLoad, true},
                                 {GameSave, true},    {GameOptions, true}, {GameQuit, false}};
-static_assert(sizeof kGameDo / sizeof kGameDo[0] == M_COUNT, "what Enter does for every M_ game row");
+// What Enter does for every M_ game row.
+typedef char kGameDoCoversEveryRow[sizeof kGameDo / sizeof kGameDo[0] == M_COUNT ? 1 : -1];
 
 static void EnterAction(const Row &r) { kActionDo[r.arg].run(); }
 static void ActionLegend(const Row &r, const char **keys, MenuText *words, int *n) {
@@ -917,8 +934,10 @@ static S32 g_barGrab = -1;   // dragging the thumb: where on it the pointer took
 
 void Menu_Point(PointKind kind, S32 x0, S32 y0, S32 x1, S32 y1, int a, int b) {
     assert(g_pointCount < POINT_MAX && "a frame has more pointer targets than POINT_MAX: the pointer would miss the rest");
-    if (g_pointCount < POINT_MAX)
-        g_points[g_pointCount++] = PointTarget{kind, x0, y0, x1, y1, a, b};
+    if (g_pointCount < POINT_MAX) {
+        const PointTarget p = {kind, x0, y0, x1, y1, a, b};
+        g_points[g_pointCount++] = p;
+    }
 }
 
 int Menu_Points(const MenuPoint **out) {
@@ -1003,8 +1022,8 @@ static void PointTo(const PointTarget &p) {
         break;
     case POINT_CHIP:
         CursorTo(TopPage(), p.a);
-        if (const PageHooks *h = TopHooks(); h && h->chip)
-            h->chip(p.b);
+        if (TopHooks() && TopHooks()->chip)
+            TopHooks()->chip(p.b);
         break;
     case POINT_STEP:
     case POINT_SLIDER:
@@ -1230,8 +1249,8 @@ void Menu_Update() {
         Move(-1);
     if (Host_Pressed(KEY_DOWN))
         Move(+1);
-    if (const PageHooks *h = TopHooks(); h && h->keys)
-        h->keys();  // the page's own: Tab, Page Up and Page Down
+    if (TopHooks() && TopHooks()->keys)
+        TopHooks()->keys();  // the page's own: Tab, Page Up and Page Down
 
     // The row under the cursor: its kind's keys, then Enter, then Del. Each may move the
     // cursor or open a page, so the row is read again before the next.
@@ -1245,8 +1264,8 @@ void Menu_Update() {
     if (Host_Pressed(KEY_DEL)) {
         if (r && KindOf(*r).del)
             KindOf(*r).del(*r);
-        else if (const PageHooks *h = TopHooks(); h && h->del)
-            h->del();
+        else if (TopHooks() && TopHooks()->del)
+            TopHooks()->del();
     }
 
     if (Host_Pressed(KEY_ESC))

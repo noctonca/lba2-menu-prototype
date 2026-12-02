@@ -280,7 +280,8 @@ void Menu_DrawScrollBar(S32 x0, S32 y0, S32 y1, int first, int visible, int tota
     Line(x0 + 2, ty0, x0 + 2, ty1, COUL_UP_BLUE);
     Line(x1 - 2, ty0, x1 - 2, ty1, COUL_DOWN_BLUE);
     Line(x0 + 2, ty1, x1 - 2, ty1, COUL_DOWN_BLUE);
-    g_bar = ScrollBarInfo{true, x0, y0, x1, y1, ty0, ty1, first, visible, total};
+    const ScrollBarInfo bar = {true, x0, y0, x1, y1, ty0, ty1, first, visible, total};
+    g_bar = bar;
     // The target reaches past the groove into the margin, 12 px being thin for a finger;
     // not left of it, where the rows end 9 px away.
     const S32 reach = x1 + 8 < (S32)Host_LogicalW() - 1 ? x1 + 8 : (S32)Host_LogicalW() - 1;
@@ -359,8 +360,9 @@ static void KeyText(const char *key, char *out, size_t n) {
     out[0] = 0;
     for (const char *k = key; k;) {
         const char *and_ = strchr(k, CHIP_AND[0]);
-        std::string one = and_ ? std::string(k, and_ - k) : std::string(k);
-        const char *shown = one[0] == '\x11' ? "<>" : one[0] == '\x18' ? "^v" : one.c_str();
+        char one[32];
+        snprintf(one, sizeof one, "%.*s", and_ ? (int)(and_ - k) : (int)strlen(k), k);
+        const char *shown = one[0] == '\x11' ? "<>" : one[0] == '\x18' ? "^v" : one;
         if (out[0])
             strncat(out, "/", n - strlen(out) - 1);
         strncat(out, shown, n - strlen(out) - 1);
@@ -382,9 +384,9 @@ static int LegendKeyOf(const char *key, const char *word) {
     };
     if ((key[0] == '\x11' || key[0] == '\x18') && !strchr(key, CHIP_AND[0]))
         return -1;
-    for (const auto &w : kWordKeys)
-        if (!strcmp(word, w.word))
-            return w.key;
+    for (size_t i = 0; i < sizeof kWordKeys / sizeof kWordKeys[0]; i++)
+        if (!strcmp(word, kWordKeys[i].word))
+            return kWordKeys[i].key;
     return -1;
 }
 
@@ -668,7 +670,8 @@ static void DrawBack() {
     Ui_Arrow(x0 + 18, yc, -1);
     Ui_TextAsIs(x0 + 44, yc - ROW_TEXT_RISE, BackWord(), INK_WHITE);
     Menu_Point(POINT_KEY, x0, y0, x1, y1, KEY_ESC, POINT_KEY_BACK);
-    g_backBox = {true, x0, y0, x1, y1};
+    const BackBox box = {true, x0, y0, x1, y1};
+    g_backBox = box;
 }
 
 // The game menu and its save lists: no help, so in the one column a strip one voice line tall
@@ -789,7 +792,8 @@ static void DrawColumn() {
             visible = count;
         if (g_scroll > count - visible)
             g_scroll = count - visible;  // a row went (Undo reset): no rows past the end
-        if (const int want = Menu_WheelView(g_scroll, visible, count, cursor); want != cursor) {
+        const int want = Menu_WheelView(g_scroll, visible, count, cursor);
+        if (want != cursor) {
             CursorTo(t.page, shown[want]);
             cursor = want;
         }
@@ -887,7 +891,8 @@ static void DrawWide() {
             visible = n;
         if (g_scroll > n - visible)
             g_scroll = n - visible;  // a row went (Undo reset): no rows past the end
-        if (const int want = Menu_WheelView(g_scroll, visible, n, cursor); want != cursor) {
+        const int want = Menu_WheelView(g_scroll, visible, n, cursor);
+        if (want != cursor) {
             CursorTo(t.page, shown[want]);
             cursor = want;
         }
@@ -1135,9 +1140,10 @@ void Menu_Draw() {
 
     Ui_SetBackRight(BackShown() ? BackLeft() + BackWidth() : 0);
     g_backBox.shown = false;
+    const PageHooks *h = TopHooks();
     if (MenuClosed()) {
         DrawClosed();
-    } else if (const PageHooks *h = TopHooks(); h && h->draw) {
+    } else if (h && h->draw) {
         h->draw();  // a page with its own view
     } else if (Wide()) {
         DrawWide();
