@@ -10,15 +10,17 @@
 #include <stdio.h>
 #include <string.h>
 
-// The groups are where a row is declared; naming them needs a field those tables do not
-// have yet. Whether a group is the player's is a field, not the page: every row here is on
-// More options, and that says nothing about what a preset does to it.
+// The groups are lba2cc's (OPTIONS_SETTINGS.CPP kGroups), in its order, with its texts: a
+// group's name and help are ids, so they are in every language and a group can come or go
+// without moving another's. Whether a group is the player's is a field, not the page: every
+// row here is on More options, and that says nothing about what a preset does to it.
 static const TuningGroup kGroups[] = {
-    {"Auto camera", "The Auto camera's timings, zones and HD framing.", false},
-    {"Mouse", "How the mouse turns the camera.", true},
-    {"Gamepad", "The right stick's camera and the stick deadzone.", true},
-    {"Graphics", "Shading, and the filters on the picture.", true},
-    {"From 1997", "For the machines of 1997. Today's machines play best as they are.", true},
+    {LABEL(MENU_LABEL_MORE_GROUP_AUTO_CAMERA), HELP(MENU_HELP_MORE_GROUP_AUTO_CAMERA), false},
+    {LABEL(MENU_LABEL_MORE_GROUP_MOUSE), HELP(MENU_HELP_MORE_GROUP_MOUSE), true},
+    {LABEL(MENU_LABEL_MORE_GROUP_GAMEPAD), HELP(MENU_HELP_MORE_GROUP_GAMEPAD), true},
+    {LABEL(MENU_LABEL_MORE_GROUP_GRAPHICS), HELP(MENU_HELP_MORE_GROUP_GRAPHICS), true},
+    {LABEL(MENU_LABEL_MORE_GROUP_SOUND), HELP(MENU_HELP_MORE_GROUP_SOUND), true},
+    {LABEL(MENU_LABEL_MORE_GROUP_FIX_RETAIL), HELP(MENU_HELP_MORE_GROUP_FIX_RETAIL), true},
 };
 enum { GROUP_COUNT = sizeof kGroups / sizeof kGroups[0] };
 static_assert(GROUP_COUNT <= TUNING_GROUP_MAX, "More options sizes its lines by TUNING_GROUP_MAX");
@@ -97,21 +99,30 @@ static const TuningRow kRows[] = {
      "Right-stick orbit speed ceiling (units/frame at sens 10)"},
     {2, "cam_stick_max_y", "GamepadCamMaxAlpha", TUNING_NUMBER, 10, 1, 100, 1, {0},
      "Right-stick elevation speed ceiling (units/frame at sens 10)"},
-    // CONFIG_FILE.CPP BootSettings
-    {3, "gfx_dither", "DitherShading", TUNING_TOGGLE, 0, 0, 1, 1, {0},
-     "Ordered dither on Gouraud shade rows (softens 16-step banding)"},
-    {3, "gfx_texfilter", "TextureFilter", TUNING_CHOICE, 0, 0, 2, 1, {"Off", "Horizontal", "Bilinear"},
-     "Texture filtering: 0 off, 1 horizontal, 2 bilinear"},
-    {3, "gfx_presentfilter", "PresentFilter", TUNING_CHOICE, 0, 0, 2, 1, {"Nearest", "Linear", "Pixel art"},
-     "Filter stretching the frame to the window: 0 nearest, 1 linear, 2 pixelart"},
-    // Rows the 1997 Options had for the machines of the day, moved off the Modern pages
-    // (decided 2026-11-11). They have no console name: they keep their game labels, and the
-    // 1997 Options page (the plan's step 10) keeps them where they were.
-    {4, "Detail level", "DetailLevel", TUNING_CHOICE, 3, 0, 3, 1, {"Low", "Medium", "High", "Full"},
-     "For slow machines: each step down takes away animated water, rain, the far scenery, then shadows."},
-    // Named as lba2cc's glossary names it: "Movies at original size / Movies fit to screen".
-    {4, "Movies", "FullScreen", TUNING_CHOICE, 1, 0, 1, 1, {"At original size", "Fit to screen"},
-     "For slow CD drives: the movies fit to the screen, or play at their original size."},
+    // CONFIG_FILE.CPP BootSettings: the rows lba2cc lists (gfx_dither, gfx_texfilter and
+    // gfx_presentfilter are on Display there). lba2cc steps quality through its tiers 1, 2, 4.
+    {3, "gpu_texfilter", "GpuTexFilter", TUNING_TOGGLE, 1, 0, 1, 1, {0},
+     "Bilinear CLUT sampling on the GPU renderers (0 nearest, 1 bilinear)"},
+    {3, "quality", "RenderQuality", TUNING_NUMBER, 1, 1, 4, 1, {0}, "GPU render scale (1 = native, 2 = 2x, 4 = 4x)"},
+    {3, "gpuscene", "GpuScene", TUNING_TOGGLE, 0, 0, 1, 1, {0},
+     "Move scene layers to the GPU renderers (0 = software Log path, 1 = GPU)", true},
+    // AMBIANCE.CPP: the one sound row no Options page has.
+    {4, "snd_cd", "CDVolume", TUNING_NUMBER, 66, 0, 127, 8, {0}, "CD audio volume (0-127)"},
+    // RETAILFIX.CPP: the master switch first, as lba2cc lists it. Here it does not turn to
+    // Custom when a fix changes, as lba2cc's does (RetailFix_MenuNext).
+    {5, "fix_retail", "RetailFixes", TUNING_CHOICE, 1, 0, 2, 1, {"No", "Yes", "Custom"},
+     "Fix retail bugs: 0 no (the original's rules), 1 yes, 2 custom (each fix_ setting decides)"},
+    {5, "fix_found_obj_walk", "RetailFixFoundObjWalk", TUNING_TOGGLE, 1, 0, 1, 1, {0},
+     "Retail fix: a direction held through a found-item popup still moves Twinsen afterwards"},
+    {5, "fix_terrain_seams", "RetailFixTerrainSeams", TUNING_TOGGLE, 1, 0, 1, 1, {0},
+     "Retail fix: hairline seams show between the cubes of the outdoor ground"},
+    {5, "fix_penguin_pickups", "RetailFixPenguinPickups", TUNING_TOGGLE, 1, 0, 1, 1, {0},
+     "Retail fix: three Meca-Penguins found lying about set your count to one instead of adding one"},
+    {5, "fix_wannies_clover", "RetailFixWanniesClover", TUNING_TOGGLE, 1, 0, 1, 1, {0},
+     "Retail fix: the clover box in the Wannie mine comes back each visit (one taken with the fix on stays taken)"},
+    {5, "fix_shared_clover", "RetailFixSharedClover", TUNING_TOGGLE, 1, 0, 1, 1, {0},
+     "Retail fix: Celebration's and Island CX's clover boxes share a flag (in an old save, a taken one counts as "
+     "Celebration's)"},
 };
 enum { ROW_COUNT = sizeof kRows / sizeof kRows[0] };
 static_assert(ROW_COUNT <= TUNING_MAX, "TUNING_MAX holds every row");

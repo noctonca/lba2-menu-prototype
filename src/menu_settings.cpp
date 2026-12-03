@@ -57,7 +57,8 @@ static const Setting kSettings[S_COUNT] = {
     {"fps", LABEL(MENU_LABEL_FRAME_RATE), K_TOGGLE, 1, {LABEL(MENU_LABEL_OFF), LABEL(MENU_LABEL_ON)}, 0, 0, false,
      HELP(MENU_HELP_FPS), HELP(MENU_HELP_FPS_MORE)},
     // Detail level and Videos (the films' size) were here: settings for 1997's machines, they
-    // are on More options now, in its From 1997 group (decided 2026-11-11).
+    // went to More options' From 1997 group (2026-11-11), which went when the groups became
+    // lba2cc's (2026-12-03). The plan's 1997 Options page keeps them.
     {"image", LABEL(MENU_LABEL_IMAGE), K_CHOICE, 1, {LABEL(MENU_LABEL_CLASSIC), LABEL(MENU_LABEL_SMOOTH)}, 0, 0, false,
      HELP(MENU_HELP_IMAGE), HELP(MENU_HELP_IMAGE_MORE)},
     // The four volumes are the 1997 game's own texts, TEXT.HQR 23, 19, 20, 21, as lba2cc's
@@ -70,7 +71,7 @@ static const Setting kSettings[S_COUNT] = {
      {0}, 110, 110, false, HELP(MENU_HELP_VOICES), HELP(MENU_HELP_VOICES_MORE)},
     {"music", HQR(21), K_SLIDER, 127,
      {0}, 90, 90, false, HELP(MENU_HELP_MUSIC), HELP(MENU_HELP_MUSIC_MORE)},
-    // ReverseStereo, back from More options' From 1997 group (EPmager, 2026-11-11): speakers
+    // ReverseStereo, back from More options' former From 1997 group (EPmager, 2026-11-11): speakers
     // or headphones the wrong way round are not a 1997 machine's limit. The 1997 game's label.
     {"reverse_stereo", LABEL(MENU_LABEL_REVERSE_STEREO), K_TOGGLE, 1,
      {LABEL(MENU_LABEL_OFF), LABEL(MENU_LABEL_ON)}, 0, 0, false, HELP(MENU_HELP_REVERSE_STEREO),

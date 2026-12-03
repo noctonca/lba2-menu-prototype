@@ -455,17 +455,22 @@ the 1997 game's six languages were compared for the help review.
 
 ## More options
 
-A More options row on Advanced and reset opens a page of the 41
-values lba2cc's settings tables give a console name and no row in Options
-(the Auto camera 22, the mouse 9, the gamepad 7, graphics 3), with their
-defaults, ranges and console help as lba2cc has them, and two rows from
-1997 (below). It is the menu plan's step 8, generated from a table rather
-than made row by row, in English. The row is always there (decided
-2026-11-03, no Show experimental settings switch); its help says the page is
-in English and the rows marked experimental may change or go.
+A More options row on Advanced and reset opens a page of the 48
+values lba2cc lists there, in its six groups (the Auto camera 22, the mouse 9,
+the gamepad 7, graphics 3, sound 1, Fix retail bugs 6), with their defaults,
+ranges and console help as lba2cc has them. It is the menu plan's step 8,
+generated from a table rather than made row by row. The row is always there
+(decided 2026-11-03, no Show experimental settings switch).
 
-Most of the 41 tune finished features; two are what lba2cc calls experimental
-(`cam_zone_anchor`, `cam_world_anchor`; docs/CAMERA.md). Those carry an
+The rows are the console's English, named by their console names. The group
+heads and the group help the voice says are in the Text language
+(MENU_LABEL_MORE_GROUP_*, MENU_HELP_MORE_GROUP_*; decided 2026-12-03). A
+group's help says what the group is for and never lists its rows, so a row
+added or taken away leaves it true. The groups and their texts are lba2cc's
+(OPTIONS_SETTINGS.CPP), so the self test measures the texts lba2cc ships.
+
+Most of the 48 tune finished features; three are what lba2cc calls experimental
+(`cam_zone_anchor`, `cam_world_anchor`, `gpuscene`; docs/CAMERA.md). Those carry an
 "experimental" tag after their name, in one column, and their help starts
 "Experimental:". The page was "Experimental settings" until 2026-11-11, which
 said more than its rows are. "More options" says what it is, the settings of
@@ -477,12 +482,10 @@ chosen there (Reset settings).
 The settings tables have no field saying which rows are experimental yet; the plan's ring field would give it, and the hand list in
 `OPTIONS_MORE.CPP` stands in for it.
 
-A fifth group, From 1997, holds two rows the 1997 Options had for the
-machines of the day: Detail level (each step down takes away animated water,
-rain, the far scenery, then shadows) and Movies (at original size or fit to
-screen; original size was for slow CD drives). They came off Display
-(decided 2026-11-11); they keep their game labels, having no console
-name, and the plan's 1997 Options page keeps them where they were. Movie
+Detail level and Movies, the two rows the 1997 Options had for the machines
+of the day, were a From 1997 group here from 2026-11-11 to 2026-12-03. lba2cc
+has no such group, so they left with it; the plan's 1997 Options page keeps
+them where they were. Movie
 camera (1997's scenario cameras: off skips the outdoor shots that cut once) is
 camera behavior, not a machine's limit, so it went to Controls and camera
 instead, and Reverse stereo, which is for speakers or headphones the wrong way
@@ -498,7 +501,7 @@ round rather than a 1997 machine, went back to Sound (EPmager, 2026-11-11).
   A changed value takes the count colour.
 - The Auto camera rows are tuning values: a preset puts them back to their
   defaults, and a changed one marks the preset changed. The mouse, gamepad,
-  graphics and From 1997 rows are player's settings, as the menu plan has
+  graphics, sound and Fix retail bugs rows are player's settings, as the menu plan has
   them: no preset touches them, and changing one does not mark the preset.
   Reset settings puts every row back to its default. Undo preset puts back
   the tuning values, Undo reset every row, and each names what it puts back.

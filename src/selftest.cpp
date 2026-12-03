@@ -47,7 +47,7 @@ static const char *kMenuGamePages[] = {"Game menu", "Load game", "Save game"};
 // Actions per group on the Controls page (bindings.cpp kActions).
 static const int kGroupSizes[] = {5, 6, 4, 7, 4, 4, 6};
 // Rows per group on the More options page (OPTIONS_MORE.CPP kTuning).
-static const int kExpGroups[] = {22, 9, 7, 3, 2};
+static const int kExpGroups[] = {22, 9, 7, 3, 1, 6};
 static const char *kExpPage = "More options";
 
 struct Switch {
@@ -1236,7 +1236,7 @@ struct Walker {
             Key("left");
         }
         // Moved off the default now (a fresh page has every value at it): a tuning value marks
-        // the preset changed, a player's setting (mouse, pad, filters, From 1997) does not.
+        // the preset changed, a player's setting (mouse, pad, graphics, sound, retail fixes) does not.
         // Del puts it back.
         const bool marks = MoreOptions_CursorPresetsSet();
         const bool changed = std::string(Menu_PresetLabel()).find(", changed") != std::string::npos;
@@ -1289,7 +1289,7 @@ struct Walker {
                 MoreOptionsRow();
                 // The table's voice says the help of the row's own group (2026-11-11: it
                 // stayed on the first group's all the way down).
-                Expect(Voice() == Menu_Tr(MoreOptions_CursorGroupHelp()),
+                Expect(Voice() == MenuText_In(MoreOptions_CursorGroupHelp(), MenuSettings_Value(S_TEXT_LANG)),
                        Fmt("more_options: on %s the voice says %s", MoreOptions_CursorName(), Repr(Voice().c_str()).c_str()));
                 Key("down");
             }
@@ -1374,7 +1374,7 @@ struct Walker {
         Expect(MoreOptions_CursorValue() == v1, Fmt("more_options: Undo reset after a reset leaves %s at %s, not %s",
                                              name.c_str(), Repr(MoreOptions_CursorValue()).c_str(), Repr(v1.c_str()).c_str()));
 
-        // A player's setting (the last row, From 1997's Movies): a preset leaves it.
+        // A player's setting (the last row, a retail fix): a preset leaves it.
         Fresh(kExpPage);
         Key("pgdn", 10);
         std::string mineName = MoreOptions_CursorName();

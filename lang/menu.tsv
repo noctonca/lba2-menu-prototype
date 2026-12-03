@@ -62,6 +62,12 @@ MENU_LABEL_KEYS_BUTTONS	Keys and buttons	Touches et boutons	Tasten und Knöpfe	T
 MENU_LABEL_FIX_RETAIL_BUGS	Fix retail bugs	Corriger les bugs d'origine	Originalfehler beheben	Corregir fallos originales	Correggi bug originali	Corrigir erros originais
 MENU_LABEL_DODGE	Dodge	Esquive	Ausweichen	Esquivar	Schivata	Esquiva
 MENU_LABEL_MORE_OPTIONS	More options	Plus d'options	Weitere Optionen	Más opciones	Altre opzioni	Mais opções
+MENU_LABEL_MORE_GROUP_AUTO_CAMERA	Auto camera	Caméra Auto	Auto-Kamera	Cámara Auto	Telecamera Auto	Câmara Auto
+MENU_LABEL_MORE_GROUP_MOUSE	Mouse	Souris	Maus	Ratón	Mouse	Rato
+MENU_LABEL_MORE_GROUP_GAMEPAD	Gamepad	Manette	Gamepad	Mando	Controller	Comando
+MENU_LABEL_MORE_GROUP_GRAPHICS	Graphics	Graphismes	Grafik	Gráficos	Grafica	Gráficos
+MENU_LABEL_MORE_GROUP_SOUND	Sound	Son	Ton	Sonido	Audio	Som
+MENU_LABEL_MORE_GROUP_FIX_RETAIL	Fix retail bugs	Bugs d'origine	Originalfehler	Fallos originales	Bug originali	Bugs originais
 MENU_LABEL_CONSOLE	Console	Console	Konsole	Consola	Console	Consola
 MENU_LABEL_HELP	Help	Aide	Hilfe	Ayuda	Aiuto	Ajuda
 MENU_LABEL_MOVEMENT	Movement	Déplacement	Bewegung	Movimiento	Movimento	Movimento
