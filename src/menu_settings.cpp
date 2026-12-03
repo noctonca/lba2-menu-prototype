@@ -218,7 +218,7 @@ static void TakeBackup(Backup &b, bool reset) {
     b.reset = reset;
     memcpy(b.val, g_val, sizeof g_val);
     Tuning_Get(b.exp);
-    Bindings_Get(b.binds);
+    MenuBindings_Get(b.binds);
     b.preset = g_preset;
     b.screen = ScreenNow();
 }
@@ -242,8 +242,8 @@ static int BackupDiffers(const Backup &b, const char **names) {
     }
     if (b.reset) {
         int now[BINDINGS_MAX];
-        Bindings_Get(now);
-        if (memcmp(b.binds, now, sizeof(int) * Bindings_Count()) != 0)
+        MenuBindings_Get(now);
+        if (memcmp(b.binds, now, sizeof(int) * MenuBindings_Count()) != 0)
             names[n++] = MenuText_In(LABEL(MENU_LABEL_KEYS_BUTTONS), Ui_Lang());
     }
     int now[TUNING_MAX];
@@ -270,7 +270,7 @@ static void RestoreBackup(Backup &b) {
             exp[i] = b.exp[i];
     Tuning_Put(exp);
     if (b.reset)
-        Bindings_Put(b.binds);
+        MenuBindings_Put(b.binds);
     g_preset = b.preset;
     b.have = false;
     SetScreenTo(b.screen);
@@ -291,7 +291,7 @@ static void ApplyPreset(int p) {
 // Every setting but the languages back as a fresh install has it, every More options row,
 // the bindings and the preset (the menu plan's Reset settings).
 static void ResetSettings() {
-    bool fresh = g_preset == 0 && !Tuning_AnyChanged() && Bindings_AreDefault();
+    bool fresh = g_preset == 0 && !Tuning_AnyChanged() && MenuBindings_AreDefault();
     for (int s = 0; s < S_COUNT; s++)
         fresh = fresh && (IsLanguage(s) || g_val[s] == FreshValue(s));
     fresh = fresh && SameScreen(ScreenNow(), NativeScreen());
@@ -301,7 +301,7 @@ static void ResetSettings() {
         if (!IsLanguage(s))
             g_val[s] = FreshValue(s);
     Tuning_Defaults();
-    Bindings_PutDefaults();
+    MenuBindings_PutDefaults();
     g_preset = 0;
     g_presetBackup.have = false;
     SetScreenTo(NativeScreen());

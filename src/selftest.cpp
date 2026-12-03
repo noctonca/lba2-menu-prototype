@@ -222,7 +222,7 @@ static void Check(std::vector<std::string> *found) {
                 Fmt("text spills %d px: %s %s", r.textRight - r.x1, Repr(r.label).c_str(), Repr(r.value).c_str()));
     }
     ChipView chips[32];
-    int nc = Bindings_Active() ? Bindings_Chips(chips, 32) : 0;
+    int nc = MenuBindings_Active() ? MenuBindings_Chips(chips, 32) : 0;
     for (int i = 0; i < nc; i++)
         if (!chips[i].fits)
             found->push_back(Fmt("key name cut in its chip: %s %s %s", Repr(chips[i].action).c_str(), chips[i].column,
@@ -251,9 +251,9 @@ static void Check(std::vector<std::string> *found) {
             found->push_back(Fmt("red key not explained in the help: %s %s %s", Repr(chips[i].action).c_str(),
                                  chips[i].column, Repr(chips[i].name).c_str()));
     // A clash goes both ways: the other action shows one too.
-    if (Bindings_Active()) {
+    if (MenuBindings_Active()) {
         ConflictView cv[128];
-        int ncf = Bindings_Conflicts(cv, 128);
+        int ncf = MenuBindings_Conflicts(cv, 128);
         for (int i = 0; i < ncf; i++) {
             bool back = false;
             for (int j = 0; j < ncf && !back; j++)
@@ -362,7 +362,7 @@ static void Check(std::vector<std::string> *found) {
     // The Controls page's first column head (the action names') starts on its rows' label edge,
     // when the heads are a line above the rows.
     HeadView heads[4];
-    int nh = Bindings_Active() ? Bindings_Heads(heads, 4) : 0;
+    int nh = MenuBindings_Active() ? MenuBindings_Heads(heads, 4) : 0;
     for (int i = 0; wide && nh && HeadRow(heads[0], rows, n) < 0 && i < n; i++) {
         if (heads[0].x0 >= rows[i].x0 && heads[0].x0 <= rows[i].x1 && rows[i].y0 > heads[0].y1) {
             if (heads[0].x0 != rows[i].x0 + 16)
@@ -646,7 +646,7 @@ struct Walker {
     // A key's name as the voice says it ("<J>").
     static std::string Said(const char *name) {
         char out[48];
-        Bindings_SaidKey(name, out, sizeof out);
+        MenuBindings_SaidKey(name, out, sizeof out);
         return out;
     }
     void Wait(int frames) {
@@ -683,13 +683,13 @@ struct Walker {
     }
     int BindingsDepth() const {
         char buf[200];
-        return Bindings_Active() ? Bindings_Where(buf, sizeof buf) : 0;
+        return MenuBindings_Active() ? MenuBindings_Where(buf, sizeof buf) : 0;
     }
     bool InActions() const { return BindingsDepth() == 2; }
     std::string BindingsWhere() const {
         char buf[200] = "";
-        if (Bindings_Active())
-            Bindings_Where(buf, sizeof buf);
+        if (MenuBindings_Active())
+            MenuBindings_Where(buf, sizeof buf);
         return buf;
     }
     bool Waiting() const { return BindingsWhere().find("| waiting") != std::string::npos; }
@@ -697,7 +697,7 @@ struct Walker {
     // The chip under the cursor, from the last frame drawn.
     bool CursorChip(ChipView *out) const {
         ChipView c[32];
-        int n = Bindings_Active() ? Bindings_Chips(c, 32) : 0;
+        int n = MenuBindings_Active() ? MenuBindings_Chips(c, 32) : 0;
         for (int i = 0; i < n; i++) {
             if (!strcmp(c[i].fill, "cursor") || !strcmp(c[i].fill, "waiting")) {
                 *out = c[i];
@@ -716,7 +716,7 @@ struct Walker {
     }
     static bool Clashes(const char *action) {
         ConflictView cv[128];
-        int n = Bindings_Conflicts(cv, 128);
+        int n = MenuBindings_Conflicts(cv, 128);
         for (int i = 0; i < n; i++)
             if (!strcmp(cv[i].action, action))
                 return true;
@@ -1136,9 +1136,9 @@ struct Walker {
         OpenToo("Keys and buttons");
         Key("enter");
         char bound[32], key1[32];
-        Bindings_Text("Forward", 0, key1, sizeof key1);
+        MenuBindings_Text("Forward", 0, key1, sizeof key1);
         Key("del");
-        Bindings_Text("Forward", 0, bound, sizeof bound);
+        MenuBindings_Text("Forward", 0, bound, sizeof bound);
         if (!Expect(key1[0] && !bound[0], Fmt("preset: Del on Forward's Key 1 leaves %s", Repr(bound).c_str())))
             return;
         OpenToo("Advanced and reset");
@@ -1174,7 +1174,7 @@ struct Walker {
             return;
         Check("Advanced and reset");  // its help names what it puts back, in one window
         Expect(Ui_Lang() == lang, Fmt("preset: Reset settings changes Text from %d to %d", lang, Ui_Lang()));
-        Bindings_Text("Forward", 0, bound, sizeof bound);
+        MenuBindings_Text("Forward", 0, bound, sizeof bound);
         Expect(!strcmp(bound, key1), Fmt("preset: Reset settings leaves Forward's Key 1 at %s, not %s",
                                          Repr(bound).c_str(), Repr(key1).c_str()));
         OpenToo(page);
@@ -1195,7 +1195,7 @@ struct Walker {
         Expect(Menu_PresetLabel() == pMine, Fmt("preset: Undo reset after a reset leaves the preset row at %s, not %s",
                                                 Repr(Menu_PresetLabel()).c_str(), Repr(pMine.c_str()).c_str()));
         Expect(!RowDrawn("Undo reset"), "preset: Undo reset stays after it put the settings back");
-        Bindings_Text("Forward", 0, bound, sizeof bound);
+        MenuBindings_Text("Forward", 0, bound, sizeof bound);
         Expect(!bound[0], Fmt("preset: Undo reset leaves Forward's Key 1 at %s, not cleared", Repr(bound).c_str()));
         OpenToo(page);
         if (!MoveTo(setting))
@@ -1455,8 +1455,8 @@ struct Walker {
         ToChip(device, group, column);
         std::string before = ChipText();
         char start[32], said[32];
-        Bindings_Text("Game menu", 2, start, sizeof start);
-        Bindings_StartSaid(said, sizeof said);
+        MenuBindings_Text("Game menu", 2, start, sizeof start);
+        MenuBindings_StartSaid(said, sizeof said);
         if (pad && !strcmp(kGroupFirst[group], "Game menu")) {
             // Start always opens the game menu: Enter does not wait and Del leaves it, and the
             // voice says why.
@@ -1500,7 +1500,7 @@ struct Walker {
 
         const char *partner = pad ? "Talk and search" : "Jetpack";
         char want[32];
-        Bindings_Text(partner, pad ? 2 : 0, want, sizeof want);
+        MenuBindings_Text(partner, pad ? 2 : 0, want, sizeof want);
         // A key another action has asks first, as Options' questions do: the voice names
         // the action that has it, the answers take the actions' place, No first, and Esc
         // keeps both as they were.
@@ -1520,7 +1520,7 @@ struct Walker {
                "bind: the question's answers are not drawn");
         Key("esc");
         char still[32];
-        Bindings_Text(partner, pad ? 2 : 0, still, sizeof still);
+        MenuBindings_Text(partner, pad ? 2 : 0, still, sizeof still);
         if (!Expect(!Asking() && InActions() && ChipText() == kept && !strcmp(still, want) && !Clashes(partner),
                     Fmt("bind: Esc on the question changed something (chip %s, %s has %s)", Repr(ChipText().c_str()).c_str(),
                         partner, Repr(still).c_str())))
@@ -1543,11 +1543,11 @@ struct Walker {
         // Forward's Key 2 put in Key 1 leaves Key 2 empty, and no clash with itself.
         ToChip(0, 0, 0);
         char key2[32];
-        Bindings_Text("Forward", 1, key2, sizeof key2);
+        MenuBindings_Text("Forward", 1, key2, sizeof key2);
         std::string k2 = key2;
         Key("enter");
         Press("Keypad 8");
-        Bindings_Text("Forward", 1, key2, sizeof key2);
+        MenuBindings_Text("Forward", 1, key2, sizeof key2);
         if (Expect(k2 == "Num 8" && ChipText() == "Num 8" && !key2[0],
                    Fmt("bind: Num 8 moved to Forward's Key 1 leaves Key 1 %s, Key 2 %s", Repr(ChipText().c_str()).c_str(),
                        Repr(key2).c_str())))
@@ -1571,8 +1571,8 @@ struct Walker {
             return;
         char key1[32], pad[32], def1[32], defPad[32];
         Fresh("Keys and buttons");
-        Bindings_Text("Forward", 0, def1, sizeof def1);
-        Bindings_Text("Forward", 2, defPad, sizeof defPad);
+        MenuBindings_Text("Forward", 0, def1, sizeof def1);
+        MenuBindings_Text("Forward", 2, defPad, sizeof defPad);
         ToChip(0, 0, 0);
         Key("enter");
         Press("Keypad 1");  // Forward's Key 1: Num 1
@@ -1581,8 +1581,8 @@ struct Walker {
         Key("tab");
         Key("esc");  // the groups, the keyboard in view
         auto forward = [&]() {
-            Bindings_Text("Forward", 0, key1, sizeof key1);
-            Bindings_Text("Forward", 2, pad, sizeof pad);
+            MenuBindings_Text("Forward", 0, key1, sizeof key1);
+            MenuBindings_Text("Forward", 2, pad, sizeof pad);
         };
         forward();
         if (!Expect(std::string(key1) == "Num 1" && !pad[0],
@@ -1673,7 +1673,7 @@ struct Walker {
         ToChip(0, 0, 0);
         std::string mine = ChipText();
         char theirs[32];
-        Bindings_Text("Jetpack", 0, theirs, sizeof theirs);
+        MenuBindings_Text("Jetpack", 0, theirs, sizeof theirs);
         std::string j = theirs;
         Key("enter");
         Press("J");
@@ -1687,7 +1687,7 @@ struct Walker {
         Expect(RowDrawn(yes.c_str()), Fmt("swap: no %s answer (Yes reads %s)", Repr(yes.c_str()).c_str(),
                                           Repr(RowStarting("Yes, ").c_str()).c_str()));
         Key("enter");  // on No
-        Bindings_Text("Jetpack", 0, theirs, sizeof theirs);
+        MenuBindings_Text("Jetpack", 0, theirs, sizeof theirs);
         if (!Expect(!Asking() && ChipText() == mine && theirs == j,
                     Fmt("swap: No left Forward %s and Jetpack %s", Repr(ChipText().c_str()).c_str(), Repr(theirs).c_str())))
             return;
@@ -1695,7 +1695,7 @@ struct Walker {
         Press("J");
         Key("down");
         Key("enter");
-        Bindings_Text("Jetpack", 0, theirs, sizeof theirs);
+        MenuBindings_Text("Jetpack", 0, theirs, sizeof theirs);
         if (!Expect(!Asking() && ChipText() == j && theirs == mine && !ChipRed() && !Clashes("Jetpack"),
                     Fmt("swap: after Yes Forward has %s and Jetpack %s (want %s and %s)", Repr(ChipText().c_str()).c_str(),
                         Repr(theirs).c_str(), Repr(j.c_str()).c_str(), Repr(mine.c_str()).c_str())))
@@ -1704,7 +1704,7 @@ struct Walker {
         Press(mine == "Num 8" ? "Keypad 8" : "Up");
         Key("down");
         Key("enter");
-        Bindings_Text("Jetpack", 0, theirs, sizeof theirs);
+        MenuBindings_Text("Jetpack", 0, theirs, sizeof theirs);
         Expect(ChipText() == mine && theirs == j,
                Fmt("swap: swapping back left Forward %s and Jetpack %s", Repr(ChipText().c_str()).c_str(), Repr(theirs).c_str()));
 
@@ -1727,7 +1727,7 @@ struct Walker {
             return;
         Fresh("Keys and buttons");
         char start[32];
-        Bindings_Text("Game menu", 2, start, sizeof start);
+        MenuBindings_Text("Game menu", 2, start, sizeof start);
         Pad("back");
         const int groups = (int)(sizeof kGroupFirst / sizeof kGroupFirst[0]);
         for (int g = 0; g < groups; g++) {
@@ -1758,13 +1758,13 @@ struct Walker {
             Pad("b");
         }
         char now[32];
-        Bindings_Text("Game menu", 2, now, sizeof now);
+        MenuBindings_Text("Game menu", 2, now, sizeof now);
         Expect(!strcmp(now, start), Fmt("padonly: every pad binding cleared leaves Game menu %s, not %s", Repr(now).c_str(), Repr(start).c_str()));
         Pad("b");
-        if (!Expect(!Bindings_Active(), "padonly: B does not leave Keys and buttons with every pad binding cleared"))
+        if (!Expect(!MenuBindings_Active(), "padonly: B does not leave Keys and buttons with every pad binding cleared"))
             return;
         Pad("a");
-        Expect(Bindings_Active(), "padonly: A does not reopen Keys and buttons with every pad binding cleared");
+        Expect(MenuBindings_Active(), "padonly: A does not reopen Keys and buttons with every pad binding cleared");
     }
 
     // ── flow: the game menu around Options ──

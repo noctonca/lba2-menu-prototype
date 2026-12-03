@@ -201,7 +201,7 @@ void Menu_Reset() {
         *kSwitches[i].value = kSwitches[i].start;
     Host_ResetInput();
     VideoLogo_Restart();
-    Bindings_Reset();
+    MenuBindings_Reset();
     Tuning_Defaults();
     g_menuAsking = NULL;
     g_menuAnswer = 0;

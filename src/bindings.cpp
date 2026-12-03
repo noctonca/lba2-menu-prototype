@@ -191,7 +191,7 @@ static void PadName(int code, char *out, size_t n) {
 // Select a key", "press <SHIFT> or simply press <TAB>"): in capitals inside angle
 // brackets. A chip keeps the name as 1997's key list writes it ("Enter", "Left shift").
 // The game font has no arrows or +, so they are said: "<D-PAD UP>", "<PLUS>".
-void Bindings_SaidKey(const char *name, char *out, size_t n) {
+void MenuBindings_SaidKey(const char *name, char *out, size_t n) {
     static const struct {
         char c;
         const char *word;
@@ -217,10 +217,10 @@ void Bindings_SaidKey(const char *name, char *out, size_t n) {
 }
 
 // Start as the voice says it: "<MENU>" on an Xbox pad, "<PLUS>" on a Nintendo one.
-void Bindings_StartSaid(char *out, size_t n) {
+void MenuBindings_StartSaid(char *out, size_t n) {
     char name[16];
     PadName(PAD_START, name, sizeof name);
-    Bindings_SaidKey(name, out, n);
+    MenuBindings_SaidKey(name, out, n);
 }
 
 // A binding as a sentence names it.
@@ -385,29 +385,29 @@ static Row s_actionRows[ACTION_COUNT];
 // the wait and the question that take every key, and a binding row's keys. The groups page
 // also takes Del (the device's defaults); a group's page starts on its first chip.
 static void BindingKeys(const Row &);
-static void BindingEnter(const Row &) { Bindings_Enter(); }
-static void BindingDel(const Row &) { Bindings_Clear(); }
+static void BindingEnter(const Row &) { MenuBindings_Enter(); }
+static void BindingDel(const Row &) { MenuBindings_Clear(); }
 static const RowKind kBindingKind = {BindingEnter, BindingKeys, BindingDel, NULL, NULL, NULL, NULL, NULL, NULL};
 static void PageKeys() {
     if (Host_Pressed(KEY_TAB))
-        Bindings_SwitchDevice();
+        MenuBindings_SwitchDevice();
 }
 static int PageWhere(char *buf, size_t n) {
     // One name for the page and its groups' pages, which the inner part names.
     char inner[200];
-    const int d = Bindings_Where(inner, sizeof inner);
+    const int d = MenuBindings_Where(inner, sizeof inner);
     snprintf(buf, n, "Keys and buttons | %s", inner);
     (void)d;
     return g_waiting ? 1 : 0;  // waiting for a key: one more than its page (a question counts itself)
 }
 #define BINDINGS_HOOKS(opened, del) \
-    {opened, Bindings_Draw, Bindings_Say, Bindings_Busy, Bindings_UpdateBusy, PageKeys, del, Bindings_PointChip, \
-     Bindings_Close, PageWhere, "bindings", Bindings_WriteState}
-static const PageHooks kGroupsHooks = BINDINGS_HOOKS(Bindings_Open, Bindings_AskReset);
-static const PageHooks kGroupHooks = BINDINGS_HOOKS(Bindings_GroupOpened, NULL);
+    {opened, MenuBindings_Draw, MenuBindings_Say, MenuBindings_Busy, MenuBindings_UpdateBusy, PageKeys, del, MenuBindings_PointChip, \
+     MenuBindings_Close, PageWhere, "bindings", MenuBindings_WriteState}
+static const PageHooks kGroupsHooks = BINDINGS_HOOKS(MenuBindings_Open, MenuBindings_AskReset);
+static const PageHooks kGroupHooks = BINDINGS_HOOKS(MenuBindings_GroupOpened, NULL);
 #undef BINDINGS_HOOKS
 
-void Bindings_Pages(Page *pages) {
+void MenuBindings_Pages(Page *pages) {
     Menu_SetRowKind(R_BINDING, &kBindingKind);
     // Its texts are still named by their English (OPTIONS_TEXT.H TEXT_EN_*), until it names ids.
     s_groupRows[0] = {R_RETURN, HQR(26), 0, NO_TEXT, NULL, NULL, NO_TEXT};  // "Return to previous menu", TEXT.HQR
@@ -435,7 +435,7 @@ static int CursorColumn() {
 static const char *DeviceName(int d) { return d ? "Gamepad" : "Keyboard"; }
 
 // From the Keys and buttons row, before the menu opens the page: the device used last.
-void Bindings_Open() {
+void MenuBindings_Open() {
     g_device = Host_LastInputWasPad() || !Host_KeyboardSeen() ? 1 : 0;
     g_column = 0;
     g_waiting = false;
@@ -448,16 +448,16 @@ void Bindings_Open() {
 }
 
 // The page left by other means (`open` another page): nothing waits.
-void Bindings_Close() { g_waiting = false; }
+void MenuBindings_Close() { g_waiting = false; }
 
-bool Bindings_Active() {
+bool MenuBindings_Active() {
     const int p = Menu_TopPage();
     return p >= P_KEYS && p < P_KEY_GROUP + KEY_GROUPS;
 }
 
-void Bindings_GroupOpened() { g_column = 0; }
+void MenuBindings_GroupOpened() { g_column = 0; }
 
-void Bindings_Reset() {
+void MenuBindings_Reset() {
     g_waiting = false;
     g_device = g_column = 0;
     g_lastBound[0] = 0;
@@ -473,24 +473,24 @@ static void BindingsReady() {
     }
 }
 
-int Bindings_Count() { return ACTION_COUNT * 4; }
+int MenuBindings_Count() { return ACTION_COUNT * 4; }
 
-void Bindings_Get(int *out) {
+void MenuBindings_Get(int *out) {
     BindingsReady();
     memcpy(out, g_bind, sizeof g_bind);
 }
 
-void Bindings_Put(const int *in) {
+void MenuBindings_Put(const int *in) {
     memcpy(g_bind, in, sizeof g_bind);
     g_bindingsReady = true;
 }
 
-void Bindings_PutDefaults() {
+void MenuBindings_PutDefaults() {
     ResetBindings();
     g_bindingsReady = true;
 }
 
-bool Bindings_AreDefault() {
+bool MenuBindings_AreDefault() {
     if (!g_bindingsReady)
         return true;
     for (int a = 0; a < ACTION_COUNT; a++)
@@ -500,7 +500,7 @@ bool Bindings_AreDefault() {
     return true;
 }
 
-bool Bindings_ActionPressed(const char *action) {
+bool MenuBindings_ActionPressed(const char *action) {
     const S32 raw = Host_RawPressed();
     // F1 to F12 are the prototype's own switches, whatever they are bound to.
     if (!raw || (raw >= K_F1 && raw <= K_F12))
@@ -530,7 +530,7 @@ static void SaidCode(int column, int code, char *out, size_t n) {
     char name[32];
     CodeName(column, code, name, sizeof name);
     if (name[0])
-        Bindings_SaidKey(name, out, n);
+        MenuBindings_SaidKey(name, out, n);
     else
         out[0] = 0;
 }
@@ -644,7 +644,7 @@ static void UpdateWaiting() {
     }
 }
 
-void Bindings_SwitchDevice() {
+void MenuBindings_SwitchDevice() {
     if (!Host_KeyboardSeen())  // no keyboard, no Keyboard view
         return;
     g_device ^= 1;
@@ -652,7 +652,7 @@ void Bindings_SwitchDevice() {
     Menu_Trace("bindings device=%s", DeviceName(g_device));
 }
 
-bool Bindings_StepColumn(int dir) {
+bool MenuBindings_StepColumn(int dir) {
     int cols[3];
     const int n = Columns(cols);
     if (g_column + dir < 0 || g_column + dir >= n)
@@ -664,8 +664,8 @@ bool Bindings_StepColumn(int dir) {
 // Left and Right go along the row's chips; wide, Left from the first goes back.
 static void BindingKeys(const Row &) {
     if (Host_Pressed(KEY_RIGHT))
-        Bindings_StepColumn(+1);
-    if (Host_Pressed(KEY_LEFT) && !Bindings_StepColumn(-1) && Menu_Wide())
+        MenuBindings_StepColumn(+1);
+    if (Host_Pressed(KEY_LEFT) && !MenuBindings_StepColumn(-1) && Menu_Wide())
         Menu_Back();
 }
 
@@ -682,20 +682,20 @@ static void ResetDevice(int device) {
     Menu_Trace("reset bindings device=%s", DeviceName(device));
 }
 
-void Bindings_AskReset() {
+void MenuBindings_AskReset() {
     BindingsReady();
     Menu_Ask(g_device ? &kAskResetButtons : &kAskResetKeys);
 }
 static void ResetDeviceInView() { ResetDevice(g_device); }
 
-void Bindings_Enter() {
+void MenuBindings_Enter() {
     if (FixedChip(CursorAction(), CursorColumn()))
         Menu_Trace("fixed action=\"%s\"", kActions[CursorAction()].name);
     else
         StartWaiting();
 }
 
-void Bindings_Clear() {
+void MenuBindings_Clear() {
     const int a = CursorAction(), c = CursorColumn();
     if (FixedChip(a, c)) {
         Menu_Trace("fixed action=\"%s\"", kActions[a].name);
@@ -708,9 +708,9 @@ void Bindings_Clear() {
     Menu_Trace("clear action=\"%s\" column=\"%s\"", kActions[a].name, ColumnHead(c));
 }
 
-bool Bindings_Busy() { return g_waiting; }
+bool MenuBindings_Busy() { return g_waiting; }
 
-void Bindings_PointChip(int chip) {
+void MenuBindings_PointChip(int chip) {
     int cols[3];
     if (chip >= 0 && chip < Columns(cols) && chip != g_column) {
         g_column = chip;
@@ -719,7 +719,7 @@ void Bindings_PointChip(int chip) {
 }
 
 // The wait for a key takes every key and button.
-void Bindings_UpdateBusy() { UpdateWaiting(); }
+void MenuBindings_UpdateBusy() { UpdateWaiting(); }
 
 // What the swap question asks: who has the key. What each answer leaves the other action
 // with is on the answer rows.
@@ -733,7 +733,7 @@ static void SwapSay(char *buf, size_t n) {
     snprintf(buf, n, Menu_Tr("%s is on %s%s."), key, Ui_Tr(h.name), where);
 }
 
-void Bindings_Say() {
+void MenuBindings_Say() {
     static char buf[256];
     const char *text = "";
     if (g_waiting) {
@@ -744,7 +744,7 @@ void Bindings_Say() {
             text = "Press a key, or <ESC> to keep it.";  // 1997: "Press a key or <ESC> to cancel"
         } else {
             char start[16];
-            Bindings_StartSaid(start, sizeof start);
+            MenuBindings_StartSaid(start, sizeof start);
             snprintf(buf, sizeof buf, Menu_Tr("Press a button, or %s to keep it."), start);
             text = buf;
         }
@@ -756,7 +756,7 @@ void Bindings_Say() {
         int other = ConflictOf(a, c);
         if (FixedChip(a, c)) {
             char start[16];
-            Bindings_StartSaid(start, sizeof start);
+            MenuBindings_StartSaid(start, sizeof start);
             snprintf(buf, sizeof buf, Menu_Tr("%s always opens the game menu, so it can't be changed."), start);
             text = buf;
         } else if (other >= 0) {
@@ -1126,7 +1126,7 @@ static void DrawColumnControls() {
     Menu_DrawDialogue(keys, words, nk);
 }
 
-void Bindings_Draw() {
+void MenuBindings_Draw() {
     g_chipCount = g_headCount = 0;
     if (Menu_Wide())
         DrawWideControls();
@@ -1136,7 +1136,7 @@ void Bindings_Draw() {
 
 // ───────────────────────────── State ─────────────────────────────
 
-int Bindings_Chips(ChipView *out, int max) {
+int MenuBindings_Chips(ChipView *out, int max) {
     int n = g_chipCount < max ? g_chipCount : max;
     for (int i = 0; i < n; i++) {
         out[i].action = kActions[g_chips[i].action].name;
@@ -1150,7 +1150,7 @@ int Bindings_Chips(ChipView *out, int max) {
     return n;
 }
 
-int Bindings_Heads(HeadView *out, int max) {
+int MenuBindings_Heads(HeadView *out, int max) {
     int n = g_headCount < max ? g_headCount : max;
     for (int i = 0; i < n; i++) {
         out[i].text = g_heads[i].text;
@@ -1159,7 +1159,7 @@ int Bindings_Heads(HeadView *out, int max) {
     return n;
 }
 
-int Bindings_Conflicts(ConflictView *out, int max) {
+int MenuBindings_Conflicts(ConflictView *out, int max) {
     int n = 0;
     for (int a = 0; a < ACTION_COUNT; a++) {
         for (int c = 0; c < 3; c++) {
@@ -1175,7 +1175,7 @@ int Bindings_Conflicts(ConflictView *out, int max) {
     return n;
 }
 
-int Bindings_Where(char *buf, size_t n) {
+int MenuBindings_Where(char *buf, size_t n) {
     if (OnGroups()) {
         const int g = CurrentGroup();
         snprintf(buf, n, "%s | %s%s", DeviceName(g_device), g < 0 ? "Return to previous menu" : kGroups[g].name,
@@ -1190,7 +1190,7 @@ int Bindings_Where(char *buf, size_t n) {
     return g_waiting || Menu_Asking() ? 3 : 2;  // Esc takes either back to the chip
 }
 
-bool Bindings_Text(const char *action, int column, char *out, size_t n) {
+bool MenuBindings_Text(const char *action, int column, char *out, size_t n) {
     for (int a = 0; a < ACTION_COUNT; a++) {
         if (!strcmp(kActions[a].name, action)) {
             if (!g_bindingsReady) {
@@ -1205,7 +1205,7 @@ bool Bindings_Text(const char *action, int column, char *out, size_t n) {
     return false;
 }
 
-void Bindings_WriteState(FILE *f) {
+void MenuBindings_WriteState(FILE *f) {
     char buf[32];
     const int g = CurrentGroup(), a = CursorAction();
     fprintf(f, "{\"device\":\"%s\",\"pad_names\":\"%s\",\"focus\":\"%s\",\"group\":", DeviceName(g_device),
@@ -1266,8 +1266,8 @@ void Bindings_WriteState(FILE *f) {
 }
 
 // Which pad family the legend's keys name, 0 when they are the keyboard's: as
-// Bindings_LegendKey decides, and while waiting for a pad's button, its Start.
-int Bindings_LegendPadFamily() {
+// MenuBindings_LegendKey decides, and while waiting for a pad's button, its Start.
+int MenuBindings_LegendPadFamily() {
     if (g_waiting)
         return CursorColumn() >= 2 ? PadFamily() : 0;
     return !Host_LastInputWasPad() && Host_KeyboardSeen() ? 0 : PadFamily();
@@ -1276,14 +1276,14 @@ int Bindings_LegendPadFamily() {
 // A legend's key as the player's device names it: after a pad press, the pad's
 // button for the menu's fixed keys (host.cpp kPadMenuKeys: A Enter, B Esc,
 // X Del, View Tab). The wait for a key keeps its own names: there B is not Esc.
-const char *Bindings_LegendKey(const char *key) {
+const char *MenuBindings_LegendKey(const char *key) {
     // Two keys: each named, joined again.
     if (const char *and_ = strchr(key, CHIP_AND[0])) {
         static char joined[48];
         std::string first(key, and_ - key);
-        snprintf(joined, sizeof joined, "%s", Bindings_LegendKey(first.c_str()));
+        snprintf(joined, sizeof joined, "%s", MenuBindings_LegendKey(first.c_str()));
         strncat(joined, CHIP_AND, sizeof joined - strlen(joined) - 1);
-        strncat(joined, Bindings_LegendKey(and_ + 1), sizeof joined - strlen(joined) - 1);
+        strncat(joined, MenuBindings_LegendKey(and_ + 1), sizeof joined - strlen(joined) - 1);
         return joined;
     }
     static char names[5][16];
