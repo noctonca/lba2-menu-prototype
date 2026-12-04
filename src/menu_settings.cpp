@@ -64,18 +64,17 @@ static const Setting kSettings[S_COUNT] = {
     // The four volumes are the 1997 game's own texts, TEXT.HQR 23, 19, 20, 21, as lba2cc's
     // Sound page shows them today (decided 2026-12-01).
     {"master", HQR(23), K_SLIDER, 127,
-     {0}, 100, 100, false, HELP(MENU_HELP_MASTER), HELP(MENU_HELP_MASTER_MORE)},
+     {0}, 100, 100, false, HELP(MENU_HELP_MASTER), NO_TEXT},
     {"sfx", HQR(19), K_SLIDER, 127,
-     {0}, 100, 100, false, HELP(MENU_HELP_SFX), HELP(MENU_HELP_SFX_MORE)},
+     {0}, 100, 100, false, HELP(MENU_HELP_SFX), NO_TEXT},
     {"voices", HQR(20), K_SLIDER, 127,
-     {0}, 110, 110, false, HELP(MENU_HELP_VOICES), HELP(MENU_HELP_VOICES_MORE)},
+     {0}, 110, 110, false, HELP(MENU_HELP_VOICES), NO_TEXT},
     {"music", HQR(21), K_SLIDER, 127,
-     {0}, 90, 90, false, HELP(MENU_HELP_MUSIC), HELP(MENU_HELP_MUSIC_MORE)},
+     {0}, 90, 90, false, HELP(MENU_HELP_MUSIC), NO_TEXT},
     // ReverseStereo, back from More options' former From 1997 group (EPmager, 2026-11-11): speakers
     // or headphones the wrong way round are not a 1997 machine's limit. The 1997 game's label.
     {"reverse_stereo", LABEL(MENU_LABEL_REVERSE_STEREO), K_TOGGLE, 1,
-     {LABEL(MENU_LABEL_OFF), LABEL(MENU_LABEL_ON)}, 0, 0, false, HELP(MENU_HELP_REVERSE_STEREO),
-     HELP(MENU_HELP_REVERSE_STEREO_MORE)},
+     {LABEL(MENU_LABEL_OFF), LABEL(MENU_LABEL_ON)}, 0, 0, false, HELP(MENU_HELP_REVERSE_STEREO), NO_TEXT},
     // The names the prompts give the pad's buttons (EPmager, 2026-11-11: a Switch pad in a
     // browser showed Xbox names). Auto takes the connected pad's family, Xbox when none or
     // unknown; the others hold one. Was the prototype's F11 switch, which now steps it.
