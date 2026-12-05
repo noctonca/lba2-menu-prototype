@@ -8,6 +8,7 @@
 #include "OPTIONS_UI.H"
 
 #include <assert.h>
+#include <string.h>
 
 // ui.cpp: a text named by its English, in the language asked for. Kept out of OPTIONS_UI.H,
 // which is lba2cc's as it is (there the same lookup is OPTIONS_UI.CPP's own).
@@ -16,9 +17,19 @@ const char *Ui_TrIn(const char *s, int lang);
 const char *MenuText_In(MenuText t, int lang) {
     assert(lang >= 0 && lang < LANG_COUNT && "a Text language");
     switch (t.from) {
-    case TEXT_LABEL:
+    case TEXT_LABEL: {
         assert(t.id < MENU_LABEL_COUNT && "a MENU_LABEL_* id");
-        return Lang_LabelText(t.id, lang);
+        // A row that means something else than another of the same English keeps a prefix
+        // before its English ("legend|Back", "fix_retail|No"); English reads what follows it.
+        // lba2cc's OPTIONS_UI.CPP does the same.
+        const char *s = Lang_LabelText(t.id, lang);
+        if (lang == 0) {
+            size_t word = strcspn(s, "| ");
+            if (word > 0 && s[word] == '|')
+                return s + word + 1;
+        }
+        return s;
+    }
     case TEXT_HELP:
         assert(t.id < MENU_HELP_COUNT && "a MENU_HELP_* id");
         return Lang_Text(t.id, lang);

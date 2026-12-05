@@ -2024,6 +2024,7 @@ struct Walker {
         PadOnly();
         Devices();
         Languages();
+        Labels();
         PadNames();
         Pointer();
         Sliders();
@@ -2358,6 +2359,28 @@ struct Walker {
             }
         }
         Menu_Set("font", 0);
+    }
+
+    // One English, one meaning (lba2cc's test_menu_labels check 4): a label is also found by its
+    // English (Lang_Label, Ui_TrIn), which takes the first row that has it, so two rows with the
+    // same English read the same in every language. A row that means something else keeps a
+    // prefix before its English ("legend|Back", "fix_retail|No").
+    void Labels() {
+        static bool done;  // the tables are the same on every pass
+        if (done)
+            return;
+        done = true;
+        std::map<std::string, int> first;
+        for (int i = 0; i < Lang_LabelCount(); i++) {
+            auto at = first.emplace(Lang_LabelText(i, 0), i);
+            if (at.second)
+                continue;
+            for (int lang = 1; lang < LANG_COUNT; lang++)
+                Expect(!strcmp(Lang_LabelText(at.first->second, lang), Lang_LabelText(i, lang)),
+                       Fmt("labels: %s reads %s in language %d, and %s by another row of the same English",
+                           Repr(Lang_LabelText(i, 0)).c_str(), Repr(Lang_LabelText(i, lang)).c_str(), lang,
+                           Repr(Lang_LabelText(at.first->second, lang)).c_str()));
+        }
     }
 
     // The player's device (2026-11-11, after playing on the Xbox): after a pad press the

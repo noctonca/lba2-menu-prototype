@@ -100,8 +100,10 @@ static const Setting kSettings[S_COUNT] = {
      HELP(MENU_HELP_INVERT), NO_TEXT},
     {"sensitivity", LABEL(MENU_LABEL_CAMERA_SPEED), K_SLIDER, 10, {0}, 5, 5, false,
      HELP(MENU_HELP_SENSITIVITY), NO_TEXT},
-    {"fix_bugs", LABEL(MENU_LABEL_FIX_RETAIL_BUGS), K_TOGGLE, 1,
-     {LABEL(MENU_LABEL_OFF), LABEL(MENU_LABEL_ON)}, 1, 0, true,
+    // lba2cc's Fix retail bugs row (RetailFixes): one label with More options' group, and the
+    // words today's Advanced options gives its values. lba2cc's row also has Custom.
+    {"fix_bugs", LABEL(MENU_LABEL_MORE_GROUP_FIX_RETAIL), K_TOGGLE, 1,
+     {LABEL(MENU_LABEL_RETAIL_FIXES_NO), LABEL(MENU_LABEL_RETAIL_FIXES_YES)}, 1, 0, true,
      HELP(MENU_HELP_FIX_BUGS), HELP(MENU_HELP_FIX_BUGS_MORE)},
 };
 
