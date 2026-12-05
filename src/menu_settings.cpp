@@ -22,12 +22,14 @@ static const Setting kSettings[S_COUNT] = {
     {"text_lang", LABEL(MENU_LABEL_TEXT), K_CHOICE, 5,
      {LABEL(MENU_LABEL_ENGLISH), LABEL(MENU_LABEL_FRANCAIS), LABEL(MENU_LABEL_DEUTSCH), LABEL(MENU_LABEL_ESPANOL),
       LABEL(MENU_LABEL_ITALIANO), LABEL(MENU_LABEL_PORTUGUES)}, 0, 0, false,
-     HELP(MENU_HELP_TEXT_LANG), HELP(MENU_HELP_TEXT_LANG_MORE)},
-    {"voice_lang", LABEL(MENU_LABEL_VOICES), K_CHOICE, 2,
-     {LABEL(MENU_LABEL_ENGLISH), LABEL(MENU_LABEL_FRANCAIS), LABEL(MENU_LABEL_DEUTSCH)}, 0, 0, false,
-     HELP(MENU_HELP_VOICE_LANG), HELP(MENU_HELP_VOICE_LANG_MORE)},
+     HELP(MENU_HELP_TEXT_LANG), NO_TEXT},
+    // None plays the game without voices, as `LanguageCD: None` does in a 1997 lba2.cfg
+    // (EPmager, 2026-12). lba2cc offers only the languages its data has voices for.
+    {"voice_lang", LABEL(MENU_LABEL_VOICES), K_CHOICE, 3,
+     {LABEL(MENU_LABEL_ENGLISH), LABEL(MENU_LABEL_FRANCAIS), LABEL(MENU_LABEL_DEUTSCH), LABEL(MENU_LABEL_NONE)}, 0, 0,
+     false, HELP(MENU_HELP_VOICE_LANG), NO_TEXT},
     {"subtitles", LABEL(MENU_LABEL_SUBTITLES), K_TOGGLE, 1, {LABEL(MENU_LABEL_OFF), LABEL(MENU_LABEL_ON)}, 1, 1, false,
-     HELP(MENU_HELP_SUBTITLES), HELP(MENU_HELP_SUBTITLES_MORE)},
+     HELP(MENU_HELP_SUBTITLES), NO_TEXT},
     // What the menu is drawn over (asked for 2026-11-11). Blue is menu palette 181, the
     // picture's second most common colour (picked over 196); rows and the band darken it
     // as they darken the picture. Twinsun is the holomap's planet turning once in three minutes on
