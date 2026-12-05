@@ -378,23 +378,30 @@ void Host_SizeAt(int i, U32 *w, U32 *h) {
     *h = list[i][1];
 }
 
+// lba2cc's rule (GameMenu_StepResolution): round the list from the size in use; from a size off
+// it, Right goes to the nearest larger size by area and Left to the nearest smaller, round the
+// ends when there is none. Host_SetScreen keeps the screen at 640x480 or more, the list's first
+// size, so today a size off the list always has one below it.
 bool Host_StepScreen(int dir) {
     U32 list[16][2];
     const int count = SizeList(list);
-    int below = 0;
-    bool exact = false;
-    for (int i = 0; i < count; i++) {
-        if (list[i][0] * list[i][1] <= s_physW * s_physH)
-            below = i;
-        if (list[i][0] == s_physW && list[i][1] == s_physH) {
-            below = i;
-            exact = true;
-            break;
+    if (count <= 0 || dir == 0)
+        return false;
+    const U32 area = s_physW * s_physH;
+    int next = -1;
+    for (int i = 0; i < count && next < 0; i++)
+        if (list[i][0] == s_physW && list[i][1] == s_physH)
+            next = ((i + dir) % count + count) % count;
+    if (next < 0) {
+        for (int i = 0; i < count; i++) {
+            const U32 a = list[i][0] * list[i][1];
+            const U32 best = next >= 0 ? list[next][0] * list[next][1] : 0;
+            if (dir > 0 ? (a > area && (next < 0 || a < best)) : (a < area && (next < 0 || a > best)))
+                next = i;
         }
+        if (next < 0)
+            next = dir > 0 ? 0 : count - 1;
     }
-    // Off the list, the one below counts as the previous.
-    int next = dir > 0 ? below + 1 : (exact ? below - 1 : below);
-    next = (next + count) % count;
     return Host_SetScreen(list[next][0], list[next][1], true);
 }
 
