@@ -1,7 +1,7 @@
 # Voice texts (help, questions, messages) by Text language. Columns, tab-separated: id, then
 # en fr de es it pt (UTF-8). Code names a text by its id. Stand-in translations, made to measure lengths; not reviewed by native speakers.
 MENU_HELP_PRESET	As in 1997, or today's look with bugs fixed.	Comme en 1997, ou l'aspect actuel avec les bugs corrigés.	Wie 1997 oder im heutigen Look mit behobenen Fehlern.	Como en 1997, o el aspecto actual con los fallos corregidos.	Come nel 1997, oppure l'aspetto di oggi con i bug corretti.	Como em 1997, ou o visual de hoje com os erros corrigidos.
-MENU_HELP_LANGUAGE_INTERFACE	The languages, and how the menu looks.	Les langues, et l'aspect du menu.	Die Sprachen und wie das Menü aussieht.	Los idiomas, y el aspecto del menú.	Le lingue, e l'aspetto del menu.	As línguas, e o aspeto do menu.
+MENU_HELP_LANGUAGE_INTERFACE	The game's language and how the interface looks.	La langue du jeu et l'aspect de l'interface.	Die Sprache des Spiels und wie die Oberfläche aussieht.	El idioma del juego y el aspecto de la interfaz.	La lingua del gioco e l'aspetto dell'interfaccia.	A língua do jogo e o aspeto da interface.
 MENU_HELP_DISPLAY_GRAPHICS	Resolution, window and detail.	Résolution, fenêtre et détails.	Auflösung, Fenster und Details.	Resolución, ventana y detalle.	Risoluzione, finestra e dettaglio.	Resolução, janela e detalhe.
 MENU_HELP_SOUND	How the game sounds.	Le son du jeu.	Wie das Spiel klingt.	Cómo suena el juego.	Come suona il gioco.	Como o jogo soa.
 MENU_HELP_CONTROLS_CAMERA	Keys, pad and the camera.	Touches, manette et caméra.	Tasten, Gamepad und Kamera.	Teclas, mando y la cámara.	Tasti, joypad e telecamera.	Teclas, comando e a câmara.
