@@ -9,6 +9,10 @@
 
 #include <assert.h>
 
+// ui.cpp: a text named by its English, in the language asked for. Kept out of OPTIONS_UI.H,
+// which is lba2cc's as it is (there the same lookup is OPTIONS_UI.CPP's own).
+const char *Ui_TrIn(const char *s, int lang);
+
 const char *MenuText_In(MenuText t, int lang) {
     assert(lang >= 0 && lang < LANG_COUNT && "a Text language");
     switch (t.from) {
@@ -23,10 +27,7 @@ const char *MenuText_In(MenuText t, int lang) {
     case TEXT_RAW:
         return t.s ? t.s : "";
     case TEXT_EN_LABEL:
-        if (!t.s || lang == 0)
-            return t.s ? t.s : "";
-        assert(lang == Ui_Lang() && "English looked up as before: only in the language drawn");
-        return Ui_Tr(t.s);
+        return t.s ? Ui_TrIn(t.s, lang) : "";
     case TEXT_EN_HELP:
         return t.s ? Lang_Tr(t.s, lang) : "";
     default:

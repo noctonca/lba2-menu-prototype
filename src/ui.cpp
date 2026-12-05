@@ -67,18 +67,20 @@ static bool HasLetters(const char *s) {
     return false;
 }
 
-static const char *TrWhole(const char *s) {
-    if (const char *t = Lang_Label(s, s_lang))
+static const char *TrWhole(const char *s, int lang) {
+    if (const char *t = Lang_Label(s, lang))
         return t;
     if (HasLetters(s))
         s_missed.insert(s);
     return s;
 }
 
-const char *Ui_Tr(const char *s) {
-    if (s_lang <= 0 || !s)
+// A text named by its English, in a language: the Text language for what is drawn (Ui_Tr),
+// another for a caller that names one (MenuText_In).
+const char *Ui_TrIn(const char *s, int lang) {
+    if (lang <= 0 || !s)
         return s;
-    if (const char *t = Lang_Label(s, s_lang))
+    if (const char *t = Lang_Label(s, lang))
         return t;
     // A marked text, "Name (current)", "Name (changed)" or "1920 x 1080 (native)": the text and the mark each
     // on its own.
@@ -91,21 +93,23 @@ const char *Ui_Tr(const char *s) {
             static int at;
             char *out = marked[at++ & 3];
             std::string name(s, n - m - 1);
-            snprintf(out, sizeof marked[0], "%s %s", Ui_Tr(name.c_str()), TrWhole(mark));
+            snprintf(out, sizeof marked[0], "%s %s", Ui_TrIn(name.c_str(), lang), TrWhole(mark, lang));
             return out;
         }
     }
     // A one-column row, "Label: Value": each side on its own.
     const char *colon = strstr(s, ": ");
     if (!colon)
-        return TrWhole(s);
+        return TrWhole(s, lang);
     static char ring[8][256];
     static int next;
     char *out = ring[next++ & 7];
     std::string label(s, colon - s);
-    snprintf(out, sizeof ring[0], "%s: %s", TrWhole(label.c_str()), TrWhole(colon + 2));
+    snprintf(out, sizeof ring[0], "%s: %s", TrWhole(label.c_str(), lang), TrWhole(colon + 2, lang));
     return out;
 }
+
+const char *Ui_Tr(const char *s) { return Ui_TrIn(s, s_lang); }
 
 int Ui_MissedCount() { return (int)s_missed.size(); }
 const char *Ui_MissedAt(int i) {

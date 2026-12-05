@@ -1277,14 +1277,19 @@ int MenuBindings_LegendPadFamily() {
 // button for the menu's fixed keys (host.cpp kPadMenuKeys: A Enter, B Esc,
 // X Del, View Tab). The wait for a key keeps its own names: there B is not Esc.
 const char *MenuBindings_LegendKey(const char *key) {
-    // Two keys: each named, joined again.
-    if (const char *and_ = strchr(key, CHIP_AND[0])) {
+    // Several keys: each named, one at a time into one buffer, however many it joins.
+    if (strchr(key, CHIP_AND[0])) {
         static char joined[48];
-        std::string first(key, and_ - key);
-        snprintf(joined, sizeof joined, "%s", MenuBindings_LegendKey(first.c_str()));
-        strncat(joined, CHIP_AND, sizeof joined - strlen(joined) - 1);
-        strncat(joined, MenuBindings_LegendKey(and_ + 1), sizeof joined - strlen(joined) - 1);
-        return joined;
+        joined[0] = 0;
+        for (const char *part = key;;) {
+            const char *and_ = strchr(part, CHIP_AND[0]);
+            const std::string one = and_ ? std::string(part, and_ - part) : std::string(part);
+            strncat(joined, MenuBindings_LegendKey(one.c_str()), sizeof joined - strlen(joined) - 1);
+            if (!and_)
+                return joined;
+            strncat(joined, CHIP_AND, sizeof joined - strlen(joined) - 1);
+            part = and_ + 1;
+        }
     }
     static char names[5][16];
     static const struct {
