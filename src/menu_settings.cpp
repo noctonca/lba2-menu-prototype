@@ -57,7 +57,7 @@ static const Setting kSettings[S_COUNT] = {
      HELP(MENU_HELP_VSYNC), HELP(MENU_HELP_VSYNC_MORE)},
     // Not kept in lba2.cfg: off at every start, as the console's fps and the SPEED code have it.
     {"fps", LABEL(MENU_LABEL_FRAME_RATE), K_TOGGLE, 1, {LABEL(MENU_LABEL_OFF), LABEL(MENU_LABEL_ON)}, 0, 0, false,
-     HELP(MENU_HELP_FPS), HELP(MENU_HELP_FPS_MORE)},
+     HELP(MENU_HELP_FPS), NO_TEXT},
     // Detail level and Videos (the films' size) were here: settings for 1997's machines, they
     // went to More options' From 1997 group (2026-11-11), which went when the groups became
     // lba2cc's (2026-12-03). The plan's 1997 Options page keeps them.
