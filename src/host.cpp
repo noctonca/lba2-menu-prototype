@@ -772,6 +772,7 @@ bool Host_KeyboardSeen() { return s_keyboardSeen; }
 void Host_SetKeyboardSeen(bool seen) { s_keyboardSeen = seen; }
 
 bool Host_LastInputWasPad() { return s_lastPad; }
+bool Host_OpenConsole(bool) { return false; } // the menu draws the stand-in (OPTIONS_DRAW.CPP)
 
 static const char *kPadCodeNames[PAD_CODE_COUNT] = {
     "a", "b", "x", "y", "back", "guide", "start", "ls", "rs", "lb", "rb",
