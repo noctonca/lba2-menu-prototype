@@ -104,7 +104,7 @@ static const Setting kSettings[S_COUNT] = {
     // words today's Advanced options gives its values. lba2cc's row also has Custom.
     {"fix_bugs", LABEL(MENU_LABEL_MORE_GROUP_FIX_RETAIL), K_TOGGLE, 1,
      {LABEL(MENU_LABEL_RETAIL_FIXES_NO), LABEL(MENU_LABEL_RETAIL_FIXES_YES)}, 1, 0, true,
-     HELP(MENU_HELP_FIX_BUGS), HELP(MENU_HELP_FIX_BUGS_MORE)},
+     HELP(MENU_HELP_FIX_BUGS), NO_TEXT},
 };
 
 static int g_val[S_COUNT];
