@@ -314,7 +314,7 @@ def check(state):
     # The Preset page names the chosen preset with "(current)", on that row alone; changed
     # since, "(changed)" in the one column or the value Changed wide.
     if state["page"] == "Preset":
-        presets = [r for r in state["rows"] if r["label"].startswith(("Modern", "Classic"))]
+        presets = [r for r in state["rows"] if r["label"].startswith(("Improved", "Original"))]
         marked = sum(r["label"].endswith((" (current)", " (changed)")) or r.get("value") == "Changed" for r in presets)
         if presets and marked != 1:
             problems.append(f"current: {marked} rows on Preset say (current) or (changed), not 1")

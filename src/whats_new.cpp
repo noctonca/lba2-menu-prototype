@@ -19,18 +19,18 @@ static int Build(const char *s) {
     return a * 1000000 + b * 1000 + c;
 }
 
-// The pretend history: what each thing is, the build it arrived in and the build Modern
-// turned it on (NULL: Modern leaves it as it came). One is older than the player's last
+// The pretend history: what each thing is, the build it arrived in and the build Improved
+// turned it on (NULL: Improved leaves it as it came). One is older than the player's last
 // build, so the list shows it is worked out per player, not a changelog.
 struct Thing {
     int setting;         // a setting row's; -1 for a More options row
     const char *more;    // a More options row's console name
     bool experimental;   // unfinished: To try
     const char *arrived;
-    const char *onInModern;
+    const char *onInImproved;
 };
 static const Thing kThings[] = {
-    {S_CAM_IN, NULL, false, "0.12.0", "0.13.3"},        // Follow is now Modern's indoors camera
+    {S_CAM_IN, NULL, false, "0.12.0", "0.13.3"},        // Auto is now Improved's indoors camera
     {S_PADNAMES, NULL, false, "0.13.3", NULL},          // new: Button names
     {S_BACKGROUND, NULL, false, "0.13.3", NULL},        // new: Background
     {S_MOVIE_CAM, NULL, false, "0.12.0", NULL},         // old news: the player has had it since 0.12
@@ -50,15 +50,15 @@ static bool IsNew(int t) {
     const int was = Build(last), now = Build(kMenuVersionString);
     const Thing &k = kThings[t];
     const bool arrived = Build(k.arrived) > was && Build(k.arrived) <= now;
-    const bool turnedOn = k.onInModern && Build(k.onInModern) > was && Build(k.onInModern) <= now;
+    const bool turnedOn = k.onInImproved && Build(k.onInImproved) > was && Build(k.onInImproved) <= now;
     return arrived || turnedOn;
 }
 
 static int GroupOf(int t) {
     const Thing &k = kThings[t];
     const char *last = LastRun();
-    if (k.onInModern && last && Build(k.onInModern) > Build(last))
-        return WN_ON_IN_MODERN;
+    if (k.onInImproved && last && Build(k.onInImproved) > Build(last))
+        return WN_ON_IN_IMPROVED;
     return k.experimental ? WN_TRY : WN_NEW;
 }
 
@@ -206,7 +206,7 @@ static void Opened() {
 }
 
 // Each thing's row under each group's head it can be in, shown in the one that holds:
-// a row that Modern turned on is in Now on in Modern and nowhere else. The rows are the
+// a row that Improved turned on is in Now on in Improved and nowhere else. The rows are the
 // settings themselves, so a player turns one off right there.
 template <int T, int G> static bool ThingIn() { return IsNew(T) && GroupOf(T) == G; }
 // Its texts are still named by their English (OPTIONS_TEXT.H TEXT_EN_*), until the page names ids.
@@ -222,9 +222,9 @@ static Row s_rows[3 + 3 * THING_COUNT];
 void WhatsNew_Pages(Page *pages) {
     static_assert(THING_COUNT == 5, "a row for each thing in each group below");
     const Row rows[] = {
-        HEAD_ROW(WN_ON_IN_MODERN, "Now on in Modern"),
-        THING_ROW(0, WN_ON_IN_MODERN), THING_ROW(1, WN_ON_IN_MODERN), THING_ROW(2, WN_ON_IN_MODERN),
-        THING_ROW(3, WN_ON_IN_MODERN), THING_ROW(4, WN_ON_IN_MODERN),
+        HEAD_ROW(WN_ON_IN_IMPROVED, "Now on in Improved"),
+        THING_ROW(0, WN_ON_IN_IMPROVED), THING_ROW(1, WN_ON_IN_IMPROVED), THING_ROW(2, WN_ON_IN_IMPROVED),
+        THING_ROW(3, WN_ON_IN_IMPROVED), THING_ROW(4, WN_ON_IN_IMPROVED),
         HEAD_ROW(WN_NEW, "New settings"),
         THING_ROW(0, WN_NEW), THING_ROW(1, WN_NEW), THING_ROW(2, WN_NEW), THING_ROW(3, WN_NEW), THING_ROW(4, WN_NEW),
         HEAD_ROW(WN_TRY, "To try"),

@@ -348,7 +348,7 @@ void Menu_WriteMeasure(FILE *f) {
         const Row &r = g_menuPages[P_HUB].rows[i];
         char label[160], shown[160];
         if (r.type == R_PRESET_ROW) {
-            Menu_FormatPresetRow(label, sizeof label, 1, true, 0);  // the widest: "Preset: Classic, changed"
+            Menu_FormatPresetRow(label, sizeof label, 1, true, 0);  // the widest: "Preset: Original, changed"
             Menu_FormatPresetRow(shown, sizeof shown, 1, true, Ui_Lang());
         } else {
             snprintf(label, sizeof label, "%s", Menu_RowLabel(r, 0));

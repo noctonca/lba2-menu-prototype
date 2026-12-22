@@ -61,7 +61,7 @@ static const Setting kSettings[S_COUNT] = {
     // Detail level and Videos (the films' size) were here: settings for 1997's machines, they
     // went to More options' From 1997 group (2026-11-11), which went when the groups became
     // lba2cc's (2026-12-03). The plan's 1997 Options page keeps them.
-    {"image", LABEL(MENU_LABEL_IMAGE), K_CHOICE, 1, {LABEL(MENU_LABEL_CLASSIC), LABEL(MENU_LABEL_SMOOTH)}, 0, 0, false,
+    {"image", LABEL(MENU_LABEL_IMAGE), K_CHOICE, 1, {LABEL(MENU_LABEL_ORIGINAL), LABEL(MENU_LABEL_SMOOTH)}, 0, 0, false,
      HELP(MENU_HELP_IMAGE), HELP(MENU_HELP_IMAGE_MORE)},
     // The four volumes are the 1997 game's own texts, TEXT.HQR 23, 19, 20, 21, as lba2cc's
     // Sound page shows them today (decided 2026-12-01).
@@ -85,10 +85,10 @@ static const Setting kSettings[S_COUNT] = {
      false,
      HELP(MENU_HELP_BUTTON_NAMES), HELP(MENU_HELP_BUTTON_NAMES_MORE)},
     {"cam_out", LABEL(MENU_LABEL_OUTDOORS_CAMERA), K_CHOICE, 1,
-     {LABEL(MENU_LABEL_CLASSIC), LABEL(MENU_LABEL_AUTO)}, 0, 0, true,
+     {LABEL(MENU_LABEL_ORIGINAL), LABEL(MENU_LABEL_AUTO)}, 0, 0, true,
      HELP(MENU_HELP_CAM_OUT), HELP(MENU_HELP_CAM_OUT_MORE)},
     {"cam_in", LABEL(MENU_LABEL_INDOORS_CAMERA), K_CHOICE, 1,
-     {LABEL(MENU_LABEL_CLASSIC), LABEL(MENU_LABEL_FOLLOW)}, 0, 0, true,
+     {LABEL(MENU_LABEL_ORIGINAL), LABEL(MENU_LABEL_AUTO)}, 0, 0, true,
      HELP(MENU_HELP_CAM_IN), NO_TEXT},
     // AllCameras, the 1997 "scenario cameras" (lba2cc's Movie camera, on Advanced options there):
     // off skips the outdoor shots that cut once as the hero walks in; held shots and interiors
@@ -108,29 +108,29 @@ static const Setting kSettings[S_COUNT] = {
 };
 
 static int g_val[S_COUNT];
-static int g_preset;  // 0 Modern, 1 Classic
+static int g_preset;  // 0 Improved, 1 Original
 
-static const MenuText kPresetNames[2] = {LABEL(MENU_LABEL_MODERN), LABEL(MENU_LABEL_CLASSIC)};
+static const MenuText kPresetNames[2] = {LABEL(MENU_LABEL_IMPROVED), LABEL(MENU_LABEL_ORIGINAL)};
 
 // The languages: Reset settings leaves them as they are (the menu plan), so a player who
 // reads French still reads French after a reset.
 static bool IsLanguage(int s) { return s == S_TEXT_LANG || s == S_VOICE_LANG; }
 
 // A preset also sets the look (asked for 2026-11-12, prototype only), so choosing one shows
-// the difference. Classic: the 1997 picture, the game font, Classic cameras, 640 x 480.
-// Modern: Twinsun, Zilla Slab, Auto and Follow cameras, the screen the prototype started at
+// the difference. Original: the 1997 picture, the game font, Original cameras, 640 x 480.
+// Improved: Twinsun, Zilla Slab, Auto cameras, the screen the prototype started at
 // (the display's own size on a console). The plan has presets set the rules only; a real
 // port may leave the screen alone.
 
 struct LookDef {
     int s;
-    int modern, classic;
+    int improved, original;
 };
 static const LookDef kLook[] = {
     {S_BACKGROUND, 2, 0},  // Twinsun / Picture
     {S_FONT, 1, 0},        // Zilla Slab / Game
-    {S_CAM_OUT, 1, 0},     // Auto / Classic
-    {S_CAM_IN, 1, 0},      // Follow / Classic
+    {S_CAM_OUT, 1, 0},     // Auto / Original
+    {S_CAM_IN, 1, 0},      // Auto / Original
 };
 static const int kLookCount = (int)(sizeof kLook / sizeof kLook[0]);
 
@@ -143,10 +143,10 @@ static const LookDef *Look(int s) {
 
 static bool PresetSets(int s) { return kSettings[s].presetSets || Look(s); }
 
-// What a fresh install has (= Modern).
+// What a fresh install has (= Improved).
 static int FreshValue(int s) {
     const LookDef *l = Look(s);
-    return l ? l->modern : kSettings[s].fresh;
+    return l ? l->improved : kSettings[s].fresh;
 }
 
 static int PresetValue(int preset, int s) {
@@ -155,11 +155,11 @@ static int PresetValue(int preset, int s) {
     if (preset != 1)
         return FreshValue(s);
     const LookDef *l = Look(s);
-    return l ? l->classic : kSettings[s].classic;
+    return l ? l->original : kSettings[s].original;
 }
 
-// The screen: Classic's is 640 x 480, Modern's the native size as it is when Modern is
-// chosen (EPmager, 2026-11-11: Modern took the launch size, which can be smaller).
+// The screen: Original's is 640 x 480, Improved's the native size as it is when Improved is
+// chosen (EPmager, 2026-11-11: Improved took the launch size, which can be smaller).
 struct ScreenSize {
     U32 w, h;
 };
@@ -227,7 +227,7 @@ static void TakeBackup(Backup &b, bool reset) {
     b.screen = ScreenNow();
 }
 
-static const MenuText kPresetBackupNames[2] = {LABEL(MENU_LABEL_MODERN_PRESET), LABEL(MENU_LABEL_CLASSIC_PRESET)};
+static const MenuText kPresetBackupNames[2] = {LABEL(MENU_LABEL_IMPROVED_PRESET), LABEL(MENU_LABEL_ORIGINAL_PRESET)};
 
 // What the undo would change, in the order its help names it: the preset, the settings
 // (Resolution for the screen), the bindings, the More options rows. Settings in the Text

@@ -161,7 +161,7 @@ is no pointer, so the cost of a target is the number of key presses to it.
   under 2 s (350 ms, then 90 ms a step).
 - **A row that throws work away asks first, and can be undone:** it is last
   on its page; its question starts on No and Esc answers No; afterwards its
-  Undo row (Undo preset, Undo reset) puts back what it changed and says what. Choosing Classic and Reset settings both
+  Undo row (Undo preset, Undo reset) puts back what it changed and says what. Choosing Original and Reset settings both
   work this way (decided 2026-11-03). **[self test: preset]**
 
 **Hick's Law, Choice Overload** (more options, slower decisions).
@@ -171,7 +171,7 @@ is no pointer, so the cost of a target is the number of key presses to it.
   *(review rule 9)*
 - A long list of the same kind (resolutions, languages beyond six) is a
   sub-page or a scroll list, never a value that takes ten presses to cycle.
-- A fresh install asks nothing: it plays on Modern, and the preset is in
+- A fresh install asks nothing: it plays on Improved, and the preset is in
   Options (decided 2026-11-16).
 
 **Miller's Law, Chunking** (working memory holds about 7 chunks).
@@ -298,7 +298,7 @@ voice. A setting exists only if players really disagree about it.
   or both confirm actions (Recenter, Behavior action) off the pad, leaves an
   Xbox, Switch, Vita or Android TV player no way back to Options (measured
   2026-11-11 on main, Vita and default layouts). **[self test: padonly]**
-- A key already in use asks first, as choosing Classic and Reset settings do:
+- A key already in use asks first, as choosing Original and Reset settings do:
   the voice says who has it ("<J> is on Jetpack, in Magic and items."), and two
   answers take the actions' place, the safe one first: "No, keep it on
   Jetpack" and "Yes, Jetpack gets Up" (or "keeps Num 5", or "has no key").
@@ -403,7 +403,7 @@ explains itself in the voice as the cursor lands on it; there is no help page.
   the seconds (self test, 2026-11-14). The port's save list has to decide.
 
 **Goal-Gradient, Zeigarnik.** The preset row says when the player's settings
-are no longer the preset ("Preset: Modern, changed"), and the changed values
+are no longer the preset ("Preset: Improved, changed"), and the changed values
 are in `ink-count`.
 
 **Peak-End Rule.** A fresh install opens on the game menu after the logos, so
@@ -487,7 +487,7 @@ strip at the value edge, which read badly on a TV.
   lines at 620 px, three dialogue lines at 591 px. Measured: translations run
   a median 1.08 to 1.19 times English and at most 1.6 to 2.0 times, the
   largest on short texts; every row's help fits, and the two questions fit
-  after the Classic question was shortened.
+  after the Original question was shortened.
 
 ## Keys
 
@@ -504,7 +504,7 @@ check the parts marked.
   (as No), out of a page back to the hub, out of a sub-page, and last out of the
   Options. It returns the cursor to the row that opened the level.
   **[self test: esc]**
-- **A question starts on its safe answer** (No, keep Modern), and Esc answers
+- **A question starts on its safe answer** (No, keep Improved), and Esc answers
   No. **[self test: preset]**
 - **Tab** switches Keyboard and Gamepad on the Controls page; the page opens
   on the device used last. **Del** clears a chip. **[self test: bind]**
@@ -515,7 +515,7 @@ check the parts marked.
 
 - The brand book's copy rules hold: sentence case, no terminal punctuation on
   rows, the game's dry register, settings words from lba2cc's glossary
-  (Classic, Modern, settings backup).
+  (Original, Improved, settings backup).
 - The voice speaks in the hero's dialogue colours with the dialogue shadow
   *(review rule 2)*. It never names a key the legend already shows.
 - An unknown or empty value is left out, not shown as "-" mid-sentence. An

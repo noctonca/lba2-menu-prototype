@@ -12,11 +12,11 @@ const char *kMenuVersion = "0.13.3-dev 011394f";
 const char *kMenuVersionString = "0.13.3-dev";  // LBA2_VERSION_STRING alone, as the log's first line has it
 const char *kMenuCommit = "011394fbc247";
 
-// The preset row: "Preset: Modern", the page's own name (2026-11-11, after playing on the
-// Xbox: "Modern settings" read as a page of settings, not the preset).
+// The preset row: "Preset: Improved", the page's own name (2026-11-11, after playing on the
+// Xbox: "Improved settings" read as a page of settings, not the preset).
 const char *Menu_FormatPresetRow(char *buf, size_t n, int preset, bool changed, int lang) {
-    static const MenuText kNames[2][2] = {{LABEL(MENU_LABEL_MODERN), LABEL(MENU_LABEL_MODERN_CHANGED)},
-                                          {LABEL(MENU_LABEL_CLASSIC), LABEL(MENU_LABEL_CLASSIC_CHANGED)}};
+    static const MenuText kNames[2][2] = {{LABEL(MENU_LABEL_IMPROVED), LABEL(MENU_LABEL_IMPROVED_CHANGED)},
+                                          {LABEL(MENU_LABEL_ORIGINAL), LABEL(MENU_LABEL_ORIGINAL_CHANGED)}};
     snprintf(buf, n, "%s: %s", MenuText_In(LABEL(MENU_LABEL_PRESET), lang),
              MenuText_In(kNames[preset][changed ? 1 : 0], lang));
     return buf;
@@ -48,8 +48,8 @@ static const Row kHubRows[] = {
 
 static const Row kPresetRows[] = {
     RETURN_ROW,
-    {R_PRESET_CHOICE, LABEL(MENU_LABEL_MODERN), 0, HELP(MENU_HELP_MODERN), NULL, NULL, NO_TEXT},
-    {R_PRESET_CHOICE, LABEL(MENU_LABEL_CLASSIC), 1, HELP(MENU_HELP_CLASSIC), NULL, NULL, NO_TEXT},
+    {R_PRESET_CHOICE, LABEL(MENU_LABEL_IMPROVED), 0, HELP(MENU_HELP_IMPROVED), NULL, NULL, NO_TEXT},
+    {R_PRESET_CHOICE, LABEL(MENU_LABEL_ORIGINAL), 1, HELP(MENU_HELP_ORIGINAL), NULL, NULL, NO_TEXT},
     {R_BACK_TO_MINE, LABEL(MENU_LABEL_UNDO_PRESET), BACK_PRESET, HELP(MENU_HELP_UNDO_PRESET), UndoPresetOffered, NULL, NO_TEXT},
 };
 

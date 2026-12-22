@@ -294,7 +294,7 @@ static int g_column;      // the chip: an index into Columns()
 static bool g_waiting;
 static U32 g_waitStart, g_waitFrame;
 static char g_lastBound[96];
-// A key another action has: the page asks before it moves it, as Options asks before Classic
+// A key another action has: the page asks before it moves it, as Options asks before Original
 // or Reset settings (OPTIONS_PARTS.H Question): the voice says who has it, two answer rows take
 // the actions' place, No first. Yes swaps (the other action gets this chip's old key, or
 // nothing); No or Esc keeps both as they were. What the question is about:

@@ -134,14 +134,14 @@ Zilla Slab Bold, the menu's Modern font.
 
 How it works (reached from About and the file picker) lists seven promises
 the menu keeps, in a player's words, each with a way to see it: nothing is
-lost by accident, Back is one press, every row explains itself, Classic looks
+lost by accident, Back is one press, every row explains itself, Original looks
 like 1997, keyboard and pad are equal, one language for the whole menu, the
 picture is never stretched. They are drawn from `docs/UX.md`; a change to a
 rule there that breaks a promise changes the panel too.
 
 ## Play
 
-    ./play.sh                      # 640x480, one column, a fresh install: no saves, on Modern
+    ./play.sh                      # 640x480, one column, a fresh install: no saves, on Improved
     ./play.sh --size 1920x1080     # the wide layout (logical 960x540 at 2x)
     ./play.sh --saves 20           # a returning player: 20 saves, Resume game first
     ./play.sh --options            # in a game, Options open as the Options key opens them
@@ -149,7 +149,7 @@ rule there that breaks a promise changes the panel too.
 ### The game menu
 
 It starts on the game menu (1997's main menu, GAMEMENU.CPP), before any game, as
-a fresh install: New game, Options and Quit, on Modern, after the logos: nothing is asked,
+a fresh install: New game, Options and Quit, on Improved, after the logos: nothing is asked,
 and nothing plays before the player could open Options (decided 2026-11-16;
 1997 went straight into the intro with no save). New game plays the intro. Its rows come and go as 1997's do:
 Resume game when there is a current save (1997's current.lba: the game last
@@ -300,7 +300,7 @@ own keys:
 | Key | What it does |
 | --- | --- |
 | F1 | these keys on one line in the top margin (switch `overlay`); a switch's note takes the line for 2 s |
-| Shift+F1 | a trial of what a new build tells a player (switch `whatsnew`, off at start; see `src/OPTIONS/OPTIONS_WHATSNEW.H`): 1 the first run after an update from a pretend 0.13.2: a gold dot after each new row's name and on the path to it, until the cursor has been on the row and left it; "What's new: Options." on the start screen until What's new is opened; and What's new first on Options, in three groups (now on in Modern, new settings, to try), for the whole run, and gone from the next run that starts with everything on it seen; 2 a later run of that build (as is Quit and Enter in the prototype); 3 a fresh install, which sees none of it. The dot is gold, chosen over pale cyan and soft green |
+| Shift+F1 | a trial of what a new build tells a player (switch `whatsnew`, off at start; see `src/OPTIONS/OPTIONS_WHATSNEW.H`): 1 the first run after an update from a pretend 0.13.2: a gold dot after each new row's name and on the path to it, until the cursor has been on the row and left it; "What's new: Options." on the start screen until What's new is opened; and What's new first on Options, in three groups (now on in Improved, new settings, to try), for the whole run, and gone from the next run that starts with everything on it seen; 2 a later run of that build (as is Quit and Enter in the prototype); 3 a fresh install, which sees none of it. The dot is gold, chosen over pale cyan and soft green |
 | F2 | the next screen size; Shift+F2 the previous (see Screen sizes) |
 | F3 | the green current-value plasma on the chosen preset, besides its "(current)" (switch `greencurrent`, off at start) |
 | F4 | long help: a row's short line, then a second window on Space or Y saying when or why to change it (switch `longhelp`, on at start; off is the short help alone) |
@@ -308,7 +308,7 @@ own keys:
 | F6 | Zilla Slab's letters placed at quarter pixels instead of whole ones (switch `zsub`, off at start) |
 | F7 | `propscale` straight between 5 and 1, the last two compared |
 | F8 | the help window's legend at the size that fits its width, between 1x and 2x, instead of dropping to 1x (switch `legendfit`, on at start, decided 2026-11-16; needs `propscale` 5 or 6; `./play-legendfit.sh`) |
-| F9 | the product's name: the intro's LBA 2 logo instead of the wordmark, drawn in code at the screen's resolution and built in as the intro builds it (switch `videologo`, 1 at start; 0 is the wordmark it replaced; the build-in always has the intro's full ripple and blue ring, and 1 to 3 choose the ripple every 30 seconds after it: half the intro's height, the intro's height, the intro's height with the blue ring; stepping from one to the next plays that ripple at once; in play the game menu has it smaller, at a title's size, at rest; Shift+F9 steps switch `logocc`, the lower-case cc of Classic Community under the logo's 2, which is ours, in the logo's colours, and arrives after the intro's build-in (1 at start; 0 is the logo as the intro has it); switch `logosub` 1 keeps CLASSIC COMMUNITY under it before a game; see `src/video_logo.h`, `assets/logo/README.md`; `./play-logo.sh`) |
+| F9 | the product's name: the intro's LBA 2 logo instead of the wordmark, drawn in code at the screen's resolution and built in as the intro builds it (switch `videologo`, 1 at start; 0 is the wordmark it replaced; the build-in always has the intro's full ripple and blue ring, and 1 to 3 choose the ripple every 30 seconds after it: half the intro's height, the intro's height, the intro's height with the blue ring; stepping from one to the next plays that ripple at once; in play the game menu has it smaller, at a title's size, at rest; Shift+F9 steps switch `logocc`, the lower-case cc of Original Community under the logo's 2, which is ours, in the logo's colours, and arrives after the intro's build-in (1 at start; 0 is the logo as the intro has it); switch `logosub` 1 keeps CLASSIC COMMUNITY under it before a game; see `src/video_logo.h`, `assets/logo/README.md`; `./play-logo.sh`) |
 | Shift+F10 | Resume game's opening (switch `opening`, on at start; turned on again it plays from the build-in): on the first game menu with a save the logo builds in where the picture goes, rests 1.5 s and cross-fades into the save's picture over 0.5 s, once a run; Enter does not wait for it, and the cursor off Resume game ends it; 0 shows the picture at once. The fade is painted at the screen's resolution over what was under the logo; see `VideoLogo_Opening` in `src/video_logo.h`; `./play-opening.sh` |
 | F11 | steps the Button names row: Auto / Xbox / PlayStation / Nintendo (switch `padnames`) |
 
@@ -319,16 +319,16 @@ help whole instead of typing it, as the self test runs.
 Every review switch was pruned on 2026-11-12, keeping what was decided: the
 band (help and legend), help typed on every cursor move and shown in the
 dialogue window on every one-column page, key chips at 2x (58 wide in the one
-column), the preset row "Preset: Modern", one pane at a time with the page's
+column), the preset row "Preset: Improved", one pane at a time with the page's
 name as a title, the 960x540 composition centred,
 the picture scaled evenly and cropped at the screen's own resolution as the
 Image row says, one device per view on Keys and buttons with the column names
 inside the first row, a key in use offered as a swap, a clash's note alone in
 the voice, the shorter help, the More options table at 1x with each row's
 help in its status lines, the 1997 slider, the page mark on paged help, Frame
-rate on Display and graphics. Presets set the look too: Classic the 1997
-picture, the game font, Classic cameras and 640 x 480; Modern Twinsun, Zilla
-Slab, Auto and Follow cameras and the native size as it is when Modern is
+rate on Display and graphics. Presets set the look too: Original the 1997
+picture, the game font, Original cameras and 640 x 480; Improved Twinsun, Zilla
+Slab, Auto cameras and the native size as it is when Improved is
 chosen (not the size at launch, which a dragged window can make smaller). Undo
 preset and Undo reset put the screen back too. The plan has presets set the
 rules only; this is the prototype's call, to show the difference. The
@@ -384,7 +384,7 @@ tables are drawn in the game font's code page (CP850), converted with lba2cc's
 own `CopyUtf8ToCp850`. Rows, pages, settings, questions and the legend name
 their texts by id (`src/OPTIONS/OPTIONS_TEXT.H`: `LABEL(MENU_LABEL_...)`,
 `HELP(MENU_HELP_...)`), and a text built of parts ("Label: Value",
-"Modern (current)") is built from the parts in the one language. Each text is
+"Improved (current)") is built from the parts in the one language. Each text is
 asked for in a language: English is what `state`, the trace and the scripts
 name it by, whatever language is drawn. A setting names its short help line
 and the second window long help adds. Keys and buttons, More options and
@@ -593,25 +593,25 @@ walk finds starts with the walk's name:
 - `reach:` Enter opens every page from the hub.
 - `setting:` Left or Right changes the value shown and the other key puts it
   back; a dimmed row ignores Left, Right and Enter; Invert camera is live
-  with the Auto camera (a fresh start's) and dimmed with the Classic camera.
-- `preset:` Classic asks first, starting on No, and Esc answers No; Undo
+  with the Auto camera (a fresh start's) and dimmed with the Original camera.
+- `preset:` Original asks first, starting on No, and Esc answers No; Undo
   preset puts the preset row back; changing Fix retail bugs marks the preset
-  changed. Music changed after choosing Classic keeps its value through Undo
-  preset, whose help does not name it. With Classic chosen, Vsync (a player's
+  changed. Music changed after choosing Original keeps its value through Undo
+  preset, whose help does not name it. With Original chosen, Vsync (a player's
   setting) and Voices changed and Forward's Key 1 cleared, Reset settings asks
   first, starting on No; Esc and No change nothing; Yes puts the setting, the
   key and the preset back as a fresh install has them and keeps Text and
   Voices, and an Undo reset row comes right after Reset settings; Enter on it
-  puts back the setting, the cleared key and Classic, and the row goes.
+  puts back the setting, the cleared key and Original, and the row goes.
 - `more_options:` Advanced and reset has the More options row; Enter opens the page and Esc comes back to the row;
   on every row Right and Left change the value and the other key puts it back,
   the change marks the preset row on a tuning row and not on a player's
   setting, Del puts the default back, and Enter steps a switch or a choice
   and leaves a number; Page Down and Page Up stop at the last and first rows,
-  and the page opened again starts at its top; Modern puts a changed tuning value back to its default,
+  and the page opened again starts at its top; Improved puts a changed tuning value back to its default,
   Undo preset names it and puts it back; Reset settings and Undo reset do the
   same, and the cursor stays on Reset settings; Movies, the last row
-  and a player's setting, keeps its value through Classic.
+  and a player's setting, keeps its value through Original.
 - `console:` the Console row shows the version; Enter after a key opens the
   full console, which Down and Enter leave open and Esc closes; Enter after a
   pad button opens it read-only, and a pad button, the d-pad or a key closes

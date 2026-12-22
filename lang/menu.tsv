@@ -4,18 +4,18 @@ MENU_LABEL_OPTIONS	Options	Options	Optionen	Opciones	Opzioni	Opções
 MENU_LABEL_RETURN_GAME	Return to the game	Retour au jeu	Zurück zum Spiel	Volver al juego	Torna al gioco	Voltar ao jogo
 MENU_LABEL_PRESET	Preset	Préréglage	Voreinstellung	Preajuste	Preimpostazione	Predefinição
 MENU_LABEL_SETTINGS	Settings	Réglages	Einstellungen	Ajustes	Impostazioni	Definições
-MENU_LABEL_MODERN	Modern	Moderne	Modern	Moderno	Moderno	Moderno
-MENU_LABEL_CLASSIC	Classic	Classique	Klassisch	Clásico	Classico	Clássico
-MENU_LABEL_MODERN_PRESET	Modern preset	Préréglage Moderne	Voreinstellung Modern	Preajuste Moderno	Preimpostazione Moderno	Predefinição Moderno
-MENU_LABEL_CLASSIC_PRESET	Classic preset	Préréglage Classique	Voreinstellung Klassisch	Preajuste Clásico	Preimpostazione Classico	Predefinição Clássico
-MENU_LABEL_MODERN_CHANGED	Modern, changed	Moderne, modifié	Modern, geändert	Moderno, cambiado	Moderno, modificato	Moderno, alterado
-MENU_LABEL_CLASSIC_CHANGED	Classic, changed	Classique, modifié	Klassisch, geändert	Clásico, cambiado	Classico, modificato	Clássico, alterado
+MENU_LABEL_IMPROVED	Improved	Amélioré	Verbessert	Mejorado	Migliorato	Melhorado
+MENU_LABEL_ORIGINAL	Original	Original	Original	Original	Originale	Original
+MENU_LABEL_IMPROVED_PRESET	Improved preset	Préréglage Amélioré	Voreinstellung Verbessert	Preajuste Mejorado	Preimpostazione Migliorato	Predefinição Melhorado
+MENU_LABEL_ORIGINAL_PRESET	Original preset	Préréglage Original	Voreinstellung Original	Preajuste Original	Preimpostazione Originale	Predefinição Original
+MENU_LABEL_IMPROVED_CHANGED	Improved, changed	Amélioré, modifié	Verbessert, geändert	Mejorado, cambiado	Migliorato, modificato	Melhorado, alterado
+MENU_LABEL_ORIGINAL_CHANGED	Original, changed	Original, modifié	Original, geändert	Original, cambiado	Originale, modificato	Original, alterado
 MENU_LABEL_CHANGED	Changed	Modifié	Geändert	Cambiado	Modificato	Alterado
 MENU_LABEL_UNDO_PRESET	Undo preset	Annuler le préréglage	Voreinstellung zurücknehmen	Deshacer preajuste	Annulla preimpostazione	Anular predefinição
 MENU_LABEL_UNDO_RESET	Undo reset	Annuler la réinitialisation	Zurücksetzen zurücknehmen	Deshacer restablecer	Annulla ripristino	Anular reposição
 MENU_LABEL_RESET_SETTINGS	Reset settings	Réinitialiser les réglages	Einstellungen zurücksetzen	Restablecer ajustes	Ripristina impostazioni	Repor definições
-MENU_LABEL_NO_KEEP_MODERN	No, keep Modern	Non, garder Moderne	Nein, Modern behalten	No, mantener Moderno	No, tieni Moderno	Não, manter Moderno
-MENU_LABEL_YES_PLAY_CLASSIC	Yes, play Classic	Oui, jouer en Classique	Ja, Klassisch spielen	Sí, jugar en Clásico	Sì, gioca in Classico	Sim, jogar em Clássico
+MENU_LABEL_NO_KEEP_IMPROVED	No, keep Improved	Non, garder Amélioré	Nein, Verbessert behalten	No, mantener Mejorado	No, tieni Migliorato	Não, manter Melhorado
+MENU_LABEL_YES_PLAY_ORIGINAL	Yes, play Original	Oui, jouer en Original	Ja, Original spielen	Sí, jugar en Original	Sì, gioca in Originale	Sim, jogar em Original
 MENU_LABEL_NO_KEEP_MY_SETTINGS	No, keep my settings	Non, garder mes réglages	Nein, meine Einstellungen behalten	No, mantener mis ajustes	No, tieni le mie impostazioni	Não, manter as minhas definições
 MENU_LABEL_YES_RESET_SETTINGS	Yes, reset settings	Oui, réinitialiser	Ja, zurücksetzen	Sí, restablecer	Sì, ripristina	Sim, repor
 MENU_LABEL_NO_KEEP_IT_ON	No, keep it on %s	Non, le laisser à %s	Nein, bei %s lassen	No, dejarla en %s	No, lascialo a %s	Não, deixar em %s
@@ -55,7 +55,6 @@ MENU_LABEL_SMOOTH	Smooth	Lissé	Geglättet	Suavizada	Smussata	Suavizada
 MENU_LABEL_OUTDOORS_CAMERA	Outdoors camera	Caméra extérieure	Kamera draußen	Cámara exterior	Telecamera esterni	Câmara exterior
 MENU_LABEL_INDOORS_CAMERA	Indoors camera	Caméra intérieure	Kamera drinnen	Cámara interior	Telecamera interni	Câmara interior
 MENU_LABEL_AUTO	Auto	Auto	Auto	Auto	Auto	Auto
-MENU_LABEL_FOLLOW	Follow	Suivie	Folgend	Seguir	Segue	Seguir
 MENU_LABEL_MOVIE_CAMERA	Movie camera	Caméra cinéma	Filmkamera	Cámara de cine	Telecamera cinema	Câmara de cinema
 MENU_LABEL_INVERT_CAMERA	Invert camera	Inverser la caméra	Kamera umkehren	Invertir cámara	Inverti telecamera	Inverter câmara
 MENU_LABEL_CAMERA_SPEED	Camera speed	Vitesse de la caméra	Kameratempo	Velocidad de cámara	Velocità telecamera	Velocidade da câmara
@@ -130,7 +129,7 @@ MENU_LABEL_DEFAULT	Default	Défaut	Standard	Por defecto	Predefinito	Padrão
 MENU_LABEL_CANCEL	Cancel	Annuler	Abbrechen	Cancelar	Annulla	Cancelar
 MENU_LABEL_REVERSE_STEREO	Reverse stereo	Stéréo inverse	Stereo invertieren	Invertir canales estéreo	Ribaltare suono stereo	Estéreo inverso
 MENU_LABEL_CONFIRM_SETTINGS_RESET	Confirm settings reset	Confirmer la réinitialisation	Zurücksetzen bestätigen	Confirmar restablecimiento	Conferma ripristino	Confirmar reposição
-MENU_LABEL_CONFIRM_CLASSIC_PRESET	Confirm Classic preset	Confirmer le préréglage Classique	Voreinstellung Klassisch bestätigen	Confirmar preajuste Clásico	Conferma preimpostazione Classico	Confirmar predefinição Clássico
+MENU_LABEL_CONFIRM_ORIGINAL_PRESET	Confirm Original preset	Confirmer le préréglage Original	Voreinstellung Original bestätigen	Confirmar preajuste Original	Conferma preimpostazione Originale	Confirmar predefinição Original
 MENU_LABEL_RESTORE	Restore	Rétablir	Wiederherstellen	Restablecer	Ripristina	Repor
 MENU_LABEL_MARK_CURRENT	(current)	(actuel)	(aktuell)	(actual)	(attuale)	(atual)
 MENU_LABEL_MARK_CHANGED	(changed)	(modifié)	(geändert)	(cambiado)	(modificato)	(alterado)
@@ -168,7 +167,7 @@ MENU_LABEL_PLAY_NOTE	A new game.	Une nouvelle partie.	Ein neues Spiel.	Una parti
 MENU_LABEL_PLAY_ENTER	<ENTER> walks on to the next place.	<ENTER> mène au lieu suivant.	<ENTER> geht weiter zum nächsten Ort.	<ENTER> lleva al lugar siguiente.	<ENTER> porta al luogo successivo.	<ENTER> leva ao lugar seguinte.
 MENU_LABEL_PLAY_ESC	<ESC> opens the game menu.	<ESC> ouvre le menu du jeu.	<ESC> öffnet das Spielmenü.	<ESC> abre el menú del juego.	<ESC> apre il menu di gioco.	<ESC> abre o menu do jogo.
 MENU_LABEL_WHATS_NEW	What's new	Nouveautés	Neuigkeiten	Novedades	Novità	Novidades
-MENU_LABEL_NOW_ON_IN_MODERN	Now on in Modern	Activé en Moderne	Jetzt an in Modern	Activado en Moderno	Attivo in Moderno	Ativado em Moderno
+MENU_LABEL_NOW_ON_IN_IMPROVED	Now on in Improved	Activé en Amélioré	Jetzt an in Verbessert	Activado en Mejorado	Attivo in Migliorato	Ativado em Melhorado
 MENU_LABEL_NEW_SETTINGS	New settings	Nouveaux réglages	Neue Einstellungen	Ajustes nuevos	Nuove impostazioni	Novas definições
 MENU_LABEL_TO_TRY	To try	À essayer	Zum Ausprobieren	Para probar	Da provare	Para experimentar
 MENU_LABEL_CAMERA_HOLDS_DIRECTION	Camera holds its direction	La caméra garde sa direction	Kamera hält die Richtung	La cámara mantiene su dirección	La telecamera tiene la direzione	A câmara mantém a direção

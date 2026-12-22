@@ -421,10 +421,10 @@ static void Check(std::vector<std::string> *found) {
     // 2026-11-11: the green plasma alone read like a second cursor). Changed since, it says
     // so instead: "(changed)" in the one column, the value Changed wide.
     if (!strcmp(Menu_PageName(), "Preset")) {
-        int marked = 0, presets = 0;  // no preset rows while the Classic question is up
+        int marked = 0, presets = 0;  // no preset rows while the Original question is up
         for (int i = 0; i < n; i++) {
             const size_t len = strlen(rows[i].label);
-            presets += !strncmp(rows[i].label, "Modern", 6) || !strncmp(rows[i].label, "Classic", 7);
+            presets += !strncmp(rows[i].label, "Improved", 8) || !strncmp(rows[i].label, "Original", 8);
             marked += (len > 10 && !strcmp(rows[i].label + len - 10, " (current)")) ||
                       (len > 10 && !strcmp(rows[i].label + len - 10, " (changed)")) || !strcmp(rows[i].value, "Changed");
         }
@@ -556,8 +556,8 @@ struct Walker {
     // ── Steps ──
 
     // A fresh process's state under this combo, as the again line starts it. Presets set the
-    // screen, so a walk can end at Classic's 640x480: put the run's screen back first, before
-    // Menu_Reset takes it as Modern's (2026-11-11: from the first walk that chose Classic,
+    // screen, so a walk can end at Original's 640x480: put the run's screen back first, before
+    // Menu_Reset takes it as Improved's (2026-11-11: from the first walk that chose Original,
     // every later walk of a --size 1920x1080 run ran at 640x480).
     void Start() {
         if (Host_PhysW() != physW || Host_PhysH() != physH)
@@ -762,7 +762,7 @@ struct Walker {
     }
     bool MoveTo(const char *label) {
         for (int i = 0; i < 24; i++) {
-            // The chosen preset reads "Modern (current)": the name is enough to find it.
+            // The chosen preset reads "Improved (current)": the name is enough to find it.
             const std::string here = Menu_CursorLabel();
             if (here == label || here == std::string(label) + " (current)" || here == std::string(label) + " (changed)")
                 return true;
@@ -985,8 +985,8 @@ struct Walker {
         }
     }
 
-    // setting: invert is live with the Auto camera (Modern's, a fresh start's) and dimmed
-    // with the Classic camera.
+    // setting: invert is live with the Auto camera (Improved's, a fresh start's) and dimmed
+    // with the Original camera.
     void Wake() {
         if (!Wanted("Controls and camera"))
             return;
@@ -1005,20 +1005,20 @@ struct Walker {
         if (!MoveTo("Invert camera"))
             return;
         Menu_CursorSetting(&active);
-        Expect(!active, "setting: Invert camera is live with the Classic camera");
+        Expect(!active, "setting: Invert camera is live with the Original camera");
     }
 
-    // preset: Classic and Reset settings ask first and the safe answer is first; Back to
+    // preset: Original and Reset settings ask first and the safe answer is first; Back to
     // my settings undoes either; a changed setting marks the preset row.
     void Presets() {
         if (Wanted("Preset")) {
             Fresh("Preset");
             std::string p0 = Menu_PresetLabel();
-            if (!MoveTo("Classic"))
+            if (!MoveTo("Original"))
                 return;
             Key("enter");
             std::string w = Where();
-            if (!Expect(EndsWith(w, "| confirm"), "preset: Classic does not ask first"))
+            if (!Expect(EndsWith(w, "| confirm"), "preset: Original does not ask first"))
                 return;
             Expect(EndsWith(w, "| No | confirm"), "preset: the question does not start on No");
             Key("esc");
@@ -1033,7 +1033,7 @@ struct Walker {
             Key("down");
             Key("enter");
             std::string p1 = Menu_PresetLabel();
-            if (!Expect(p1.find("Classic") != std::string::npos,
+            if (!Expect(p1.find("Original") != std::string::npos,
                         Fmt("preset: Yes leaves the preset row at %s", Repr(p1.c_str()).c_str())))
                 return;
             if (!MoveTo("Undo preset"))
@@ -1074,7 +1074,7 @@ struct Walker {
             return;
         Fresh("Preset");
         std::string p0 = Menu_PresetLabel();
-        if (!MoveTo("Classic"))
+        if (!MoveTo("Original"))
             return;
         Key("enter");
         Key("down");
@@ -1102,18 +1102,18 @@ struct Walker {
                                                setting, Repr(mine.c_str()).c_str(), Repr(Menu_CursorValue()).c_str()));
     }
 
-    // preset: Reset settings, from Classic and a setting changed: the question starts on
+    // preset: Reset settings, from Original and a setting changed: the question starts on
     // No, Esc and No change nothing, Yes resets, and Undo preset (the row right
     // after it) puts the setting and the preset back, then goes.
     void ResetSettings() {
         Fresh("Preset");
         std::string fresh = Menu_PresetLabel();
-        if (!MoveTo("Classic"))
+        if (!MoveTo("Original"))
             return;
         Key("enter");
         Key("down");
         Key("enter");
-        if (!Expect(std::string(Menu_PresetLabel()).find("Classic") != std::string::npos,
+        if (!Expect(std::string(Menu_PresetLabel()).find("Original") != std::string::npos,
                     Fmt("preset: Yes leaves the preset row at %s", Repr(Menu_PresetLabel()).c_str())))
             return;
         // A player's setting, which no preset sets: Reset settings still puts it back.
@@ -1207,7 +1207,7 @@ struct Walker {
     // more_options: the row is always on Advanced and reset; Enter opens the
     // page and Esc comes back to the row; on every row Right and Left change the value and
     // the other key puts it back, and Del puts the default back; Page Down and Page Up go to
-    // the ends; a changed value marks the preset changed, Modern and Reset settings put it
+    // the ends; a changed value marks the preset changed, Improved and Reset settings put it
     // back to its default, and Undo preset names it and puts it back.
     void LeaveExp() { Key("esc"); }
     bool OpenAgain(const char *page) {
@@ -1320,24 +1320,24 @@ struct Walker {
                    Fmt("more_options: opened again, the table starts at line %d on %s", table.scroll,
                        MoreOptions_CursorName()));
 
-        // Presets: changed, Modern, Undo preset.
+        // Presets: changed, Improved, Undo preset.
         Fresh(kExpPage);
         std::string v0 = MoreOptions_CursorValue(), name = MoreOptions_CursorName();
         Key("right");
         std::string v1 = MoreOptions_CursorValue();
         LeaveExp();
-        if (!OpenAgain("Preset") || !MoveTo("Modern"))
+        if (!OpenAgain("Preset") || !MoveTo("Improved"))
             return;
         Key("enter");
         Expect(std::string(Menu_PresetLabel()).find(", changed") == std::string::npos,
-               Fmt("more_options: Modern leaves the preset row at %s", Repr(Menu_PresetLabel()).c_str()));
+               Fmt("more_options: Improved leaves the preset row at %s", Repr(Menu_PresetLabel()).c_str()));
         if (!MoveTo("Undo preset"))
             return;
         Expect(Voice().find(name) != std::string::npos || Voice().find(" more.") != std::string::npos,
                Fmt("more_options: Undo preset does not name %s: %s", name.c_str(), Repr(Voice().c_str()).c_str()));
         if (!OpenAgain(kExpPage))
             return;
-        if (!Expect(MoreOptions_CursorValue() == v0, Fmt("more_options: Modern leaves %s at %s, not %s", name.c_str(),
+        if (!Expect(MoreOptions_CursorValue() == v0, Fmt("more_options: Improved leaves %s at %s, not %s", name.c_str(),
                                                  Repr(MoreOptions_CursorValue()).c_str(), Repr(v0.c_str()).c_str())))
             return;
         LeaveExp();
@@ -1383,7 +1383,7 @@ struct Walker {
         Key("right");
         std::string mine = MoreOptions_CursorValue();
         LeaveExp();
-        if (!OpenAgain("Preset") || !MoveTo("Classic"))
+        if (!OpenAgain("Preset") || !MoveTo("Original"))
             return;
         Key("enter");
         Key("down");
@@ -1391,7 +1391,7 @@ struct Walker {
         if (!OpenAgain(kExpPage))
             return;
         Key("pgdn", 10);
-        Expect(MoreOptions_CursorValue() == mine, Fmt("more_options: Classic puts %s, a player's setting, from %s to %s",
+        Expect(MoreOptions_CursorValue() == mine, Fmt("more_options: Original puts %s, a player's setting, from %s to %s",
                                               mineName.c_str(), Repr(mine.c_str()).c_str(), Repr(MoreOptions_CursorValue()).c_str()));
     }
 
@@ -1904,7 +1904,7 @@ struct Walker {
         Key("esc");
         // Options from the game menu, and Esc back to its row.
         Choose(kOptions);
-        OnPage("Options", "Preset: Modern", "Options from the game menu");
+        OnPage("Options", "Preset: Improved", "Options from the game menu");
         Key("esc");
         OnPage("Game menu", kOptions, "Esc from Options");
         // Quit after play asks nothing: 1997 keeps the game in current.lba. Enter on Quit's
