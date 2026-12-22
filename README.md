@@ -469,18 +469,17 @@ group's help says what the group is for and never lists its rows, so a row
 added or taken away leaves it true. The groups and their texts are lba2cc's
 (OPTIONS_SETTINGS.CPP), so the self test measures the texts lba2cc ships.
 
-Most of the 48 tune finished features; three are what lba2cc calls experimental
-(`cam_zone_anchor`, `cam_world_anchor`, `gpuscene`; docs/CAMERA.md). Those carry an
-"experimental" tag after their name, in one column, and their help starts
-"Experimental:". The page was "Experimental settings" until 2026-11-11, which
-said more than its rows are. "More options" says what it is, the settings of
-the other pages in more depth, and leaves the warning to the rows it is
-about. It says options, not settings, by the rule in lba2cc's glossary: options
-is the place (the menu, Advanced options, a page), settings are the values
-chosen there (Reset settings).
-
-The settings tables have no field saying which rows are experimental yet; the plan's ring field would give it, and the hand list in
-`OPTIONS_MORE.CPP` stands in for it.
+A row in lba2cc's Experimental ring carries an "experimental" tag after its name,
+in one column, and its help starts "Experimental:". A group whose rows are all
+in that ring (the Auto camera, graphics) carries the tag once, on its head, and
+its rows go without; the mouse and the gamepad, which have a core row each, tag
+their rows (decided 2026-12-22). lba2cc reads the ring from its own table; here
+each row of `menu_tuning.cpp` says it. The page was "Experimental settings"
+until 2026-11-11. "More options" says what it is, the settings of the other
+pages in more depth, and leaves the warning to the tags. It says options, not
+settings, by the rule in lba2cc's glossary: options is the place (the menu,
+Advanced options, a page), settings are the values chosen there (Reset
+settings).
 
 Detail level and Movies, the two rows the 1997 Options had for the machines
 of the day, were a From 1997 group here from 2026-11-11 to 2026-12-03. lba2cc
