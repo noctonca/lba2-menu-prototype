@@ -472,8 +472,8 @@ added or taken away leaves it true. The groups and their texts are lba2cc's
 A row in lba2cc's Experimental ring carries an "experimental" tag after its name,
 in one column, and its help starts "Experimental:". A group whose rows are all
 in that ring (the Auto camera, graphics) carries the tag once, on its head, and
-its rows go without; the mouse and the gamepad, which have a core row each, tag
-their rows (decided 2026-12-22). lba2cc reads the ring from its own table; here
+its rows go without; a mixed group tags its rows (decided 2026-12-22), and none
+is mixed today. lba2cc reads the ring from its own table; here
 each row of `menu_tuning.cpp` says it. The page was "Experimental settings"
 until 2026-11-11. "More options" says what it is, the settings of the other
 pages in more depth, and leaves the warning to the tags. It says options, not

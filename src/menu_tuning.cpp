@@ -26,8 +26,8 @@ enum { GROUP_COUNT = sizeof kGroups / sizeof kGroups[0] };
 static_assert(GROUP_COUNT <= TUNING_GROUP_MAX, "More options sizes its lines by TUNING_GROUP_MAX");
 
 // A row in lba2cc's Experimental ring (OPTIONS_SETTINGS.CPP kFields) says so here: every row
-// of the Auto camera and Graphics, whose heads carry the tag, and all but the first of the
-// mouse and the gamepad, whose rows do.
+// of the Auto camera and Graphics, whose heads carry the tag. The mouse's and the gamepad's
+// camera rows are in Shell with the Auto camera.
 static const TuningRow kRows[] = {
     // FOLLOWCAM.CPP FollowCamSettings
     {0, "cam_recenter_delay", "FollowCamReengageFrames", TUNING_NUMBER, 60, 0, 600, 5, {0},
@@ -76,28 +76,28 @@ static const TuningRow kRows[] = {
     // CONFIG_FILE.CPP MouseSettings
     {1, "mouse_confine", "MouseConfine", TUNING_CHOICE, 1, 0, 2, 1, {"Never", "Fullscreen", "Always"},
      "Keep the cursor in the window: 0 never, 1 fullscreen, 2 always"},
-    {1, "cam_mouse", "MouseCamera", TUNING_TOGGLE, 1, 0, 1, 1, {0}, "Mouse camera enable", true},
+    {1, "cam_mouse", "MouseCamera", TUNING_TOGGLE, 1, 0, 1, 1, {0}, "Mouse camera enable"},
     {1, "cam_mouse_drag", "MouseCameraDrag", TUNING_CHOICE, 1, 0, 1, 1, {"Free orbit", "Right-drag"},
-     "Mouse camera: 1=right-drag, 0=free orbit", true},
-    {1, "cam_mouse_x", "MouseSensitivityX", TUNING_NUMBER, 4, 1, 10, 1, {0}, "Mouse orbit sensitivity (1-10)", true},
-    {1, "cam_mouse_y", "MouseSensitivityY", TUNING_NUMBER, 4, 1, 10, 1, {0}, "Mouse elevation sensitivity (1-10)", true},
-    {1, "cam_mouse_invert", "MouseInvertY", TUNING_TOGGLE, 0, 0, 1, 1, {0}, "Invert mouse elevation", true},
+     "Mouse camera: 1=right-drag, 0=free orbit"},
+    {1, "cam_mouse_x", "MouseSensitivityX", TUNING_NUMBER, 4, 1, 10, 1, {0}, "Mouse orbit sensitivity (1-10)"},
+    {1, "cam_mouse_y", "MouseSensitivityY", TUNING_NUMBER, 4, 1, 10, 1, {0}, "Mouse elevation sensitivity (1-10)"},
+    {1, "cam_mouse_invert", "MouseInvertY", TUNING_TOGGLE, 0, 0, 1, 1, {0}, "Invert mouse elevation"},
     {1, "cam_mouse_div", "MouseCameraDivisor", TUNING_NUMBER, 4, 1, 16, 1, {0},
-     "Mouse pixel-to-angle divisor (1-16, lower = faster)", true},
+     "Mouse pixel-to-angle divisor (1-16, lower = faster)"},
     {1, "cam_smooth", "ManualCameraSmoothing", TUNING_NUMBER, 2, 1, 16, 1, {0},
-     "Manual orbit lerp divisor (1 = snap, higher = laggier)", true},
+     "Manual orbit lerp divisor (1 = snap, higher = laggier)"},
     {1, "cam_glide", "FollowCamOrbitGlide", TUNING_NUMBER, 75, 0, 95, 5, {0},
-     "Orbit follow-through: % of orbit speed kept per frame after release (0 = stop dead)", true},
+     "Orbit follow-through: % of orbit speed kept per frame after release (0 = stop dead)"},
     // CONFIG_FILE.CPP GamepadSettings
     {2, "pad_deadzone", "GamepadDeadzone", TUNING_NUMBER, 8000, 0, 32767, 500, {0}, "Gamepad stick deadzone (SDL units 0-32767)"},
-    {2, "cam_stick_analog", "GamepadCameraAnalog", TUNING_TOGGLE, 1, 0, 1, 1, {0}, "Analog right-stick camera in Auto cam", true},
-    {2, "cam_stick_x", "GamepadCameraSensX", TUNING_NUMBER, 5, 1, 10, 1, {0}, "Right-stick orbit sensitivity (1-10)", true},
-    {2, "cam_stick_y", "GamepadCameraSensY", TUNING_NUMBER, 5, 1, 10, 1, {0}, "Right-stick elevation sensitivity (1-10)", true},
-    {2, "cam_stick_invert", "GamepadCameraInvertY", TUNING_TOGGLE, 0, 0, 1, 1, {0}, "Invert right-stick elevation", true},
+    {2, "cam_stick_analog", "GamepadCameraAnalog", TUNING_TOGGLE, 1, 0, 1, 1, {0}, "Analog right-stick camera in Auto cam"},
+    {2, "cam_stick_x", "GamepadCameraSensX", TUNING_NUMBER, 5, 1, 10, 1, {0}, "Right-stick orbit sensitivity (1-10)"},
+    {2, "cam_stick_y", "GamepadCameraSensY", TUNING_NUMBER, 5, 1, 10, 1, {0}, "Right-stick elevation sensitivity (1-10)"},
+    {2, "cam_stick_invert", "GamepadCameraInvertY", TUNING_TOGGLE, 0, 0, 1, 1, {0}, "Invert right-stick elevation"},
     {2, "cam_stick_max_x", "GamepadCamMaxBeta", TUNING_NUMBER, 36, 1, 200, 1, {0},
-     "Right-stick orbit speed ceiling (units/frame at sens 10)", true},
+     "Right-stick orbit speed ceiling (units/frame at sens 10)"},
     {2, "cam_stick_max_y", "GamepadCamMaxAlpha", TUNING_NUMBER, 10, 1, 100, 1, {0},
-     "Right-stick elevation speed ceiling (units/frame at sens 10)", true},
+     "Right-stick elevation speed ceiling (units/frame at sens 10)"},
     // CONFIG_FILE.CPP BootSettings: the rows lba2cc lists (gfx_dither, gfx_texfilter and
     // gfx_presentfilter are on Display there). lba2cc steps quality through its tiers 1, 2, 4.
     {3, "gpu_texfilter", "GpuTexFilter", TUNING_TOGGLE, 1, 0, 1, 1, {0},
